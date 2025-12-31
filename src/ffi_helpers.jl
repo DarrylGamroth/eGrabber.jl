@@ -9,7 +9,7 @@ function _with_std_string(f::Function)
     out = Ref{LibEGrabber.std_string}()
     _check_internal(LibEGrabber.eustd_string_create(out), "std_string_create")
     try
-        return f(out[])
+        return f(out)
     finally
         LibEGrabber.eustd_string_destroy(out[])
     end
@@ -19,6 +19,10 @@ function _std_string_to_julia(str::LibEGrabber.std_string)
     c_str = Ref{Cstring}()
     _check_internal(LibEGrabber.eustd_string_c_str(str, c_str), "std_string_c_str")
     return unsafe_string(c_str[])
+end
+
+function _std_string_to_julia(str::Base.RefValue{LibEGrabber.std_string})
+    return _std_string_to_julia(str[])
 end
 
 function _with_vector_std_string(f::Function)
