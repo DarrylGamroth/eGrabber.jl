@@ -1258,7 +1258,7 @@ function EGrabber(
     interface::Union{Integer,Nothing}=0,
     device::Union{Integer,Nothing}=0,
     data_stream::Union{Integer,Nothing}=0,
-    device_open_flags::LibEGrabber.DEVICE_ACCESS_FLAGS=LibEGrabber.DEVICE_ACCESS_CONTROL,
+    device_open_flags=LibEGrabber.DEVICE_ACCESS_CONTROL,
     remote_required::Bool=true,
 )
     out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
@@ -1272,7 +1272,7 @@ function EGrabber(
                 Cint(ii),
                 Cint(di),
                 Cint(si),
-                device_open_flags,
+                Cint(Int(device_open_flags)),
                 _to_bool8(remote_required),
                 out,
             ),
@@ -1284,7 +1284,7 @@ function EGrabber(
         _check(
             LibEGrabber.euEGCOD_createFEurEGInfoDAFb8(
                 data.handle,
-                device_open_flags,
+                Cint(Int(device_open_flags)),
                 _to_bool8(remote_required),
                 out,
             ),
@@ -1296,7 +1296,7 @@ function EGrabber(
         _check(
             LibEGrabber.euEGCOD_createFEurEGCameraInfoDAF(
                 data.handle,
-                device_open_flags,
+                Cint(Int(device_open_flags)),
                 out,
             ),
             "EGrabber(EGrabberCameraInfo)",
