@@ -159,19 +159,21 @@ function image_get_pixel_format_value(egentl::EGenTL, format::AbstractString)
     return pfnc32[]
 end
 
-function image_get_bytes_per_pixel(egentl::EGenTL, format)
-    if format isa Integer
-        format = image_get_pixel_format(egentl, UInt64(format))
-    end
+function image_get_bytes_per_pixel(egentl::EGenTL, format::Integer)
+    return image_get_bytes_per_pixel(egentl, image_get_pixel_format(egentl, UInt64(format)))
+end
+
+function image_get_bytes_per_pixel(egentl::EGenTL, format::AbstractString)
     out = Ref{UInt32}()
     _check(LibEGrabber.euEGenTL_imageGetBytesPerPixelFccp(egentl.handle, format, out), "imageGetBytesPerPixel")
     return out[]
 end
 
-function image_get_bits_per_pixel(egentl::EGenTL, format)
-    if format isa Integer
-        format = image_get_pixel_format(egentl, UInt64(format))
-    end
+function image_get_bits_per_pixel(egentl::EGenTL, format::Integer)
+    return image_get_bits_per_pixel(egentl, image_get_pixel_format(egentl, UInt64(format)))
+end
+
+function image_get_bits_per_pixel(egentl::EGenTL, format::AbstractString)
     out = Ref{UInt32}()
     _check(LibEGrabber.euEGenTL_imageGetBitsPerPixelFccp(egentl.handle, format, out), "imageGetBitsPerPixel")
     return out[]

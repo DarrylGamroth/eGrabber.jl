@@ -2032,9 +2032,43 @@ This enumeration defines Euresys custom type of announced memory.
     MEMORY_TYPE_BUS_ADDRESS = -1
     MEMORY_TYPE_DEFAULT = 0
     MEMORY_TYPE_NVIDIA_RDMA = 1
+    MEMORY_TYPE_DMA_BUF = 2
 end
 
 const MEMORY_TYPE = Cint
+
+struct U_EURESYS_DEVICE_BUFFER
+    data::NTuple{8, UInt8}
+end
+
+function Base.getproperty(x::Ptr{U_EURESYS_DEVICE_BUFFER}, f::Symbol)
+    f === :fd && return Ptr{Cint}(x + 0)
+    f === :offset && return Ptr{Cuint}(x + 4)
+    f === :pBuffer && return Ptr{Ptr{Cvoid}}(x + 0)
+    f === :address && return Ptr{Culonglong}(x + 0)
+    return getfield(x, f)
+end
+
+function Base.getproperty(x::U_EURESYS_DEVICE_BUFFER, f::Symbol)
+    r = Ref{U_EURESYS_DEVICE_BUFFER}(x)
+    ptr = Base.unsafe_convert(Ptr{U_EURESYS_DEVICE_BUFFER}, r)
+    fptr = getproperty(ptr, f)
+    GC.@preserve r unsafe_load(fptr)
+end
+
+function Base.setproperty!(x::Ptr{U_EURESYS_DEVICE_BUFFER}, f::Symbol, v)
+    unsafe_store!(getproperty(x, f), v)
+end
+
+function Base.propertynames(x::U_EURESYS_DEVICE_BUFFER, private::Bool = false)
+    (:fd, :offset, :pBuffer, :address, if private
+            fieldnames(typeof(x))
+        else
+            ()
+        end...)
+end
+
+const EURESYS_DEVICE_BUFFER = U_EURESYS_DEVICE_BUFFER
 
 """
     EuresysDSAnnounceBusBuffer(hDataStream, busAddress, iSize, reserved, pPrivate, phBuffer)
@@ -2175,6 +2209,10 @@ const Eur_DataStreamData = Ptr{Eur_DataStreamData_s}
 mutable struct Eur_DeviceErrorData_s end
 
 const Eur_DeviceErrorData = Ptr{Eur_DeviceErrorData_s}
+
+mutable struct Eur_DmaBufMemory_s end
+
+const Eur_DmaBufMemory = Ptr{Eur_DmaBufMemory_s}
 
 mutable struct Eur_EGenTL_s end
 
@@ -4590,6 +4628,42 @@ function euDeviceErrorData_destroy(deviceerrordataBox)
 end
 
 """
+    euDmaBufMemory_createFisui(fd, size, offset, dmabufmemoryBox)
+
+### Prototype
+```c
+;
+```
+"""
+function euDmaBufMemory_createFisui(fd, size, offset, dmabufmemoryBox)
+    @ccall libegrabber.euDmaBufMemory_createFisui(fd::Cint, size::Csize_t, offset::Cuint, dmabufmemoryBox::Ptr{Eur_DmaBufMemory})::Cint
+end
+
+"""
+    euDmaBufMemory_createFisuivp(fd, size, offset, userPointer, dmabufmemoryBox)
+
+### Prototype
+```c
+;
+```
+"""
+function euDmaBufMemory_createFisuivp(fd, size, offset, userPointer, dmabufmemoryBox)
+    @ccall libegrabber.euDmaBufMemory_createFisuivp(fd::Cint, size::Csize_t, offset::Cuint, userPointer::Ptr{Cvoid}, dmabufmemoryBox::Ptr{Eur_DmaBufMemory})::Cint
+end
+
+"""
+    euDmaBufMemory_destroy(dmabufmemoryBox)
+
+### Prototype
+```c
+;
+```
+"""
+function euDmaBufMemory_destroy(dmabufmemoryBox)
+    @ccall libegrabber.euDmaBufMemory_destroy(dmabufmemoryBox::Eur_DmaBufMemory)::Cint
+end
+
+"""
     euECameraBufferGetInfo_CallbackMultiThreadASsFEur_NewBufferDataBIC(ref_data, cmd, returnValue)
 
 ### Prototype
@@ -5430,6 +5504,18 @@ function euEGCOD_announceAndQueueFEur_BusMemory(egrabberBox, ref_memory, returnV
 end
 
 """
+    euEGCOD_announceAndQueueFEur_DmaBufMemory(egrabberBox, ref_memory, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_announceAndQueueFEur_DmaBufMemory(egrabberBox, ref_memory, returnValue)
+    @ccall libegrabber.euEGCOD_announceAndQueueFEur_DmaBufMemory(egrabberBox::Eur_EGrabber_CallbackOnDemand, ref_memory::Eur_DmaBufMemory, returnValue::Ptr{Eur_BufferIndexRange})::Cint
+end
+
+"""
     euEGCOD_announceAndQueueFEur_GenTLMemory(egrabberBox, ref_memory, returnValue)
 
 ### Prototype
@@ -5523,6 +5609,30 @@ end
 """
 function euEGCOD_announceBusBufferFu64svp(egrabberBox, busAddress, size, userPointer, returnValue)
     @ccall libegrabber.euEGCOD_announceBusBufferFu64svp(egrabberBox::Eur_EGrabber_CallbackOnDemand, busAddress::UInt64, size::Csize_t, userPointer::Ptr{Cvoid}, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_announceDmaBufBufferFisui(egrabberBox, fd, size, offset, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_announceDmaBufBufferFisui(egrabberBox, fd, size, offset, returnValue)
+    @ccall libegrabber.euEGCOD_announceDmaBufBufferFisui(egrabberBox::Eur_EGrabber_CallbackOnDemand, fd::Cint, size::Csize_t, offset::Cuint, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_announceDmaBufBufferFisuivp(egrabberBox, fd, size, offset, userPointer, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_announceDmaBufBufferFisuivp(egrabberBox, fd, size, offset, userPointer, returnValue)
+    @ccall libegrabber.euEGCOD_announceDmaBufBufferFisuivp(egrabberBox::Eur_EGrabber_CallbackOnDemand, fd::Cint, size::Csize_t, offset::Cuint, userPointer::Ptr{Cvoid}, returnValue::Ptr{Csize_t})::Cint
 end
 
 """
@@ -11322,6 +11432,18 @@ function euEGMT_announceAndQueueFEur_BusMemory(egrabberBox, ref_memory, returnVa
 end
 
 """
+    euEGMT_announceAndQueueFEur_DmaBufMemory(egrabberBox, ref_memory, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_announceAndQueueFEur_DmaBufMemory(egrabberBox, ref_memory, returnValue)
+    @ccall libegrabber.euEGMT_announceAndQueueFEur_DmaBufMemory(egrabberBox::Eur_EGrabber_CallbackMultiThread, ref_memory::Eur_DmaBufMemory, returnValue::Ptr{Eur_BufferIndexRange})::Cint
+end
+
+"""
     euEGMT_announceAndQueueFEur_GenTLMemory(egrabberBox, ref_memory, returnValue)
 
 ### Prototype
@@ -11415,6 +11537,30 @@ end
 """
 function euEGMT_announceBusBufferFu64svp(egrabberBox, busAddress, size, userPointer, returnValue)
     @ccall libegrabber.euEGMT_announceBusBufferFu64svp(egrabberBox::Eur_EGrabber_CallbackMultiThread, busAddress::UInt64, size::Csize_t, userPointer::Ptr{Cvoid}, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_announceDmaBufBufferFisui(egrabberBox, fd, size, offset, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_announceDmaBufBufferFisui(egrabberBox, fd, size, offset, returnValue)
+    @ccall libegrabber.euEGMT_announceDmaBufBufferFisui(egrabberBox::Eur_EGrabber_CallbackMultiThread, fd::Cint, size::Csize_t, offset::Cuint, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_announceDmaBufBufferFisuivp(egrabberBox, fd, size, offset, userPointer, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_announceDmaBufBufferFisuivp(egrabberBox, fd, size, offset, userPointer, returnValue)
+    @ccall libegrabber.euEGMT_announceDmaBufBufferFisuivp(egrabberBox::Eur_EGrabber_CallbackMultiThread, fd::Cint, size::Csize_t, offset::Cuint, userPointer::Ptr{Cvoid}, returnValue::Ptr{Csize_t})::Cint
 end
 
 """
@@ -16710,6 +16856,18 @@ function euEGST_announceAndQueueFEur_BusMemory(egrabberBox, ref_memory, returnVa
 end
 
 """
+    euEGST_announceAndQueueFEur_DmaBufMemory(egrabberBox, ref_memory, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_announceAndQueueFEur_DmaBufMemory(egrabberBox, ref_memory, returnValue)
+    @ccall libegrabber.euEGST_announceAndQueueFEur_DmaBufMemory(egrabberBox::Eur_EGrabber_CallbackSingleThread, ref_memory::Eur_DmaBufMemory, returnValue::Ptr{Eur_BufferIndexRange})::Cint
+end
+
+"""
     euEGST_announceAndQueueFEur_GenTLMemory(egrabberBox, ref_memory, returnValue)
 
 ### Prototype
@@ -16803,6 +16961,30 @@ end
 """
 function euEGST_announceBusBufferFu64svp(egrabberBox, busAddress, size, userPointer, returnValue)
     @ccall libegrabber.euEGST_announceBusBufferFu64svp(egrabberBox::Eur_EGrabber_CallbackSingleThread, busAddress::UInt64, size::Csize_t, userPointer::Ptr{Cvoid}, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_announceDmaBufBufferFisui(egrabberBox, fd, size, offset, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_announceDmaBufBufferFisui(egrabberBox, fd, size, offset, returnValue)
+    @ccall libegrabber.euEGST_announceDmaBufBufferFisui(egrabberBox::Eur_EGrabber_CallbackSingleThread, fd::Cint, size::Csize_t, offset::Cuint, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_announceDmaBufBufferFisuivp(egrabberBox, fd, size, offset, userPointer, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_announceDmaBufBufferFisuivp(egrabberBox, fd, size, offset, userPointer, returnValue)
+    @ccall libegrabber.euEGST_announceDmaBufBufferFisuivp(egrabberBox::Eur_EGrabber_CallbackSingleThread, fd::Cint, size::Csize_t, offset::Cuint, userPointer::Ptr{Cvoid}, returnValue::Ptr{Csize_t})::Cint
 end
 
 """
@@ -27245,7 +27427,7 @@ function euGrablink(returnValue)
     @ccall libegrabber.euGrablink(returnValue::Ptr{std_string})::Cint
 end
 
-# no prototype is found for this function at cEGrabber.generated.h:4145:1, please use with caution
+# no prototype is found for this function at cEGrabber.generated.h:4169:1, please use with caution
 """
     euInternal_lastCallbackError_setCallbackCriticalError()
 
@@ -27882,7 +28064,7 @@ function euaction_undeclare(returnValue)
     @ccall libegrabber.euaction_undeclare(returnValue::Ptr{Eur_action_GenApiActionBuilder})::Cint
 end
 
-# no prototype is found for this function at cEGrabber.generated.h:4198:1, please use with caution
+# no prototype is found for this function at cEGrabber.generated.h:4222:1, please use with caution
 """
     eucheckAllBoxedTypeCount()
 
@@ -29878,6 +30060,15 @@ const PeuDeviceErrorData_create = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuDeviceErrorData_destroy ) ( Eur_DeviceErrorData deviceerrordataBox )
 const PeuDeviceErrorData_destroy = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuDmaBufMemory_createFisui ) ( int fd , size_t size , unsigned int offset , Eur_DmaBufMemory * dmabufmemoryBox )
+const PeuDmaBufMemory_createFisui = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuDmaBufMemory_createFisuivp ) ( int fd , size_t size , unsigned int offset , void * userPointer /* def=0 */ , Eur_DmaBufMemory * dmabufmemoryBox )
+const PeuDmaBufMemory_createFisuivp = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuDmaBufMemory_destroy ) ( Eur_DmaBufMemory dmabufmemoryBox )
+const PeuDmaBufMemory_destroy = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuECameraBufferGetInfo_CallbackMultiThreadASsFEur_NewBufferDataBIC ) ( Eur_NewBufferData ref_data , BUFFER_INFO_CMD cmd , std_string * returnValue )
 const PeuECameraBufferGetInfo_CallbackMultiThreadASsFEur_NewBufferDataBIC = Ptr{Cvoid}
 
@@ -30088,6 +30279,9 @@ const PeuECameraBufferPush_CallbackSingleThreadFEur_NewBufferData = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGCOD_announceAndQueueFEur_BusMemory ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , Eur_BusMemory ref_memory , Eur_BufferIndexRange * returnValue )
 const PeuEGCOD_announceAndQueueFEur_BusMemory = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGCOD_announceAndQueueFEur_DmaBufMemory ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , Eur_DmaBufMemory ref_memory , Eur_BufferIndexRange * returnValue )
+const PeuEGCOD_announceAndQueueFEur_DmaBufMemory = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGCOD_announceAndQueueFEur_GenTLMemory ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , Eur_GenTLMemory ref_memory , Eur_BufferIndexRange * returnValue )
 const PeuEGCOD_announceAndQueueFEur_GenTLMemory = Ptr{Cvoid}
 
@@ -30111,6 +30305,12 @@ const PeuEGCOD_announceBusBufferFu64s = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGCOD_announceBusBufferFu64svp ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint64_t busAddress , size_t size , void * userPointer /* def=0 */ , size_t * returnValue )
 const PeuEGCOD_announceBusBufferFu64svp = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_announceDmaBufBufferFisui ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , int fd , size_t size , unsigned int offset , size_t * returnValue )
+const PeuEGCOD_announceDmaBufBufferFisui = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_announceDmaBufBufferFisuivp ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , int fd , size_t size , unsigned int offset , void * userPointer /* def=0 */ , size_t * returnValue )
+const PeuEGCOD_announceDmaBufBufferFisuivp = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGCOD_announceNvidiaRdmaBufferFvps ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , void * deviceAddress , size_t size , size_t * returnValue )
 const PeuEGCOD_announceNvidiaRdmaBufferFvps = Ptr{Cvoid}
@@ -31561,6 +31761,9 @@ const PeuEGCOD_stop = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGMT_announceAndQueueFEur_BusMemory ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , Eur_BusMemory ref_memory , Eur_BufferIndexRange * returnValue )
 const PeuEGMT_announceAndQueueFEur_BusMemory = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGMT_announceAndQueueFEur_DmaBufMemory ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , Eur_DmaBufMemory ref_memory , Eur_BufferIndexRange * returnValue )
+const PeuEGMT_announceAndQueueFEur_DmaBufMemory = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGMT_announceAndQueueFEur_GenTLMemory ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , Eur_GenTLMemory ref_memory , Eur_BufferIndexRange * returnValue )
 const PeuEGMT_announceAndQueueFEur_GenTLMemory = Ptr{Cvoid}
 
@@ -31584,6 +31787,12 @@ const PeuEGMT_announceBusBufferFu64s = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGMT_announceBusBufferFu64svp ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint64_t busAddress , size_t size , void * userPointer /* def=0 */ , size_t * returnValue )
 const PeuEGMT_announceBusBufferFu64svp = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_announceDmaBufBufferFisui ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , int fd , size_t size , unsigned int offset , size_t * returnValue )
+const PeuEGMT_announceDmaBufBufferFisui = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_announceDmaBufBufferFisuivp ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , int fd , size_t size , unsigned int offset , void * userPointer /* def=0 */ , size_t * returnValue )
+const PeuEGMT_announceDmaBufBufferFisuivp = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGMT_announceNvidiaRdmaBufferFvps ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , void * deviceAddress , size_t size , size_t * returnValue )
 const PeuEGMT_announceNvidiaRdmaBufferFvps = Ptr{Cvoid}
@@ -32908,6 +33117,9 @@ const PeuEGMT_stop = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGST_announceAndQueueFEur_BusMemory ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , Eur_BusMemory ref_memory , Eur_BufferIndexRange * returnValue )
 const PeuEGST_announceAndQueueFEur_BusMemory = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGST_announceAndQueueFEur_DmaBufMemory ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , Eur_DmaBufMemory ref_memory , Eur_BufferIndexRange * returnValue )
+const PeuEGST_announceAndQueueFEur_DmaBufMemory = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGST_announceAndQueueFEur_GenTLMemory ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , Eur_GenTLMemory ref_memory , Eur_BufferIndexRange * returnValue )
 const PeuEGST_announceAndQueueFEur_GenTLMemory = Ptr{Cvoid}
 
@@ -32931,6 +33143,12 @@ const PeuEGST_announceBusBufferFu64s = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGST_announceBusBufferFu64svp ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint64_t busAddress , size_t size , void * userPointer /* def=0 */ , size_t * returnValue )
 const PeuEGST_announceBusBufferFu64svp = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_announceDmaBufBufferFisui ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , int fd , size_t size , unsigned int offset , size_t * returnValue )
+const PeuEGST_announceDmaBufBufferFisui = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_announceDmaBufBufferFisuivp ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , int fd , size_t size , unsigned int offset , void * userPointer /* def=0 */ , size_t * returnValue )
+const PeuEGST_announceDmaBufBufferFisuivp = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGST_announceNvidiaRdmaBufferFvps ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , void * deviceAddress , size_t size , size_t * returnValue )
 const PeuEGST_announceNvidiaRdmaBufferFvps = Ptr{Cvoid}

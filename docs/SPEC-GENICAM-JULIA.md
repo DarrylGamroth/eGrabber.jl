@@ -50,6 +50,11 @@ Key reasons:
   - GigE Vision: `gigelink.cti`
 - Use explicit CTI paths with `Eur_EGenTL_create__from__const_char_p` or rely on Euresys defaults (e.g., `EURESYS_DEFAULT_GENTL_PRODUCER`).
 
+## Error Definitions
+- `src/errors.jl` contains the base exception types, error formatting helpers, and runtime error translation (`_check`, GenTL/GenApi error decoding).
+- `src/errors_generated.jl` is auto-generated and contains the catalog of specific `EGrabberError` subtypes; it is included from `errors.jl`.
+- Both are required: the generated file provides the exhaustive list, while the hand-written file wires those types into the error-handling pipeline.
+
 ## Risks and Unknowns
 - **Licensing**: The Euresys EULA in `egrabber-linux-x86_64-25.10.0.53/doc/EULA` may restrict redistribution or deployment patterns.
 - **ABI stability**: The generated C API is versioned with eGrabber releases; bindings must be updated when upgrading.
@@ -64,3 +69,56 @@ Key reasons:
 
 ## Recommendation
 Proceed with a Julia wrapper around the C ABI. The Python wrapper is a direct precedent, and the C ABI exposes all required GenTL and GenICam controls without C++ interop. The primary work is in defining Julia FFI types and safe conversions for the STL-backed helper types.
+
+## Idiomatic Julia API Notes
+- Use multiple dispatch instead of module type branching. For example, module operations now call dispatch helpers like `_get_string_list(mod, ...)` and `_execute_feature(mod, ...)` rather than `if mod isa ...`.
+- Memory types are unified under `AbstractEGrabberMemory`, with a lightweight trait `memory_kind(::AbstractEGrabberMemory)` that returns the memory type so downstream packages can extend memory handling without editing core code.
+- `BufferIndexRange` is iterable, enabling `for index in range` loops instead of manual index math.
+
+## CUDA / NVIDIA RDMA Sketch
+The Julia bindings expose `NvidiaRdmaMemory` and `announce_and_queue`, which are the same eGrabber primitives used by the C++ CUDA samples. You can allocate a CUDA device buffer with CUDA.jl, hand its device pointer to `NvidiaRdmaMemory`, and then announce/queue that memory so the grabber DMA writes frames directly into GPU memory.
+
+This sketch mirrors the intent of `500-grabn-cuda-process.cu` (device buffer, grab loop, GPU processing), but uses CUDA.jl kernels. It is illustrative and omits error handling and camera configuration details.
+
+```julia
+using EGrabber
+using CUDA
+
+EGrabber.init_library_path!()
+
+gentl = EGenTL()
+discovery = EGrabberDiscovery(gentl)
+discover!(discovery)
+info = discovery.egrabbers[1]
+grabber = EGrabber(info)
+
+payload = get_payload_size(grabber) # bytes per frame
+frames_per_batch = 1
+device_bytes = payload * frames_per_batch
+
+# Allocate a CUDA device buffer (raw bytes).
+d_buf = CUDA.CuArray{UInt8}(undef, device_bytes)
+
+rdma = NvidiaRdmaMemory(d_buf)
+range = announce_and_queue(grabber, rdma)
+
+start!(grabber)
+nbd = pop(grabber) # obtain buffer event
+
+# GPU processing example (replace with your kernel).
+@cuda threads=256 blocks=cld(device_bytes, 256) function noop!(buf)
+    i = (blockIdx().x - 1) * blockDim().x + threadIdx().x
+    if i <= length(buf)
+        buf[i] = buf[i]
+    end
+end
+noop!(d_buf)
+
+queue(grabber, range) # re-queue the RDMA buffer
+stop!(grabber)
+```
+
+Notes:
+- `payload` should match the camera stream payload size; for multi-buffer workflows, allocate and announce multiple `NvidiaRdmaMemory` buffers.
+- Use `CUDA.@sync` if you need to synchronize GPU work before re-queueing or reading back results.
+- This assumes the eGrabber driver stack is configured for NVIDIA RDMA and that the camera/producer supports it.
