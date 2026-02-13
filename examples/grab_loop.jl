@@ -12,7 +12,7 @@ if length(discovery.egrabbers) == 0
 end
 
 info = discovery.egrabbers[1]
-grabber = EGrabber(info)
+grabber = EGrabber.EGrabber(info)
 realloc_buffers(grabber, 3)
 start!(grabber)
 
@@ -24,7 +24,7 @@ for _ in 1:5
     grab!(buf, grabber)
     buffer_info!(view, buf)
     println("buffer bytes: ", buffer_size(view))
-    push!(buf)
+    EGrabber.push!(buf)
 end
 
 stop!(grabber)

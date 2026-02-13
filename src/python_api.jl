@@ -3,6 +3,7 @@ export EGrabberCameraInfo, EGrabberDiscovery, EGrabberInfo, EGrabber, EGrabberGe
 export SystemModule, InterfaceModule, DeviceModule, StreamModule, RemoteModule
 export BufferIndexRange, NewBufferData, Buffer, BufferInfo, BufferInfoView, ConvertedBuffer
 export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, UserMemoryArray
+export AbstractEGrabberMemory, memory_kind
 export IoToolboxData, CicData, DataStreamData, CxpInterfaceData, DeviceErrorData, CxpDeviceData, RemoteDeviceData
 export pop!, pop, cancel_pop, grab!, push!, realloc_buffers, start!, stop!
 export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_pixel_format, get_pixels, save_to_disk, convert
@@ -18,10 +19,11 @@ export run_script, interrupt_script, memento, memento_wave_up, memento_wave_down
 export should_reannounce_buffers, should_realloc_buffers
 export register_callback, enable_event, disable_event, flush_event, process_event, cancel_event, get_pending_event_count, pop_one_of
 
-import Base: convert
+import Base: convert, get
 
 abstract type AbstractModule end
 abstract type AbstractGrabber end
+abstract type AbstractEGrabberMemory end
 
 """Return cti path to the Coaxlink producer."""
 function Coaxlink()
@@ -64,7 +66,7 @@ Base.length(list::EGrabberInfoList) = discovery_counts(list.discovery).egrabbers
 function Base.getindex(list::EGrabberInfoList, ix::Integer)
     out = Ref{LibEGrabber.Eur_EGrabberInfo}()
     _check(LibEGrabber.euEurEGDiscovery_egrabbersFi(list.discovery.handle, Cint(ix - 1), out), "discovery.egrabbers")
-    return _wrap_info(out[])
+    return _wrap_info(out[], list.discovery.gentl)
 end
 
 struct EGrabberCameraInfoList
@@ -125,7 +127,7 @@ end
 function Base.getindex(list::CameraGrabberList, ix::Integer)
     out = Ref{LibEGrabber.Eur_EGrabberInfo}()
     _check(LibEGrabber.euEurEGCameraInfo_grabber_atFs(list.camera.handle, Csize_t(ix - 1), out), "camera.grabber_at")
-    return _wrap_info(out[])
+    return _wrap_info(out[], list.camera.gentl)
 end
 
 function Base.getproperty(info::EGrabberCameraInfo, name::Symbol)
@@ -184,24 +186,24 @@ function Base.getproperty(info::EGrabberInfo, name::Symbol)
     return getfield(info, name)
 end
 
-struct SystemModule <: AbstractModule
-    grabber::AbstractGrabber
+struct SystemModule{G<:AbstractGrabber} <: AbstractModule
+    grabber::G
 end
 
-struct InterfaceModule <: AbstractModule
-    grabber::AbstractGrabber
+struct InterfaceModule{G<:AbstractGrabber} <: AbstractModule
+    grabber::G
 end
 
-struct DeviceModule <: AbstractModule
-    grabber::AbstractGrabber
+struct DeviceModule{G<:AbstractGrabber} <: AbstractModule
+    grabber::G
 end
 
-struct StreamModule <: AbstractModule
-    grabber::AbstractGrabber
+struct StreamModule{G<:AbstractGrabber} <: AbstractModule
+    grabber::G
 end
 
-struct RemoteModule <: AbstractModule
-    grabber::AbstractGrabber
+struct RemoteModule{G<:AbstractGrabber} <: AbstractModule
+    grabber::G
 end
 
 @inline function _get_string(::SystemModule, grabber, feature)
@@ -339,6 +341,901 @@ end
     _check(LibEGrabber.euEGCOD_setFloatORemoteModuleFccpd(grabber.handle, feature, Cdouble(value)), "remote.setFloat")
 end
 
+@inline function _get_string_list(::SystemModule, grabber, feature, vec)
+    _check(LibEGrabber.euEGCOD_getStringListOSystemModuleFccp(grabber.handle, feature, vec), "system.getStringList")
+end
+
+@inline function _get_string_list(::InterfaceModule, grabber, feature, vec)
+    _check(LibEGrabber.euEGCOD_getStringListOInterfaceModuleFccp(grabber.handle, feature, vec), "interface.getStringList")
+end
+
+@inline function _get_string_list(::DeviceModule, grabber, feature, vec)
+    _check(LibEGrabber.euEGCOD_getStringListODeviceModuleFccp(grabber.handle, feature, vec), "device.getStringList")
+end
+
+@inline function _get_string_list(::StreamModule, grabber, feature, vec)
+    _check(LibEGrabber.euEGCOD_getStringListOStreamModuleFccp(grabber.handle, feature, vec), "stream.getStringList")
+end
+
+@inline function _get_string_list(::RemoteModule, grabber, feature, vec)
+    _check(LibEGrabber.euEGCOD_getStringListORemoteModuleFccp(grabber.handle, feature, vec), "remote.getStringList")
+end
+
+@inline function _get_register(::SystemModule, grabber, feature, data)
+    _check(LibEGrabber.euEGCOD_getRegisterOSystemModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "system.getRegister")
+end
+
+@inline function _get_register(::InterfaceModule, grabber, feature, data)
+    _check(LibEGrabber.euEGCOD_getRegisterOInterfaceModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "interface.getRegister")
+end
+
+@inline function _get_register(::DeviceModule, grabber, feature, data)
+    _check(LibEGrabber.euEGCOD_getRegisterODeviceModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "device.getRegister")
+end
+
+@inline function _get_register(::StreamModule, grabber, feature, data)
+    _check(LibEGrabber.euEGCOD_getRegisterOStreamModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "stream.getRegister")
+end
+
+@inline function _get_register(::RemoteModule, grabber, feature, data)
+    _check(LibEGrabber.euEGCOD_getRegisterORemoteModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "remote.getRegister")
+end
+
+@inline function _set_register(::SystemModule, grabber, feature, value)
+    _check(LibEGrabber.euEGCOD_setRegisterOSystemModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "system.setRegister")
+end
+
+@inline function _set_register(::InterfaceModule, grabber, feature, value)
+    _check(LibEGrabber.euEGCOD_setRegisterOInterfaceModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "interface.setRegister")
+end
+
+@inline function _set_register(::DeviceModule, grabber, feature, value)
+    _check(LibEGrabber.euEGCOD_setRegisterODeviceModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "device.setRegister")
+end
+
+@inline function _set_register(::StreamModule, grabber, feature, value)
+    _check(LibEGrabber.euEGCOD_setRegisterOStreamModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "stream.setRegister")
+end
+
+@inline function _set_register(::RemoteModule, grabber, feature, value)
+    _check(LibEGrabber.euEGCOD_setRegisterORemoteModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "remote.setRegister")
+end
+
+@inline function _execute_feature(::SystemModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_executeOSystemModuleFccp(grabber.handle, feature), "system.execute")
+end
+
+@inline function _execute_feature(::InterfaceModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_executeOInterfaceModuleFccp(grabber.handle, feature), "interface.execute")
+end
+
+@inline function _execute_feature(::DeviceModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_executeODeviceModuleFccp(grabber.handle, feature), "device.execute")
+end
+
+@inline function _execute_feature(::StreamModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_executeOStreamModuleFccp(grabber.handle, feature), "stream.execute")
+end
+
+@inline function _execute_feature(::RemoteModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_executeORemoteModuleFccp(grabber.handle, feature), "remote.execute")
+end
+
+@inline function _attach_event(::SystemModule, grabber, event_id, buffer, size)
+    _check(LibEGrabber.euEGCOD_attachEventOSystemModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "system.attachEvent")
+end
+
+@inline function _attach_event(::InterfaceModule, grabber, event_id, buffer, size)
+    _check(LibEGrabber.euEGCOD_attachEventOInterfaceModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "interface.attachEvent")
+end
+
+@inline function _attach_event(::DeviceModule, grabber, event_id, buffer, size)
+    _check(LibEGrabber.euEGCOD_attachEventODeviceModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "device.attachEvent")
+end
+
+@inline function _attach_event(::StreamModule, grabber, event_id, buffer, size)
+    _check(LibEGrabber.euEGCOD_attachEventOStreamModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "stream.attachEvent")
+end
+
+@inline function _attach_event(::RemoteModule, grabber, event_id, buffer, size)
+    _check(LibEGrabber.euEGCOD_attachEventORemoteModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "remote.attachEvent")
+end
+
+@inline function _invalidate_feature(::SystemModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_invalidateOSystemModuleFccp(grabber.handle, feature), "system.invalidate")
+end
+
+@inline function _invalidate_feature(::InterfaceModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_invalidateOInterfaceModuleFccp(grabber.handle, feature), "interface.invalidate")
+end
+
+@inline function _invalidate_feature(::DeviceModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_invalidateODeviceModuleFccp(grabber.handle, feature), "device.invalidate")
+end
+
+@inline function _invalidate_feature(::StreamModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_invalidateOStreamModuleFccp(grabber.handle, feature), "stream.invalidate")
+end
+
+@inline function _invalidate_feature(::RemoteModule, grabber, feature)
+    _check(LibEGrabber.euEGCOD_invalidateORemoteModuleFccp(grabber.handle, feature), "remote.invalidate")
+end
+
+@inline function _get_info_command_datatype(::SystemModule, grabber, cmd, info)
+    _check(LibEGrabber.euEGCOD_getInfoA_CINFOOSystemModuleFi32(grabber.handle, Cint(cmd), info), "system.getInfo")
+end
+
+@inline function _get_info_command_datatype(::InterfaceModule, grabber, cmd, info)
+    _check(LibEGrabber.euEGCOD_getInfoA_CINFOOInterfaceModuleFi32(grabber.handle, Cint(cmd), info), "interface.getInfo")
+end
+
+@inline function _get_info_command_datatype(::DeviceModule, grabber, cmd, info)
+    _check(LibEGrabber.euEGCOD_getInfoA_CINFOODeviceModuleFi32(grabber.handle, Cint(cmd), info), "device.getInfo")
+end
+
+@inline function _get_info_command_datatype(::StreamModule, grabber, cmd, info)
+    _check(LibEGrabber.euEGCOD_getInfoA_CINFOOStreamModuleFi32(grabber.handle, Cint(cmd), info), "stream.getInfo")
+end
+
+@inline function _get_info_string(::SystemModule, grabber, cmd, str)
+    _check(LibEGrabber.euEGCOD_getInfoASsOSystemModuleFi32(grabber.handle, Cint(cmd), str), "system.getInfoString")
+end
+
+@inline function _get_info_string(::InterfaceModule, grabber, cmd, str)
+    _check(LibEGrabber.euEGCOD_getInfoASsOInterfaceModuleFi32(grabber.handle, Cint(cmd), str), "interface.getInfoString")
+end
+
+@inline function _get_info_string(::DeviceModule, grabber, cmd, str)
+    _check(LibEGrabber.euEGCOD_getInfoASsODeviceModuleFi32(grabber.handle, Cint(cmd), str), "device.getInfoString")
+end
+
+@inline function _get_info_string(::StreamModule, grabber, cmd, str)
+    _check(LibEGrabber.euEGCOD_getInfoASsOStreamModuleFi32(grabber.handle, Cint(cmd), str), "stream.getInfoString")
+end
+
+@inline function _get_info_string_list(::SystemModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOSystemModuleFi32(grabber.handle, Cint(cmd), vec), "system.getInfoStringList")
+end
+
+@inline function _get_info_string_list(::InterfaceModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOInterfaceModuleFi32(grabber.handle, Cint(cmd), vec), "interface.getInfoStringList")
+end
+
+@inline function _get_info_string_list(::DeviceModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringODeviceModuleFi32(grabber.handle, Cint(cmd), vec), "device.getInfoStringList")
+end
+
+@inline function _get_info_string_list(::StreamModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOStreamModuleFi32(grabber.handle, Cint(cmd), vec), "stream.getInfoStringList")
+end
+
+@inline function _get_info_buffer(::SystemModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASvcOSystemModuleFi32(grabber.handle, Cint(cmd), vec), "system.getInfoBuffer")
+end
+
+@inline function _get_info_buffer(::InterfaceModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASvcOInterfaceModuleFi32(grabber.handle, Cint(cmd), vec), "interface.getInfoBuffer")
+end
+
+@inline function _get_info_buffer(::DeviceModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASvcODeviceModuleFi32(grabber.handle, Cint(cmd), vec), "device.getInfoBuffer")
+end
+
+@inline function _get_info_buffer(::StreamModule, grabber, cmd, vec)
+    _check(LibEGrabber.euEGCOD_getInfoASvcOStreamModuleFi32(grabber.handle, Cint(cmd), vec), "stream.getInfoBuffer")
+end
+
+@inline function _get_info_bool(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAb8OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoBool")
+end
+
+@inline function _get_info_bool(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAb8OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoBool")
+end
+
+@inline function _get_info_bool(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAb8ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoBool")
+end
+
+@inline function _get_info_bool(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAb8OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoBool")
+end
+
+@inline function _get_info_sizet(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAsOSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoSize")
+end
+
+@inline function _get_info_sizet(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAsOInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoSize")
+end
+
+@inline function _get_info_sizet(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAsODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoSize")
+end
+
+@inline function _get_info_sizet(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAsOStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoSize")
+end
+
+@inline function _get_info_int16(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi16OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt16")
+end
+
+@inline function _get_info_int16(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi16OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt16")
+end
+
+@inline function _get_info_int16(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi16ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt16")
+end
+
+@inline function _get_info_int16(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi16OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt16")
+end
+
+@inline function _get_info_int8(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi8OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt8")
+end
+
+@inline function _get_info_int8(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi8OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt8")
+end
+
+@inline function _get_info_int8(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi8ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt8")
+end
+
+@inline function _get_info_int8(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi8OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt8")
+end
+
+@inline function _get_info_int32(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi32OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt32")
+end
+
+@inline function _get_info_int32(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi32OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt32")
+end
+
+@inline function _get_info_int32(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi32ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt32")
+end
+
+@inline function _get_info_int32(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi32OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt32")
+end
+
+@inline function _get_info_int64(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi64OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt64")
+end
+
+@inline function _get_info_int64(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi64OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt64")
+end
+
+@inline function _get_info_int64(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi64ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt64")
+end
+
+@inline function _get_info_int64(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAi64OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt64")
+end
+
+@inline function _get_info_uint16(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu16OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt16")
+end
+
+@inline function _get_info_uint16(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu16OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt16")
+end
+
+@inline function _get_info_uint16(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu16ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt16")
+end
+
+@inline function _get_info_uint16(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu16OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt16")
+end
+
+@inline function _get_info_uint32(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu32OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt32")
+end
+
+@inline function _get_info_uint32(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu32OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt32")
+end
+
+@inline function _get_info_uint32(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu32ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt32")
+end
+
+@inline function _get_info_uint32(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu32OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt32")
+end
+
+@inline function _get_info_uint8(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu8OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt8")
+end
+
+@inline function _get_info_uint8(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu8OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt8")
+end
+
+@inline function _get_info_uint8(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu8ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt8")
+end
+
+@inline function _get_info_uint8(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu8OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt8")
+end
+
+@inline function _get_info_uint64(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu64OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt64")
+end
+
+@inline function _get_info_uint64(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu64OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt64")
+end
+
+@inline function _get_info_uint64(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu64ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt64")
+end
+
+@inline function _get_info_uint64(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAu64OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt64")
+end
+
+@inline function _get_info_float64(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAdOSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoFloat64")
+end
+
+@inline function _get_info_float64(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAdOInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoFloat64")
+end
+
+@inline function _get_info_float64(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAdODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoFloat64")
+end
+
+@inline function _get_info_float64(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAdOStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoFloat64")
+end
+
+@inline function _get_info_ptr(::SystemModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAvptrOSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoPtr")
+end
+
+@inline function _get_info_ptr(::InterfaceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAvptrOInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoPtr")
+end
+
+@inline function _get_info_ptr(::DeviceModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAvptrODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoPtr")
+end
+
+@inline function _get_info_ptr(::StreamModule, grabber, cmd, out)
+    _check(LibEGrabber.euEGCOD_getInfoAvptrOStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoPtr")
+end
+
+@inline function _gc_read_port(::SystemModule, grabber, address, size, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortOSystemModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "system.gcReadPort")
+end
+
+@inline function _gc_read_port(::InterfaceModule, grabber, address, size, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortOInterfaceModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "interface.gcReadPort")
+end
+
+@inline function _gc_read_port(::DeviceModule, grabber, address, size, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortODeviceModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "device.gcReadPort")
+end
+
+@inline function _gc_read_port(::StreamModule, grabber, address, size, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortOStreamModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "stream.gcReadPort")
+end
+
+@inline function _gc_read_port(::RemoteModule, grabber, address, size, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortORemoteModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "remote.gcReadPort")
+end
+
+@inline function _gc_write_port(::SystemModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcWritePortOSystemModuleFu64Svc(grabber.handle, UInt64(address), vec), "system.gcWritePort")
+end
+
+@inline function _gc_write_port(::InterfaceModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcWritePortOInterfaceModuleFu64Svc(grabber.handle, UInt64(address), vec), "interface.gcWritePort")
+end
+
+@inline function _gc_write_port(::DeviceModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcWritePortODeviceModuleFu64Svc(grabber.handle, UInt64(address), vec), "device.gcWritePort")
+end
+
+@inline function _gc_write_port(::StreamModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcWritePortOStreamModuleFu64Svc(grabber.handle, UInt64(address), vec), "stream.gcWritePort")
+end
+
+@inline function _gc_write_port(::RemoteModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcWritePortORemoteModuleFu64Svc(grabber.handle, UInt64(address), vec), "remote.gcWritePort")
+end
+
+@inline function _gc_read_port_value_bool(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueBool")
+end
+
+@inline function _gc_read_port_value_bool(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueBool")
+end
+
+@inline function _gc_read_port_value_bool(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueBool")
+end
+
+@inline function _gc_read_port_value_bool(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueBool")
+end
+
+@inline function _gc_read_port_value_bool(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueBool")
+end
+
+@inline function _gc_read_port_value_int64(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt64")
+end
+
+@inline function _gc_read_port_value_int64(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt64")
+end
+
+@inline function _gc_read_port_value_int64(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt64")
+end
+
+@inline function _gc_read_port_value_int64(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt64")
+end
+
+@inline function _gc_read_port_value_int64(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt64")
+end
+
+@inline function _gc_read_port_value_int32(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt32")
+end
+
+@inline function _gc_read_port_value_int32(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt32")
+end
+
+@inline function _gc_read_port_value_int32(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt32")
+end
+
+@inline function _gc_read_port_value_int32(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt32")
+end
+
+@inline function _gc_read_port_value_int32(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt32")
+end
+
+@inline function _gc_read_port_value_int16(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt16")
+end
+
+@inline function _gc_read_port_value_int16(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt16")
+end
+
+@inline function _gc_read_port_value_int16(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt16")
+end
+
+@inline function _gc_read_port_value_int16(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt16")
+end
+
+@inline function _gc_read_port_value_int16(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt16")
+end
+
+@inline function _gc_read_port_value_int8(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt8")
+end
+
+@inline function _gc_read_port_value_int8(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt8")
+end
+
+@inline function _gc_read_port_value_int8(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt8")
+end
+
+@inline function _gc_read_port_value_int8(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt8")
+end
+
+@inline function _gc_read_port_value_int8(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt8")
+end
+
+@inline function _gc_read_port_value_uint64(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt64")
+end
+
+@inline function _gc_read_port_value_uint64(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt64")
+end
+
+@inline function _gc_read_port_value_uint64(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt64")
+end
+
+@inline function _gc_read_port_value_uint64(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt64")
+end
+
+@inline function _gc_read_port_value_uint64(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt64")
+end
+
+@inline function _gc_read_port_value_uint32(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt32")
+end
+
+@inline function _gc_read_port_value_uint32(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt32")
+end
+
+@inline function _gc_read_port_value_uint32(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt32")
+end
+
+@inline function _gc_read_port_value_uint32(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt32")
+end
+
+@inline function _gc_read_port_value_uint32(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt32")
+end
+
+@inline function _gc_read_port_value_uint16(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt16")
+end
+
+@inline function _gc_read_port_value_uint16(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt16")
+end
+
+@inline function _gc_read_port_value_uint16(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt16")
+end
+
+@inline function _gc_read_port_value_uint16(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt16")
+end
+
+@inline function _gc_read_port_value_uint16(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt16")
+end
+
+@inline function _gc_read_port_value_uint8(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt8")
+end
+
+@inline function _gc_read_port_value_uint8(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt8")
+end
+
+@inline function _gc_read_port_value_uint8(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt8")
+end
+
+@inline function _gc_read_port_value_uint8(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt8")
+end
+
+@inline function _gc_read_port_value_uint8(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt8")
+end
+
+@inline function _gc_read_port_value_float64(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAdOSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat64")
+end
+
+@inline function _gc_read_port_value_float64(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAdOInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat64")
+end
+
+@inline function _gc_read_port_value_float64(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAdODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat64")
+end
+
+@inline function _gc_read_port_value_float64(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAdOStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat64")
+end
+
+@inline function _gc_read_port_value_float64(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAdORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat64")
+end
+
+@inline function _gc_read_port_value_float32(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAfOSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat32")
+end
+
+@inline function _gc_read_port_value_float32(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAfOInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat32")
+end
+
+@inline function _gc_read_port_value_float32(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAfODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat32")
+end
+
+@inline function _gc_read_port_value_float32(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAfOStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat32")
+end
+
+@inline function _gc_read_port_value_float32(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAfORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat32")
+end
+
+@inline function _gc_read_port_string(::SystemModule, grabber, address, str)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASsOSystemModuleFu64(grabber.handle, UInt64(address), str), "system.gcReadPortValueString")
+end
+
+@inline function _gc_read_port_string(::InterfaceModule, grabber, address, str)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASsOInterfaceModuleFu64(grabber.handle, UInt64(address), str), "interface.gcReadPortValueString")
+end
+
+@inline function _gc_read_port_string(::DeviceModule, grabber, address, str)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASsODeviceModuleFu64(grabber.handle, UInt64(address), str), "device.gcReadPortValueString")
+end
+
+@inline function _gc_read_port_string(::StreamModule, grabber, address, str)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASsOStreamModuleFu64(grabber.handle, UInt64(address), str), "stream.gcReadPortValueString")
+end
+
+@inline function _gc_read_port_string(::RemoteModule, grabber, address, str)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASsORemoteModuleFu64(grabber.handle, UInt64(address), str), "remote.gcReadPortValueString")
+end
+
+@inline function _gc_read_port_string_list(::SystemModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOSystemModuleFu64(grabber.handle, UInt64(address), vec), "system.gcReadPortValueStringList")
+end
+
+@inline function _gc_read_port_string_list(::InterfaceModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOInterfaceModuleFu64(grabber.handle, UInt64(address), vec), "interface.gcReadPortValueStringList")
+end
+
+@inline function _gc_read_port_string_list(::DeviceModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringODeviceModuleFu64(grabber.handle, UInt64(address), vec), "device.gcReadPortValueStringList")
+end
+
+@inline function _gc_read_port_string_list(::StreamModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOStreamModuleFu64(grabber.handle, UInt64(address), vec), "stream.gcReadPortValueStringList")
+end
+
+@inline function _gc_read_port_string_list(::RemoteModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringORemoteModuleFu64(grabber.handle, UInt64(address), vec), "remote.gcReadPortValueStringList")
+end
+
+@inline function _gc_read_port_buffer(::SystemModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOSystemModuleFu64(grabber.handle, UInt64(address), vec), "system.gcReadPortValueBuffer")
+end
+
+@inline function _gc_read_port_buffer(::InterfaceModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOInterfaceModuleFu64(grabber.handle, UInt64(address), vec), "interface.gcReadPortValueBuffer")
+end
+
+@inline function _gc_read_port_buffer(::DeviceModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcODeviceModuleFu64(grabber.handle, UInt64(address), vec), "device.gcReadPortValueBuffer")
+end
+
+@inline function _gc_read_port_buffer(::StreamModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOStreamModuleFu64(grabber.handle, UInt64(address), vec), "stream.gcReadPortValueBuffer")
+end
+
+@inline function _gc_read_port_buffer(::RemoteModule, grabber, address, vec)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcORemoteModuleFu64(grabber.handle, UInt64(address), vec), "remote.gcReadPortValueBuffer")
+end
+
+@inline function _gc_read_port_ptr(::SystemModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValuePtr")
+end
+
+@inline function _gc_read_port_ptr(::InterfaceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValuePtr")
+end
+
+@inline function _gc_read_port_ptr(::DeviceModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValuePtr")
+end
+
+@inline function _gc_read_port_ptr(::StreamModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValuePtr")
+end
+
+@inline function _gc_read_port_ptr(::RemoteModule, grabber, address, out)
+    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValuePtr")
+end
+
+@inline function _gc_write_port_value_int8(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OSystemModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "system.gcWritePortValueInt8")
+end
+
+@inline function _gc_write_port_value_int8(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OInterfaceModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "interface.gcWritePortValueInt8")
+end
+
+@inline function _gc_write_port_value_int8(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8ODeviceModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "device.gcWritePortValueInt8")
+end
+
+@inline function _gc_write_port_value_int8(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OStreamModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "stream.gcWritePortValueInt8")
+end
+
+@inline function _gc_write_port_value_int8(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8ORemoteModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "remote.gcWritePortValueInt8")
+end
+
+@inline function _gc_write_port_value_int16(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OSystemModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "system.gcWritePortValueInt16")
+end
+
+@inline function _gc_write_port_value_int16(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OInterfaceModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "interface.gcWritePortValueInt16")
+end
+
+@inline function _gc_write_port_value_int16(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16ODeviceModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "device.gcWritePortValueInt16")
+end
+
+@inline function _gc_write_port_value_int16(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OStreamModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "stream.gcWritePortValueInt16")
+end
+
+@inline function _gc_write_port_value_int16(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16ORemoteModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "remote.gcWritePortValueInt16")
+end
+
+@inline function _gc_write_port_value_int64(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OSystemModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "system.gcWritePortValueInt64")
+end
+
+@inline function _gc_write_port_value_int64(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OInterfaceModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "interface.gcWritePortValueInt64")
+end
+
+@inline function _gc_write_port_value_int64(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64ODeviceModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "device.gcWritePortValueInt64")
+end
+
+@inline function _gc_write_port_value_int64(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OStreamModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "stream.gcWritePortValueInt64")
+end
+
+@inline function _gc_write_port_value_int64(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64ORemoteModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "remote.gcWritePortValueInt64")
+end
+
+@inline function _gc_write_port_value_float64(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWdOSystemModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "system.gcWritePortValueFloat64")
+end
+
+@inline function _gc_write_port_value_float64(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWdOInterfaceModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "interface.gcWritePortValueFloat64")
+end
+
+@inline function _gc_write_port_value_float64(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWdODeviceModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "device.gcWritePortValueFloat64")
+end
+
+@inline function _gc_write_port_value_float64(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWdOStreamModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "stream.gcWritePortValueFloat64")
+end
+
+@inline function _gc_write_port_value_float64(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWdORemoteModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "remote.gcWritePortValueFloat64")
+end
+
+@inline function _gc_write_port_value_uint8(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OSystemModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "system.gcWritePortValueUInt8")
+end
+
+@inline function _gc_write_port_value_uint8(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OInterfaceModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "interface.gcWritePortValueUInt8")
+end
+
+@inline function _gc_write_port_value_uint8(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8ODeviceModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "device.gcWritePortValueUInt8")
+end
+
+@inline function _gc_write_port_value_uint8(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OStreamModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "stream.gcWritePortValueUInt8")
+end
+
+@inline function _gc_write_port_value_uint8(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8ORemoteModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "remote.gcWritePortValueUInt8")
+end
+
+@inline function _gc_write_port_value_uint16(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OSystemModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "system.gcWritePortValueUInt16")
+end
+
+@inline function _gc_write_port_value_uint16(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OInterfaceModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "interface.gcWritePortValueUInt16")
+end
+
+@inline function _gc_write_port_value_uint16(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16ODeviceModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "device.gcWritePortValueUInt16")
+end
+
+@inline function _gc_write_port_value_uint16(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OStreamModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "stream.gcWritePortValueUInt16")
+end
+
+@inline function _gc_write_port_value_uint16(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16ORemoteModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "remote.gcWritePortValueUInt16")
+end
+
+@inline function _gc_write_port_value_uint32(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OSystemModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "system.gcWritePortValueUInt32")
+end
+
+@inline function _gc_write_port_value_uint32(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OInterfaceModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "interface.gcWritePortValueUInt32")
+end
+
+@inline function _gc_write_port_value_uint32(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32ODeviceModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "device.gcWritePortValueUInt32")
+end
+
+@inline function _gc_write_port_value_uint32(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OStreamModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "stream.gcWritePortValueUInt32")
+end
+
+@inline function _gc_write_port_value_uint32(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32ORemoteModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "remote.gcWritePortValueUInt32")
+end
+
+@inline function _gc_write_port_value_uint64(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OSystemModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "system.gcWritePortValueUInt64")
+end
+
+@inline function _gc_write_port_value_uint64(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OInterfaceModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "interface.gcWritePortValueUInt64")
+end
+
+@inline function _gc_write_port_value_uint64(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64ODeviceModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "device.gcWritePortValueUInt64")
+end
+
+@inline function _gc_write_port_value_uint64(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OStreamModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "stream.gcWritePortValueUInt64")
+end
+
+@inline function _gc_write_port_value_uint64(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64ORemoteModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "remote.gcWritePortValueUInt64")
+end
+
+@inline function _gc_write_port_value_float32(::SystemModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWfOSystemModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "system.gcWritePortValueFloat32")
+end
+
+@inline function _gc_write_port_value_float32(::InterfaceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWfOInterfaceModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "interface.gcWritePortValueFloat32")
+end
+
+@inline function _gc_write_port_value_float32(::DeviceModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWfODeviceModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "device.gcWritePortValueFloat32")
+end
+
+@inline function _gc_write_port_value_float32(::StreamModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWfOStreamModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "stream.gcWritePortValueFloat32")
+end
+
+@inline function _gc_write_port_value_float32(::RemoteModule, grabber, address, value)
+    _check(LibEGrabber.euEGCOD_gcWritePortValueWfORemoteModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "remote.gcWritePortValueFloat32")
+end
 function _with_vector_char_from(data::AbstractVector{UInt8}, f::Function)
     return _with_vector_char() do vec
         for b in data
@@ -374,17 +1271,7 @@ get(mod::AbstractModule, feature::AbstractString) = get(mod, feature, String)
 
 function get(mod::AbstractModule, feature::AbstractString, ::Type{Vector{String}})
     return _with_vector_std_string() do vec
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getStringListOSystemModuleFccp(mod.grabber.handle, feature, vec), "system.getStringList")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getStringListOInterfaceModuleFccp(mod.grabber.handle, feature, vec), "interface.getStringList")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getStringListODeviceModuleFccp(mod.grabber.handle, feature, vec), "device.getStringList")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getStringListOStreamModuleFccp(mod.grabber.handle, feature, vec), "stream.getStringList")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_getStringListORemoteModuleFccp(mod.grabber.handle, feature, vec), "remote.getStringList")
-        end
+        _get_string_list(mod, mod.grabber, feature, vec)
         _vector_std_string_to_julia(vec)
     end
 end
@@ -392,17 +1279,7 @@ end
 function get(mod::AbstractModule, feature::AbstractString, ::Type{Vector{UInt8}})
     size = get(mod, feature * ".Length", Int64)
     data = Vector{UInt8}(undef, Int(size))
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_getRegisterOSystemModuleFccpvps(mod.grabber.handle, feature, pointer(data), Csize_t(length(data))), "system.getRegister")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_getRegisterOInterfaceModuleFccpvps(mod.grabber.handle, feature, pointer(data), Csize_t(length(data))), "interface.getRegister")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_getRegisterODeviceModuleFccpvps(mod.grabber.handle, feature, pointer(data), Csize_t(length(data))), "device.getRegister")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_getRegisterOStreamModuleFccpvps(mod.grabber.handle, feature, pointer(data), Csize_t(length(data))), "stream.getRegister")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_getRegisterORemoteModuleFccpvps(mod.grabber.handle, feature, pointer(data), Csize_t(length(data))), "remote.getRegister")
-    end
+    _get_register(mod, mod.grabber, feature, data)
     return data
 end
 
@@ -422,64 +1299,24 @@ function set(mod::AbstractModule, feature::AbstractString, value::AbstractFloat)
 end
 
 function set(mod::AbstractModule, feature::AbstractString, value::AbstractVector{UInt8})
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_setRegisterOSystemModuleFccpvps(mod.grabber.handle, feature, pointer(value), Csize_t(length(value))), "system.setRegister")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_setRegisterOInterfaceModuleFccpvps(mod.grabber.handle, feature, pointer(value), Csize_t(length(value))), "interface.setRegister")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_setRegisterODeviceModuleFccpvps(mod.grabber.handle, feature, pointer(value), Csize_t(length(value))), "device.setRegister")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_setRegisterOStreamModuleFccpvps(mod.grabber.handle, feature, pointer(value), Csize_t(length(value))), "stream.setRegister")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_setRegisterORemoteModuleFccpvps(mod.grabber.handle, feature, pointer(value), Csize_t(length(value))), "remote.setRegister")
-    end
+    _set_register(mod, mod.grabber, feature, value)
     return nothing
 end
 
 function execute(mod::AbstractModule, feature::AbstractString)
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_executeOSystemModuleFccp(mod.grabber.handle, feature), "system.execute")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_executeOInterfaceModuleFccp(mod.grabber.handle, feature), "interface.execute")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_executeODeviceModuleFccp(mod.grabber.handle, feature), "device.execute")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_executeOStreamModuleFccp(mod.grabber.handle, feature), "stream.execute")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_executeORemoteModuleFccp(mod.grabber.handle, feature), "remote.execute")
-    end
+    _execute_feature(mod, mod.grabber, feature)
     return nothing
 end
 
 function attach_event(mod::AbstractModule, event_id::Integer, event_data::Union{Nothing,AbstractVector{UInt8}}=nothing)
     buffer = event_data === nothing ? C_NULL : pointer(event_data)
     size = event_data === nothing ? 0 : length(event_data)
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_attachEventOSystemModuleFu64vps(mod.grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "system.attachEvent")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_attachEventOInterfaceModuleFu64vps(mod.grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "interface.attachEvent")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_attachEventODeviceModuleFu64vps(mod.grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "device.attachEvent")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_attachEventOStreamModuleFu64vps(mod.grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "stream.attachEvent")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_attachEventORemoteModuleFu64vps(mod.grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "remote.attachEvent")
-    end
+    _attach_event(mod, mod.grabber, event_id, buffer, size)
     return nothing
 end
 
 function invalidate(mod::AbstractModule, feature::AbstractString)
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_invalidateOSystemModuleFccp(mod.grabber.handle, feature), "system.invalidate")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_invalidateOInterfaceModuleFccp(mod.grabber.handle, feature), "interface.invalidate")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_invalidateODeviceModuleFccp(mod.grabber.handle, feature), "device.invalidate")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_invalidateOStreamModuleFccp(mod.grabber.handle, feature), "stream.invalidate")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_invalidateORemoteModuleFccp(mod.grabber.handle, feature), "remote.invalidate")
-    end
+    _invalidate_feature(mod, mod.grabber, feature)
     return nothing
 end
 
@@ -544,206 +1381,78 @@ declare_string(mod::AbstractModule, name::AbstractString) =
 undeclare(mod::AbstractModule, name::AbstractString) =
     set(mod, action.undeclare(), name)
 
+get_info(::RemoteModule, cmd::Integer, info_datatype::Union{Nothing,Integer}=nothing) =
+    throw(ArgumentError("get_info is not supported for RemoteModule"))
+
 function get_info(mod::AbstractModule, cmd::Integer, info_datatype::Union{Nothing,Integer}=nothing)
-    if mod isa RemoteModule
-        throw(ArgumentError("get_info is not supported for RemoteModule"))
-    end
     if info_datatype === nothing
         box = Ref{LibEGrabber.Eur_InfoCommandInfo}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoA_CINFOOSystemModuleFi32(mod.grabber.handle, Cint(cmd), box), "system.getInfo")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoA_CINFOOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), box), "interface.getInfo")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoA_CINFOODeviceModuleFi32(mod.grabber.handle, Cint(cmd), box), "device.getInfo")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoA_CINFOOStreamModuleFi32(mod.grabber.handle, Cint(cmd), box), "stream.getInfo")
-        end
+        _get_info_command_datatype(mod, mod.grabber, cmd, box)
         info_datatype = _info_command_datatype(box[])
         LibEGrabber.euEurCINFO_destroy(box[])
     end
     if info_datatype == LibEGrabber.INFO_DATATYPE_STRING
         return _with_std_string() do str
-            if mod isa SystemModule
-                _check(LibEGrabber.euEGCOD_getInfoASsOSystemModuleFi32(mod.grabber.handle, Cint(cmd), str), "system.getInfoString")
-            elseif mod isa InterfaceModule
-                _check(LibEGrabber.euEGCOD_getInfoASsOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), str), "interface.getInfoString")
-            elseif mod isa DeviceModule
-                _check(LibEGrabber.euEGCOD_getInfoASsODeviceModuleFi32(mod.grabber.handle, Cint(cmd), str), "device.getInfoString")
-            elseif mod isa StreamModule
-                _check(LibEGrabber.euEGCOD_getInfoASsOStreamModuleFi32(mod.grabber.handle, Cint(cmd), str), "stream.getInfoString")
-            end
+            _get_info_string(mod, mod.grabber, cmd, str)
             _std_string_to_julia(str)
         end
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_STRINGLIST
         return _with_vector_std_string() do vec
-            if mod isa SystemModule
-                _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOSystemModuleFi32(mod.grabber.handle, Cint(cmd), vec), "system.getInfoStringList")
-            elseif mod isa InterfaceModule
-                _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), vec), "interface.getInfoStringList")
-            elseif mod isa DeviceModule
-                _check(LibEGrabber.euEGCOD_getInfoASv_std_stringODeviceModuleFi32(mod.grabber.handle, Cint(cmd), vec), "device.getInfoStringList")
-            elseif mod isa StreamModule
-                _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOStreamModuleFi32(mod.grabber.handle, Cint(cmd), vec), "stream.getInfoStringList")
-            end
+            _get_info_string_list(mod, mod.grabber, cmd, vec)
             _vector_std_string_to_julia(vec)
         end
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_BUFFER
         return _with_vector_char() do vec
-            if mod isa SystemModule
-                _check(LibEGrabber.euEGCOD_getInfoASvcOSystemModuleFi32(mod.grabber.handle, Cint(cmd), vec), "system.getInfoBuffer")
-            elseif mod isa InterfaceModule
-                _check(LibEGrabber.euEGCOD_getInfoASvcOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), vec), "interface.getInfoBuffer")
-            elseif mod isa DeviceModule
-                _check(LibEGrabber.euEGCOD_getInfoASvcODeviceModuleFi32(mod.grabber.handle, Cint(cmd), vec), "device.getInfoBuffer")
-            elseif mod isa StreamModule
-                _check(LibEGrabber.euEGCOD_getInfoASvcOStreamModuleFi32(mod.grabber.handle, Cint(cmd), vec), "stream.getInfoBuffer")
-            end
+            _get_info_buffer(mod, mod.grabber, cmd, vec)
             _vector_char_to_julia(vec)
         end
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_BOOL8
         out = Ref{LibEGrabber.bool8_t}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAb8OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoBool")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAb8OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoBool")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAb8ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoBool")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAb8OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoBool")
-        end
+        _get_info_bool(mod, mod.grabber, cmd, out)
         return out[] != 0
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_SIZET
         out = Ref{Csize_t}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAsOSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoSize")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAsOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoSize")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAsODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoSize")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAsOStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoSize")
-        end
+        _get_info_sizet(mod, mod.grabber, cmd, out)
         return Int(out[])
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT16
         out = Ref{Int16}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAi16OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoInt16")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi16OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoInt16")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi16ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoInt16")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAi16OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoInt16")
-        end
+        _get_info_int16(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT8
         out = Ref{Int8}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAi8OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoInt8")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi8OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoInt8")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi8ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoInt8")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAi8OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoInt8")
-        end
+        _get_info_int8(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT32
         out = Ref{Int32}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAi32OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoInt32")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi32OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoInt32")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi32ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoInt32")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAi32OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoInt32")
-        end
+        _get_info_int32(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT64
         out = Ref{Int64}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAi64OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoInt64")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi64OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoInt64")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAi64ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoInt64")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAi64OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoInt64")
-        end
+        _get_info_int64(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT16
         out = Ref{UInt16}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAu16OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoUInt16")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu16OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoUInt16")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu16ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoUInt16")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAu16OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoUInt16")
-        end
+        _get_info_uint16(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT32
         out = Ref{UInt32}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAu32OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoUInt32")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu32OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoUInt32")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu32ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoUInt32")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAu32OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoUInt32")
-        end
+        _get_info_uint32(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT8
         out = Ref{UInt8}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAu8OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoUInt8")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu8OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoUInt8")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu8ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoUInt8")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAu8OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoUInt8")
-        end
+        _get_info_uint8(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT64
         out = Ref{UInt64}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAu64OSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoUInt64")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu64OInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoUInt64")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAu64ODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoUInt64")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAu64OStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoUInt64")
-        end
+        _get_info_uint64(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_FLOAT64
         out = Ref{Cdouble}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAdOSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoFloat64")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAdOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoFloat64")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAdODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoFloat64")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAdOStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoFloat64")
-        end
+        _get_info_float64(mod, mod.grabber, cmd, out)
         return Float64(out[])
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_PTR
         out = Ref{Ptr{Cvoid}}()
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_getInfoAvptrOSystemModuleFi32(mod.grabber.handle, Cint(cmd), out), "system.getInfoPtr")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_getInfoAvptrOInterfaceModuleFi32(mod.grabber.handle, Cint(cmd), out), "interface.getInfoPtr")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_getInfoAvptrODeviceModuleFi32(mod.grabber.handle, Cint(cmd), out), "device.getInfoPtr")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_getInfoAvptrOStreamModuleFi32(mod.grabber.handle, Cint(cmd), out), "stream.getInfoPtr")
-        end
+        _get_info_ptr(mod, mod.grabber, cmd, out)
         return out[]
     end
     throw(ArgumentError("unsupported info datatype $(info_datatype)"))
@@ -751,403 +1460,136 @@ end
 
 function gc_read_port(mod::AbstractModule, address::Integer, size::Integer)
     return _with_vector_char() do vec
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcReadPortOSystemModuleFu64s(mod.grabber.handle, UInt64(address), Csize_t(size), vec), "system.gcReadPort")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortOInterfaceModuleFu64s(mod.grabber.handle, UInt64(address), Csize_t(size), vec), "interface.gcReadPort")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortODeviceModuleFu64s(mod.grabber.handle, UInt64(address), Csize_t(size), vec), "device.gcReadPort")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcReadPortOStreamModuleFu64s(mod.grabber.handle, UInt64(address), Csize_t(size), vec), "stream.gcReadPort")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcReadPortORemoteModuleFu64s(mod.grabber.handle, UInt64(address), Csize_t(size), vec), "remote.gcReadPort")
-        end
+        _gc_read_port(mod, mod.grabber, address, size, vec)
         _vector_char_to_julia(vec)
     end
 end
 
 function gc_write_port(mod::AbstractModule, address::Integer, data::AbstractVector{UInt8})
     _with_vector_char_from(data) do vec
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortOSystemModuleFu64Svc(mod.grabber.handle, UInt64(address), vec), "system.gcWritePort")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortOInterfaceModuleFu64Svc(mod.grabber.handle, UInt64(address), vec), "interface.gcWritePort")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortODeviceModuleFu64Svc(mod.grabber.handle, UInt64(address), vec), "device.gcWritePort")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortOStreamModuleFu64Svc(mod.grabber.handle, UInt64(address), vec), "stream.gcWritePort")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortORemoteModuleFu64Svc(mod.grabber.handle, UInt64(address), vec), "remote.gcWritePort")
-        end
+        _gc_write_port(mod, mod.grabber, address, vec)
     end
     return nothing
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Bool})
     out = Ref{LibEGrabber.bool8_t}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueBool")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueBool")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAb8ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueBool")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueBool")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAb8ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueBool")
-    end
+    _gc_read_port_value_bool(mod, mod.grabber, address, out)
     return out[] != 0
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Int64})
     out = Ref{Int64}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueInt64")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt64")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi64ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueInt64")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt64")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi64ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt64")
-    end
+    _gc_read_port_value_int64(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Int32})
     out = Ref{Int32}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueInt32")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt32")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi32ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueInt32")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt32")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi32ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt32")
-    end
+    _gc_read_port_value_int32(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Int16})
     out = Ref{Int16}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueInt16")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt16")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi16ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueInt16")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt16")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi16ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt16")
-    end
+    _gc_read_port_value_int16(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Int8})
     out = Ref{Int8}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueInt8")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt8")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi8ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueInt8")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt8")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAi8ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt8")
-    end
+    _gc_read_port_value_int8(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{UInt64})
     out = Ref{UInt64}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt64")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt64")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu64ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt64")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt64")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu64ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt64")
-    end
+    _gc_read_port_value_uint64(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{UInt32})
     out = Ref{UInt32}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt32")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt32")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu32ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt32")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt32")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu32ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt32")
-    end
+    _gc_read_port_value_uint32(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{UInt16})
     out = Ref{UInt16}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt16")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt16")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu16ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt16")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt16")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu16ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt16")
-    end
+    _gc_read_port_value_uint16(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{UInt8})
     out = Ref{UInt8}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt8")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt8")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu8ODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt8")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt8")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAu8ORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt8")
-    end
+    _gc_read_port_value_uint8(mod, mod.grabber, address, out)
     return out[]
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Float64})
     out = Ref{Cdouble}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAdOSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat64")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAdOInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat64")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAdODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat64")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAdOStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat64")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAdORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat64")
-    end
+    _gc_read_port_value_float64(mod, mod.grabber, address, out)
     return Float64(out[])
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Float32})
     out = Ref{Cfloat}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAfOSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat32")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAfOInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat32")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAfODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat32")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAfOStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat32")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAfORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat32")
-    end
+    _gc_read_port_value_float32(mod, mod.grabber, address, out)
     return Float32(out[])
 end
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{String})
     return _with_std_string() do str
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASsOSystemModuleFu64(mod.grabber.handle, UInt64(address), str), "system.gcReadPortValueString")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASsOInterfaceModuleFu64(mod.grabber.handle, UInt64(address), str), "interface.gcReadPortValueString")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASsODeviceModuleFu64(mod.grabber.handle, UInt64(address), str), "device.gcReadPortValueString")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASsOStreamModuleFu64(mod.grabber.handle, UInt64(address), str), "stream.gcReadPortValueString")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASsORemoteModuleFu64(mod.grabber.handle, UInt64(address), str), "remote.gcReadPortValueString")
-        end
+        _gc_read_port_string(mod, mod.grabber, address, str)
         _std_string_to_julia(str)
     end
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Vector{String}})
     return _with_vector_std_string() do vec
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOSystemModuleFu64(mod.grabber.handle, UInt64(address), vec), "system.gcReadPortValueStringList")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOInterfaceModuleFu64(mod.grabber.handle, UInt64(address), vec), "interface.gcReadPortValueStringList")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringODeviceModuleFu64(mod.grabber.handle, UInt64(address), vec), "device.gcReadPortValueStringList")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOStreamModuleFu64(mod.grabber.handle, UInt64(address), vec), "stream.gcReadPortValueStringList")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringORemoteModuleFu64(mod.grabber.handle, UInt64(address), vec), "remote.gcReadPortValueStringList")
-        end
+        _gc_read_port_string_list(mod, mod.grabber, address, vec)
         _vector_std_string_to_julia(vec)
     end
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Vector{UInt8}})
     return _with_vector_char() do vec
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOSystemModuleFu64(mod.grabber.handle, UInt64(address), vec), "system.gcReadPortValueBuffer")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOInterfaceModuleFu64(mod.grabber.handle, UInt64(address), vec), "interface.gcReadPortValueBuffer")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASvcODeviceModuleFu64(mod.grabber.handle, UInt64(address), vec), "device.gcReadPortValueBuffer")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOStreamModuleFu64(mod.grabber.handle, UInt64(address), vec), "stream.gcReadPortValueBuffer")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcReadPortValueASvcORemoteModuleFu64(mod.grabber.handle, UInt64(address), vec), "remote.gcReadPortValueBuffer")
-        end
+        _gc_read_port_buffer(mod, mod.grabber, address, vec)
         _vector_char_to_julia(vec)
     end
 end
 
 function gc_read_port_value(mod::AbstractModule, address::Integer, ::Type{Ptr{Cvoid}})
     out = Ref{Cstring}()
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOSystemModuleFu64(mod.grabber.handle, UInt64(address), out), "system.gcReadPortValuePtr")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOInterfaceModuleFu64(mod.grabber.handle, UInt64(address), out), "interface.gcReadPortValuePtr")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrODeviceModuleFu64(mod.grabber.handle, UInt64(address), out), "device.gcReadPortValuePtr")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOStreamModuleFu64(mod.grabber.handle, UInt64(address), out), "stream.gcReadPortValuePtr")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrORemoteModuleFu64(mod.grabber.handle, UInt64(address), out), "remote.gcReadPortValuePtr")
-    end
+    _gc_read_port_ptr(mod, mod.grabber, address, out)
     return convert(Ptr{Cvoid}, out[])
 end
 
-function gc_write_port_value(mod::AbstractModule, address::Integer, value::Integer)
-    if value isa Int8
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OSystemModuleFu64i8(mod.grabber.handle, UInt64(address), Int8(value)), "system.gcWritePortValueInt8")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OInterfaceModuleFu64i8(mod.grabber.handle, UInt64(address), Int8(value)), "interface.gcWritePortValueInt8")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi8ODeviceModuleFu64i8(mod.grabber.handle, UInt64(address), Int8(value)), "device.gcWritePortValueInt8")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OStreamModuleFu64i8(mod.grabber.handle, UInt64(address), Int8(value)), "stream.gcWritePortValueInt8")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi8ORemoteModuleFu64i8(mod.grabber.handle, UInt64(address), Int8(value)), "remote.gcWritePortValueInt8")
-        end
-    elseif value isa Int16
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OSystemModuleFu64i16(mod.grabber.handle, UInt64(address), Int16(value)), "system.gcWritePortValueInt16")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OInterfaceModuleFu64i16(mod.grabber.handle, UInt64(address), Int16(value)), "interface.gcWritePortValueInt16")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi16ODeviceModuleFu64i16(mod.grabber.handle, UInt64(address), Int16(value)), "device.gcWritePortValueInt16")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OStreamModuleFu64i16(mod.grabber.handle, UInt64(address), Int16(value)), "stream.gcWritePortValueInt16")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi16ORemoteModuleFu64i16(mod.grabber.handle, UInt64(address), Int16(value)), "remote.gcWritePortValueInt16")
-        end
-    else
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OSystemModuleFu64i64(mod.grabber.handle, UInt64(address), Int64(value)), "system.gcWritePortValueInt64")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OInterfaceModuleFu64i64(mod.grabber.handle, UInt64(address), Int64(value)), "interface.gcWritePortValueInt64")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi64ODeviceModuleFu64i64(mod.grabber.handle, UInt64(address), Int64(value)), "device.gcWritePortValueInt64")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OStreamModuleFu64i64(mod.grabber.handle, UInt64(address), Int64(value)), "stream.gcWritePortValueInt64")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWi64ORemoteModuleFu64i64(mod.grabber.handle, UInt64(address), Int64(value)), "remote.gcWritePortValueInt64")
-        end
-    end
-    return nothing
-end
+gc_write_port_value(mod::AbstractModule, address::Integer, value::Int8) =
+    _gc_write_port_value_int8(mod, mod.grabber, address, value)
 
-function gc_write_port_value(mod::AbstractModule, address::Integer, value::AbstractFloat)
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWdOSystemModuleFu64d(mod.grabber.handle, UInt64(address), Cdouble(value)), "system.gcWritePortValueFloat64")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWdOInterfaceModuleFu64d(mod.grabber.handle, UInt64(address), Cdouble(value)), "interface.gcWritePortValueFloat64")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWdODeviceModuleFu64d(mod.grabber.handle, UInt64(address), Cdouble(value)), "device.gcWritePortValueFloat64")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWdOStreamModuleFu64d(mod.grabber.handle, UInt64(address), Cdouble(value)), "stream.gcWritePortValueFloat64")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWdORemoteModuleFu64d(mod.grabber.handle, UInt64(address), Cdouble(value)), "remote.gcWritePortValueFloat64")
-    end
-    return nothing
-end
+gc_write_port_value(mod::AbstractModule, address::Integer, value::Int16) =
+    _gc_write_port_value_int16(mod, mod.grabber, address, value)
 
-function gc_write_port_value(mod::AbstractModule, address::Integer, value::Unsigned)
-    if value isa UInt8
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OSystemModuleFu64u8(mod.grabber.handle, UInt64(address), UInt8(value)), "system.gcWritePortValueUInt8")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OInterfaceModuleFu64u8(mod.grabber.handle, UInt64(address), UInt8(value)), "interface.gcWritePortValueUInt8")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu8ODeviceModuleFu64u8(mod.grabber.handle, UInt64(address), UInt8(value)), "device.gcWritePortValueUInt8")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OStreamModuleFu64u8(mod.grabber.handle, UInt64(address), UInt8(value)), "stream.gcWritePortValueUInt8")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu8ORemoteModuleFu64u8(mod.grabber.handle, UInt64(address), UInt8(value)), "remote.gcWritePortValueUInt8")
-        end
-    elseif value isa UInt16
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OSystemModuleFu64u16(mod.grabber.handle, UInt64(address), UInt16(value)), "system.gcWritePortValueUInt16")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OInterfaceModuleFu64u16(mod.grabber.handle, UInt64(address), UInt16(value)), "interface.gcWritePortValueUInt16")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu16ODeviceModuleFu64u16(mod.grabber.handle, UInt64(address), UInt16(value)), "device.gcWritePortValueUInt16")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OStreamModuleFu64u16(mod.grabber.handle, UInt64(address), UInt16(value)), "stream.gcWritePortValueUInt16")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu16ORemoteModuleFu64u16(mod.grabber.handle, UInt64(address), UInt16(value)), "remote.gcWritePortValueUInt16")
-        end
-    elseif value isa UInt32
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OSystemModuleFu64u32(mod.grabber.handle, UInt64(address), UInt32(value)), "system.gcWritePortValueUInt32")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OInterfaceModuleFu64u32(mod.grabber.handle, UInt64(address), UInt32(value)), "interface.gcWritePortValueUInt32")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu32ODeviceModuleFu64u32(mod.grabber.handle, UInt64(address), UInt32(value)), "device.gcWritePortValueUInt32")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OStreamModuleFu64u32(mod.grabber.handle, UInt64(address), UInt32(value)), "stream.gcWritePortValueUInt32")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu32ORemoteModuleFu64u32(mod.grabber.handle, UInt64(address), UInt32(value)), "remote.gcWritePortValueUInt32")
-        end
-    else
-        if mod isa SystemModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OSystemModuleFu64u64(mod.grabber.handle, UInt64(address), UInt64(value)), "system.gcWritePortValueUInt64")
-        elseif mod isa InterfaceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OInterfaceModuleFu64u64(mod.grabber.handle, UInt64(address), UInt64(value)), "interface.gcWritePortValueUInt64")
-        elseif mod isa DeviceModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu64ODeviceModuleFu64u64(mod.grabber.handle, UInt64(address), UInt64(value)), "device.gcWritePortValueUInt64")
-        elseif mod isa StreamModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OStreamModuleFu64u64(mod.grabber.handle, UInt64(address), UInt64(value)), "stream.gcWritePortValueUInt64")
-        elseif mod isa RemoteModule
-            _check(LibEGrabber.euEGCOD_gcWritePortValueWu64ORemoteModuleFu64u64(mod.grabber.handle, UInt64(address), UInt64(value)), "remote.gcWritePortValueUInt64")
-        end
-    end
-    return nothing
-end
+gc_write_port_value(mod::AbstractModule, address::Integer, value::Integer) =
+    _gc_write_port_value_int64(mod, mod.grabber, address, value)
 
-function gc_write_port_value(mod::AbstractModule, address::Integer, value::Float32)
-    if mod isa SystemModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWfOSystemModuleFu64f(mod.grabber.handle, UInt64(address), Cfloat(value)), "system.gcWritePortValueFloat32")
-    elseif mod isa InterfaceModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWfOInterfaceModuleFu64f(mod.grabber.handle, UInt64(address), Cfloat(value)), "interface.gcWritePortValueFloat32")
-    elseif mod isa DeviceModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWfODeviceModuleFu64f(mod.grabber.handle, UInt64(address), Cfloat(value)), "device.gcWritePortValueFloat32")
-    elseif mod isa StreamModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWfOStreamModuleFu64f(mod.grabber.handle, UInt64(address), Cfloat(value)), "stream.gcWritePortValueFloat32")
-    elseif mod isa RemoteModule
-        _check(LibEGrabber.euEGCOD_gcWritePortValueWfORemoteModuleFu64f(mod.grabber.handle, UInt64(address), Cfloat(value)), "remote.gcWritePortValueFloat32")
-    end
-    return nothing
-end
+gc_write_port_value(mod::AbstractModule, address::Integer, value::Float32) =
+    _gc_write_port_value_float32(mod, mod.grabber, address, value)
+
+gc_write_port_value(mod::AbstractModule, address::Integer, value::AbstractFloat) =
+    _gc_write_port_value_float64(mod, mod.grabber, address, value)
+
+gc_write_port_value(mod::AbstractModule, address::Integer, value::UInt8) =
+    _gc_write_port_value_uint8(mod, mod.grabber, address, value)
+
+gc_write_port_value(mod::AbstractModule, address::Integer, value::UInt16) =
+    _gc_write_port_value_uint16(mod, mod.grabber, address, value)
+
+gc_write_port_value(mod::AbstractModule, address::Integer, value::UInt32) =
+    _gc_write_port_value_uint32(mod, mod.grabber, address, value)
+
+gc_write_port_value(mod::AbstractModule, address::Integer, value::Unsigned) =
+    _gc_write_port_value_uint64(mod, mod.grabber, address, value)
 
 function gc_read_port_string(mod::AbstractModule, address::Integer, size::Integer)
     data = gc_read_port(mod, address, size)
@@ -1158,13 +1600,13 @@ function gc_read_port_string(mod::AbstractModule, address::Integer, size::Intege
     return String(copy(data[1:(nul - 1)]))
 end
 
-mutable struct EGrabberGenICam
-    grabber::AbstractGrabber
-    system::Union{SystemModule,Nothing}
-    interface::Union{InterfaceModule,Nothing}
-    device::Union{DeviceModule,Nothing}
-    remote::Union{RemoteModule,Nothing}
-    stream::Union{StreamModule,Nothing}
+mutable struct EGrabberGenICam{G<:AbstractGrabber}
+    grabber::G
+    system::Union{SystemModule{G},Nothing}
+    interface::Union{InterfaceModule{G},Nothing}
+    device::Union{DeviceModule{G},Nothing}
+    remote::Union{RemoteModule{G},Nothing}
+    stream::Union{StreamModule{G},Nothing}
 end
 
 function EGrabberGenICam(grabber::AbstractGrabber, ix::Integer=0)
@@ -1179,24 +1621,24 @@ function EGrabberGenICam(grabber::AbstractGrabber, ix::Integer=0)
     _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(ix), dev), "devicePort")
     _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(ix), rem), "remotePort")
     _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(ix), ds), "streamPort")
-    return EGrabberGenICam(
+    return EGrabberGenICam{typeof(grabber)}(
         grabber,
-        sys[] == C_NULL ? nothing : SystemModule(grabber),
-        ifh[] == C_NULL ? nothing : InterfaceModule(grabber),
-        dev[] == C_NULL ? nothing : DeviceModule(grabber),
-        rem[] == C_NULL ? nothing : RemoteModule(grabber),
-        ds[] == C_NULL ? nothing : StreamModule(grabber),
+        sys[] == C_NULL ? nothing : SystemModule{typeof(grabber)}(grabber),
+        ifh[] == C_NULL ? nothing : InterfaceModule{typeof(grabber)}(grabber),
+        dev[] == C_NULL ? nothing : DeviceModule{typeof(grabber)}(grabber),
+        rem[] == C_NULL ? nothing : RemoteModule{typeof(grabber)}(grabber),
+        ds[] == C_NULL ? nothing : StreamModule{typeof(grabber)}(grabber),
     )
 end
 
 mutable struct EGrabber <: AbstractGrabber
     handle::LibEGrabber.Eur_EGrabber_CallbackOnDemand
     gentl::EGenTL
-    system::Union{SystemModule,Nothing}
-    interface::Union{InterfaceModule,Nothing}
-    device::Union{DeviceModule,Nothing}
-    remote::Union{RemoteModule,Nothing}
-    stream::Union{StreamModule,Nothing}
+    system::Union{SystemModule{EGrabber},Nothing}
+    interface::Union{InterfaceModule{EGrabber},Nothing}
+    device::Union{DeviceModule{EGrabber},Nothing}
+    remote::Union{RemoteModule{EGrabber},Nothing}
+    stream::Union{StreamModule{EGrabber},Nothing}
     grabber_count::Int
     buffers::IdDict{Any,Any}
     buffer_lock::ReentrantLock
@@ -1215,11 +1657,11 @@ function _setup_modules(grabber::EGrabber)
     _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(0), dev), "devicePort")
     _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(0), rem), "remotePort")
     _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(0), ds), "streamPort")
-    grabber.system = sys[] == C_NULL ? nothing : SystemModule(grabber)
-    grabber.interface = ifh[] == C_NULL ? nothing : InterfaceModule(grabber)
-    grabber.device = dev[] == C_NULL ? nothing : DeviceModule(grabber)
-    grabber.remote = rem[] == C_NULL ? nothing : RemoteModule(grabber)
-    grabber.stream = ds[] == C_NULL ? nothing : StreamModule(grabber)
+    grabber.system = sys[] == C_NULL ? nothing : SystemModule{EGrabber}(grabber)
+    grabber.interface = ifh[] == C_NULL ? nothing : InterfaceModule{EGrabber}(grabber)
+    grabber.device = dev[] == C_NULL ? nothing : DeviceModule{EGrabber}(grabber)
+    grabber.remote = rem[] == C_NULL ? nothing : RemoteModule{EGrabber}(grabber)
+    grabber.stream = ds[] == C_NULL ? nothing : StreamModule{EGrabber}(grabber)
     return grabber
 end
 
@@ -1253,6 +1695,53 @@ function Base.setproperty!(grabber::EGrabber, name::Symbol, value)
     setfield!(grabber, name, value)
 end
 
+function _create_grabber(data::EGenTL, interface::Union{Integer,Nothing}, device::Union{Integer,Nothing}, data_stream::Union{Integer,Nothing}, device_open_flags, remote_required::Bool)
+    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
+    ii = interface === nothing ? -1 : Int(interface)
+    di = device === nothing ? -1 : Int(device)
+    si = data_stream === nothing ? -1 : Int(data_stream)
+    _check(
+        LibEGrabber.euEGCOD_createFEur_EGenTLiiiDAFb8(
+            data.handle,
+            Cint(ii),
+            Cint(di),
+            Cint(si),
+            Cint(Int(device_open_flags)),
+            _to_bool8(remote_required),
+            out,
+        ),
+        "EGrabber(EGenTL)",
+    )
+    return (out = out, gentl = data, grabber_count = 1)
+end
+
+function _create_grabber(data::EGrabberInfo, interface, device, data_stream, device_open_flags, remote_required::Bool)
+    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
+    _check(
+        LibEGrabber.euEGCOD_createFEurEGInfoDAFb8(
+            data.handle,
+            Cint(Int(device_open_flags)),
+            _to_bool8(remote_required),
+            out,
+        ),
+        "EGrabber(EGrabberInfo)",
+    )
+    return (out = out, gentl = data.gentl, grabber_count = 1)
+end
+
+function _create_grabber(data::EGrabberCameraInfo, interface, device, data_stream, device_open_flags, remote_required::Bool)
+    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
+    _check(
+        LibEGrabber.euEGCOD_createFEurEGCameraInfoDAF(
+            data.handle,
+            Cint(Int(device_open_flags)),
+            out,
+        ),
+        "EGrabber(EGrabberCameraInfo)",
+    )
+    return (out = out, gentl = data.gentl, grabber_count = length(data.grabbers))
+end
+
 function EGrabber(
     data;
     interface::Union{Integer,Nothing}=0,
@@ -1261,52 +1750,8 @@ function EGrabber(
     device_open_flags=LibEGrabber.DEVICE_ACCESS_CONTROL,
     remote_required::Bool=true,
 )
-    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
-    if data isa EGenTL
-        ii = interface === nothing ? -1 : Int(interface)
-        di = device === nothing ? -1 : Int(device)
-        si = data_stream === nothing ? -1 : Int(data_stream)
-        _check(
-            LibEGrabber.euEGCOD_createFEur_EGenTLiiiDAFb8(
-                data.handle,
-                Cint(ii),
-                Cint(di),
-                Cint(si),
-                Cint(Int(device_open_flags)),
-                _to_bool8(remote_required),
-                out,
-            ),
-            "EGrabber(EGenTL)",
-        )
-        gentl = data
-        grabber_count = 1
-    elseif data isa EGrabberInfo
-        _check(
-            LibEGrabber.euEGCOD_createFEurEGInfoDAFb8(
-                data.handle,
-                Cint(Int(device_open_flags)),
-                _to_bool8(remote_required),
-                out,
-            ),
-            "EGrabber(EGrabberInfo)",
-        )
-        gentl = data.gentl
-        grabber_count = 1
-    elseif data isa EGrabberCameraInfo
-        _check(
-            LibEGrabber.euEGCOD_createFEurEGCameraInfoDAF(
-                data.handle,
-                Cint(Int(device_open_flags)),
-                out,
-            ),
-            "EGrabber(EGrabberCameraInfo)",
-        )
-        gentl = data.gentl
-        grabber_count = length(data.grabbers)
-    else
-        throw(ArgumentError("unsupported EGrabber constructor data type"))
-    end
-    grabber = EGrabber(out[], gentl, nothing, nothing, nothing, nothing, nothing, grabber_count, IdDict{Any,Any}(), ReentrantLock(), Dict{Any,Any}(), Dict{Any,Any}())
+    init = _create_grabber(data, interface, device, data_stream, device_open_flags, remote_required)
+    grabber = EGrabber(init.out[], init.gentl, nothing, nothing, nothing, nothing, nothing, init.grabber_count, IdDict{Any,Any}(), ReentrantLock(), Dict{Any,Any}(), Dict{Any,Any}())
     finalizer(grabber) do g
         LibEGrabber.euEGCOD_shutdown(g.handle)
     end
@@ -1351,6 +1796,21 @@ function _buffer_index_range_data(range::BufferIndexRange)
     return (range_begin = Int(_begin[]), range_end = Int(_end[]), reverse = rev[] != 0)
 end
 
+function Base.iterate(range::BufferIndexRange, state=nothing)
+    data = _buffer_index_range_data(range)
+    if state === nothing
+        index = data.reverse ? (data.range_end - 1) : data.range_begin
+    else
+        index = state + (data.reverse ? -1 : 1)
+    end
+    if data.reverse
+        index < data.range_begin && return nothing
+    else
+        index >= data.range_end && return nothing
+    end
+    return (index, index)
+end
+
 function Base.getproperty(range::BufferIndexRange, name::Symbol)
     if name === :begin
         return _buffer_index_range_data(range).range_begin
@@ -1362,7 +1822,7 @@ function Base.getproperty(range::BufferIndexRange, name::Symbol)
     return getfield(range, name)
 end
 
-mutable struct GenTLMemory
+mutable struct GenTLMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_GenTLMemory
     buffer_size::Int
     user_pointer::Ptr{Cvoid}
@@ -1382,7 +1842,7 @@ function GenTLMemory(; buffer_size::Integer=0, user_pointer::Ptr{Cvoid}=C_NULL)
     return obj
 end
 
-mutable struct UserMemory
+mutable struct UserMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_UserMemory
     buffer::Any
     size::Int
@@ -1405,7 +1865,7 @@ function UserMemory(buffer::AbstractVector{UInt8}; user_pointer::Ptr{Cvoid}=C_NU
     return obj
 end
 
-mutable struct BusMemory
+mutable struct BusMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_BusMemory
     bus_address::UInt64
     size::Int
@@ -1422,7 +1882,7 @@ function BusMemory(bus_address::Integer, size::Integer; user_pointer::Ptr{Cvoid}
     return obj
 end
 
-mutable struct NvidiaRdmaMemory
+mutable struct NvidiaRdmaMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_NvidiaRdmaMemory
     device_address::Ptr{Cvoid}
     size::Int
@@ -1439,11 +1899,18 @@ function NvidiaRdmaMemory(device_address::Ptr{Cvoid}, size::Integer; user_pointe
     return obj
 end
 
-mutable struct UserMemoryArray
+mutable struct UserMemoryArray <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_UserMemoryArray
     memory::UserMemory
     buffer_size::Int
 end
+
+memory_kind(::GenTLMemory) = GenTLMemory
+memory_kind(::UserMemory) = UserMemory
+memory_kind(::UserMemoryArray) = UserMemoryArray
+memory_kind(::BusMemory) = BusMemory
+memory_kind(::NvidiaRdmaMemory) = NvidiaRdmaMemory
+memory_kind(memory::AbstractEGrabberMemory) = typeof(memory)
 
 function UserMemoryArray(memory::UserMemory, buffer_size::Integer)
     out = Ref{LibEGrabber.Eur_UserMemoryArray}()
@@ -2153,16 +2620,10 @@ function _wrap_remote_device_data(handle::LibEGrabber.Eur_RemoteDeviceData)
     return obj
 end
 
-function _event_symbol(event)
-    if event isa Symbol
-        return event
-    elseif event isa AbstractString
-        return Symbol(event)
-    elseif event isa DataType
-        return Symbol(nameof(event))
-    end
-    throw(ArgumentError("unsupported event type"))
-end
+_event_symbol(event::Symbol) = event
+_event_symbol(event::AbstractString) = Symbol(event)
+_event_symbol(event::DataType) = Symbol(nameof(event))
+_event_symbol(event) = throw(ArgumentError("unsupported event type"))
 
 const _EVENT_ORDER = [
     :NewBufferData,
@@ -2412,8 +2873,16 @@ function flush_event(grabber::EGrabber, event::Union{Symbol,AbstractString,DataT
     return nothing
 end
 
+function _event_list(events::Vector)
+    return events
+end
+
+function _event_list(events)
+    return [events]
+end
+
 function process_event(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any, timeout::UInt64=LibEGrabber.GENTL_INFINITE)
-    list = events isa Vector ? events : [events]
+    list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
         pending = Ref{Csize_t}()
         _check(LibEGrabber.euEGCOD_processEventWAnyFu64(grabber.handle, timeout, pending), "processEventAny")
@@ -2428,7 +2897,7 @@ function process_event(grabber::EGrabber; events::Union{Symbol,AbstractString,Da
 end
 
 function cancel_event(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any)
-    list = events isa Vector ? events : [events]
+    list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
         _check(LibEGrabber.euEGCOD_cancelEventWAny(grabber.handle), "cancelEventAny")
         return nothing
@@ -2439,7 +2908,7 @@ function cancel_event(grabber::EGrabber; events::Union{Symbol,AbstractString,Dat
 end
 
 function get_pending_event_count(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any)
-    list = events isa Vector ? events : [events]
+    list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
         count = Ref{Csize_t}()
         _check(LibEGrabber.euEGCOD_getPendingEventCountWAny(grabber.handle, count), "pendingEventCountAny")
@@ -2462,7 +2931,7 @@ function _raise_callback_failure(grabber::EGrabber)
 end
 
 function pop_one_of(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any, timeout::UInt64=LibEGrabber.GENTL_INFINITE)
-    list = events isa Vector ? events : [events]
+    list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
         list = _EVENT_ORDER
     end

@@ -35,14 +35,16 @@ end
 
 mutable struct EGrabberDiscovery
     handle::LibEGrabber.Eur_EGrabberDiscovery
+    gentl::EGenTL
 end
 
 mutable struct EGrabberInfo
     handle::LibEGrabber.Eur_EGrabberInfo
+    gentl::EGenTL
 end
 
-function _wrap_info(handle::LibEGrabber.Eur_EGrabberInfo)
-    obj = EGrabberInfo(handle)
+function _wrap_info(handle::LibEGrabber.Eur_EGrabberInfo, gentl::EGenTL)
+    obj = EGrabberInfo(handle, gentl)
     finalizer(obj) do o
         LibEGrabber.euEurEGInfo_destroy(o.handle)
     end
@@ -53,7 +55,7 @@ end
 function EGrabberDiscovery(gentl::EGenTL)
     out = Ref{LibEGrabber.Eur_EGrabberDiscovery}()
     _check(LibEGrabber.euEurEGDiscovery_createFEur_EGenTL(gentl.handle, out), "EGrabberDiscovery_create")
-    obj = EGrabberDiscovery(out[])
+    obj = EGrabberDiscovery(out[], gentl)
     finalizer(obj) do o
         LibEGrabber.euEurEGDiscovery_destroy(o.handle)
     end
@@ -124,7 +126,7 @@ function list_egrabbers(discovery::EGrabberDiscovery)
     for i in 0:(count - 1)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
         _check(LibEGrabber.euEurEGDiscovery_egrabbersFi(discovery.handle, Cint(i), out), "discovery.egrabbers")
-        info = _wrap_info(out[])
+        info = _wrap_info(out[], discovery.gentl)
         infos[i + 1] = egrabber_info_summary(info)
     end
     return infos
@@ -139,7 +141,7 @@ function list_interfaces(discovery::EGrabberDiscovery)
     for i in 0:(count - 1)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
         _check(LibEGrabber.euEurEGDiscovery_interfaceInfoFi(discovery.handle, Cint(i), out), "discovery.interfaceInfo")
-        info = _wrap_info(out[])
+        info = _wrap_info(out[], discovery.gentl)
         infos[i + 1] = egrabber_info_summary(info)
     end
     return infos
@@ -154,7 +156,7 @@ function list_devices(discovery::EGrabberDiscovery, interface_index::Integer)
     for i in 0:(count - 1)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
         _check(LibEGrabber.euEurEGDiscovery_deviceInfoFii(discovery.handle, Cint(interface_index), Cint(i), out), "discovery.deviceInfo")
-        info = _wrap_info(out[])
+        info = _wrap_info(out[], discovery.gentl)
         infos[i + 1] = egrabber_info_summary(info)
     end
     return infos
@@ -169,7 +171,7 @@ function list_streams(discovery::EGrabberDiscovery, interface_index::Integer, de
     for i in 0:(count - 1)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
         _check(LibEGrabber.euEurEGDiscovery_streamInfoFiii(discovery.handle, Cint(interface_index), Cint(device_index), Cint(i), out), "discovery.streamInfo")
-        info = _wrap_info(out[])
+        info = _wrap_info(out[], discovery.gentl)
         infos[i + 1] = egrabber_info_summary(info)
     end
     return infos

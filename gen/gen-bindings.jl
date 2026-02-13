@@ -26,3 +26,15 @@ ctx = create_context(headers, args, options)
 
 # run generator
 build!(ctx)
+
+# refresh Julia files derived from egrabber/generated/*.py in the wheel
+python = get(ENV, "PYTHON", "python3")
+script = joinpath(@__DIR__, "gen-generated-files.py")
+wheel = get(ENV, "EGRABBER_PY_WHL", "")
+
+if isfile(script)
+    cmd = isempty(wheel) ? `$python $script` : `$python $script --wheel $wheel`
+    run(cmd)
+else
+    @warn "Skipping Python-generated sync; script not found" script
+end

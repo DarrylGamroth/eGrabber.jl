@@ -1,2 +1,3 @@
 # Auto-generated from egrabber/generated/info.py
-const EGRABBER_VERSION = "25.12.1.16"
+
+const EGRABBER_VERSION = "26.01.0.2"

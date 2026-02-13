@@ -80,6 +80,17 @@ end
 
 function _format_message(template::AbstractString, params::Vector{Any})
     out = String(template)
+    out = replace(out, r"\{\d+\}" => placeholder -> begin
+        ix = tryparse(Int, placeholder[2:(end - 1)])
+        if ix === nothing
+            return String(placeholder)
+        end
+        jx = ix + 1
+        if 1 <= jx <= length(params)
+            return string(params[jx])
+        end
+        return String(placeholder)
+    end)
     for p in params
         out = replace(out, "{}" => string(p), count=1)
     end
@@ -112,7 +123,7 @@ function _gentl_exception_from_box(box::LibEGrabber.Eur_gentl_error)
         _std_string_to_julia(str)
     end
     message = isempty(desc) ? "GenTL error $(gc_err[])" : desc
-    err_type = get(_GENTL_ERROR_TYPE_MAP, Int32(gc_err[]), GenTLException)
+    err_type = Base.get(_GENTL_ERROR_TYPE_MAP, Int32(gc_err[]), GenTLException)
     return err_type(message, Int32(gc_err[]))
 end
 
@@ -142,7 +153,7 @@ function _genapi_error_from_box(box::LibEGrabber.Eur_genapi_error)
             params[i + 1] = "?"
         end
     end
-    template = get(_GENAPI_ERROR_MSG, Int32(code[]), "Unknown error")
+    template = Base.get(_GENAPI_ERROR_MSG, Int32(code[]), "Unknown error")
     msg = _format_message(template, params)
     full = "GenApi error code $(code[]): $(msg)"
     return GenapiError(full, Int32(code[]), params)
@@ -152,7 +163,7 @@ function _get_egrabber_lib_error()
     code = Ref{LibEGrabber.CEGRABBER_ERROR}()
     _check_internal(LibEGrabber.euInternal_lastError_getCode(code), "lastError_getCode")
     err_code = Int32(code[])
-    handler = get(_LIB_ERROR_HANDLERS, err_code, nothing)
+    handler = Base.get(_LIB_ERROR_HANDLERS, err_code, nothing)
     if handler === nothing
         return EGrabberLibraryError("Unknown eGrabber error code $(err_code)")
     end
