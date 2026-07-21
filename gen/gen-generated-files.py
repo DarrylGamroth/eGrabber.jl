@@ -48,7 +48,7 @@ HEADER_LINES = {
 
 
 ASSIGNMENT_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)(\s+#.*)?$")
-PIXELFORMAT_NAME_RE = re.compile(r"^PFNC_[A-Z0-9_]+$")
+PIXELFORMAT_NAME_RE = re.compile(r"^PFNC_[A-Za-z0-9_]+$")
 
 
 @dataclass(frozen=True)
@@ -106,6 +106,7 @@ def load_python_module_texts(wheel_path: Path) -> dict[str, str]:
 
 
 def parse_assignments(module_text: str, predicate=None) -> list[Assignment]:
+    int_subclasses = parse_int_subclasses(module_text)
     assignments: list[Assignment] = []
     for line in module_text.splitlines():
         match = ASSIGNMENT_RE.match(line.strip())
@@ -114,10 +115,41 @@ def parse_assignments(module_text: str, predicate=None) -> list[Assignment]:
         name = match.group(1)
         if predicate is not None and not predicate(name):
             continue
-        expr = match.group(2).strip()
+        expr = strip_int_wrapper(match.group(2).strip(), int_subclasses)
         comment = match.group(3) or ""
         assignments.append(Assignment(name=name, expr=expr, comment=comment))
     return assignments
+
+
+def parse_int_subclasses(module_text: str) -> set[str]:
+    """Return names of the lightweight ``int`` wrappers used by generated constants."""
+    tree = ast.parse(module_text)
+    return {
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.ClassDef)
+        and len(node.bases) == 1
+        and isinstance(node.bases[0], ast.Name)
+        and node.bases[0].id == "int"
+    }
+
+
+def strip_int_wrapper(expr: str, int_subclasses: set[str]) -> str:
+    """Translate ``ENUM_TYPE(value)`` from Python into the underlying Julia value."""
+    try:
+        node = ast.parse(expr, mode="eval").body
+    except SyntaxError:
+        return expr
+    if (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in int_subclasses
+        and len(node.args) == 1
+        and not node.keywords
+    ):
+        open_paren = expr.find("(")
+        return expr[open_paren + 1 : -1].strip()
+    return expr
 
 
 def parse_info_version(info_text: str) -> str:

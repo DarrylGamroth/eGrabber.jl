@@ -4,13 +4,13 @@
 Evaluate whether a Julia library can use the Euresys eGrabber stack to read CoaXPress, Camera Link, and GigE Vision cameras via GenICam/GenTL, avoiding a direct C++ wrapper.
 
 ## Context
-- Existing assets include GenTL producers (`coaxlink.cti`, `grablink.cti`, `gigelink.cti`) and the core shared libraries in `egrabber-linux-x86_64-25.10.0.53/lib/x86_64`.
+- Existing assets include GenTL producers (`coaxlink.cti`, `grablink.cti`, `gigelink.cti`) and the core shared libraries in eGrabber 26.06.1.23.
 - Euresys ships a Python wrapper that uses `ctypes` rather than C++ bindings, suggesting a stable C ABI surface.
 
 ## Evidence From This Distribution
-- C ABI library present: `egrabber-linux-x86_64-25.10.0.53/lib/x86_64/libegrabber.so` (exports `eu*` symbols visible via `nm -D`).
-- C API header generated: `egrabber-linux-x86_64-25.10.0.53/include/internal/generated/cEGrabber.generated.h`.
-- C types header generated: `egrabber-linux-x86_64-25.10.0.53/include/internal/generated/cEGrabberTypes.generated.h`.
+- C ABI library present under `/opt/euresys/egrabber/lib/x86_64/libegrabber.so` (exports `eu*` symbols visible via `nm -D`).
+- C API header generated under `/opt/euresys/egrabber/include/internal/generated/cEGrabber.generated.h`.
+- C types header generated under `/opt/euresys/egrabber/include/internal/generated/cEGrabberTypes.generated.h`.
 - C helper APIs for `std::string` and `std::vector` are present in the C ABI (`eustd_string_create`, `eustd_string_destroy`, `eustd_vector_*`).
 - Python wrapper uses `ctypes` with the C ABI (`/tmp/egrabber_py/egrabber/generated/cEGrabber.py`, `egrabber/utils.py`) and defines conversions for `std_string` and vectors, which can be mirrored in Julia.
 
@@ -44,7 +44,7 @@ Key reasons:
 - If callbacks are needed, use `@cfunction` and ensure Julia GC safety when passing function pointers to C.
 
 ### 5) GenTL Producer selection
-- The CTI producers are located in `egrabber-linux-x86_64-25.10.0.53/lib/x86_64`:
+- The CTI producers are located in the eGrabber library directory:
   - CoaXPress: `coaxlink.cti`
   - Camera Link: `grablink.cti`
   - GigE Vision: `gigelink.cti`
@@ -56,7 +56,7 @@ Key reasons:
 - Both are required: the generated file provides the exhaustive list, while the hand-written file wires those types into the error-handling pipeline.
 
 ## Risks and Unknowns
-- **Licensing**: The Euresys EULA in `egrabber-linux-x86_64-25.10.0.53/doc/EULA` may restrict redistribution or deployment patterns.
+- **Licensing**: The Euresys EULA may restrict redistribution or deployment patterns. This package does not redistribute the SDK binaries.
 - **ABI stability**: The generated C API is versioned with eGrabber releases; bindings must be updated when upgrading.
 - **Memory ownership**: All `std_*` wrappers must be created and destroyed via Euresys helper APIs to avoid leaks or crashes.
 - **Callback safety**: Julia callbacks must remain rooted; background threads may interact with Julia runtime constraints.
@@ -72,7 +72,7 @@ Proceed with a Julia wrapper around the C ABI. The Python wrapper is a direct pr
 
 ## Idiomatic Julia API Notes
 - Use multiple dispatch instead of module type branching. For example, module operations now call dispatch helpers like `_get_string_list(mod, ...)` and `_execute_feature(mod, ...)` rather than `if mod isa ...`.
-- Memory types are unified under `AbstractEGrabberMemory`, with a lightweight trait `memory_kind(::AbstractEGrabberMemory)` that returns the memory type so downstream packages can extend memory handling without editing core code.
+- Memory types, including Linux `DmaBufMemory`, are unified under `AbstractEGrabberMemory`, with a lightweight trait `memory_kind(::AbstractEGrabberMemory)` that returns the memory type so downstream packages can extend memory handling without editing core code.
 - `BufferIndexRange` is iterable, enabling `for index in range` loops instead of manual index math.
 
 ## CUDA / NVIDIA RDMA Sketch
@@ -84,13 +84,11 @@ This sketch mirrors the intent of `500-grabn-cuda-process.cu` (device buffer, gr
 using EGrabber
 using CUDA
 
-EGrabber.init_library_path!()
-
 gentl = EGenTL()
 discovery = EGrabberDiscovery(gentl)
 discover!(discovery)
 info = discovery.egrabbers[1]
-grabber = EGrabber(info)
+grabber = Grabber(info)
 
 payload = get_payload_size(grabber) # bytes per frame
 frames_per_batch = 1
@@ -122,3 +120,4 @@ Notes:
 - `payload` should match the camera stream payload size; for multi-buffer workflows, allocate and announce multiple `NvidiaRdmaMemory` buffers.
 - Use `CUDA.@sync` if you need to synchronize GPU work before re-queueing or reading back results.
 - This assumes the eGrabber driver stack is configured for NVIDIA RDMA and that the camera/producer supports it.
+- The CUDA extension retains the `CuArray` while its `NvidiaRdmaMemory` is alive; the grabber in turn retains announced external memory until `revoke` is called.

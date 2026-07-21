@@ -5,6 +5,7 @@ export egrabber_info_summary, inventory
 export image_convert_input, image_convert_output
 
 _to_bool8(value::Bool) = convert(LibEGrabber.bool8_t, value ? 1 : 0)
+_null_pointer(::Type{P}) where {P<:Ptr} = P(0)
 
 """Return the default CTI path resolved by the eGrabber library."""
 function get_default_cti_path()
@@ -18,6 +19,18 @@ mutable struct EGenTL
     handle::LibEGrabber.Eur_EGenTL
 end
 
+function _finalize!(gentl::EGenTL)
+    gentl.handle == C_NULL && return _ok_rc
+    handle = gentl.handle
+    gentl.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euEGenTL_destroy(handle)
+end
+
+function Base.close(gentl::EGenTL)
+    _check(_finalize!(gentl), "EGenTL_destroy")
+    return nothing
+end
+
 """Create an EGenTL instance. Pass a CTI path to select a producer."""
 function EGenTL(; path::Union{Nothing,AbstractString}=nothing, shared::Bool=true)
     out = Ref{LibEGrabber.Eur_EGenTL}()
@@ -27,10 +40,17 @@ function EGenTL(; path::Union{Nothing,AbstractString}=nothing, shared::Bool=true
         _check(LibEGrabber.euEGenTL_createFccpb8(path, _to_bool8(shared), out), "EGenTL_create")
     end
     obj = EGenTL(out[])
-    finalizer(obj) do o
-        LibEGrabber.euEGenTL_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
+end
+
+function EGenTL(f::Function; kwargs...)
+    gentl = EGenTL(; kwargs...)
+    try
+        return f(gentl)
+    finally
+        close(gentl)
+    end
 end
 
 mutable struct EGrabberDiscovery
@@ -43,11 +63,33 @@ mutable struct EGrabberInfo
     gentl::EGenTL
 end
 
+function _finalize!(info::EGrabberInfo)
+    info.handle == C_NULL && return _ok_rc
+    handle = info.handle
+    info.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euEurEGInfo_destroy(handle)
+end
+
+function Base.close(info::EGrabberInfo)
+    _check(_finalize!(info), "EGrabberInfo_destroy")
+    return nothing
+end
+
+function _finalize!(discovery::EGrabberDiscovery)
+    discovery.handle == C_NULL && return _ok_rc
+    handle = discovery.handle
+    discovery.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euEurEGDiscovery_destroy(handle)
+end
+
+function Base.close(discovery::EGrabberDiscovery)
+    _check(_finalize!(discovery), "EGrabberDiscovery_destroy")
+    return nothing
+end
+
 function _wrap_info(handle::LibEGrabber.Eur_EGrabberInfo, gentl::EGenTL)
     obj = EGrabberInfo(handle, gentl)
-    finalizer(obj) do o
-        LibEGrabber.euEurEGInfo_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -56,10 +98,17 @@ function EGrabberDiscovery(gentl::EGenTL)
     out = Ref{LibEGrabber.Eur_EGrabberDiscovery}()
     _check(LibEGrabber.euEurEGDiscovery_createFEur_EGenTL(gentl.handle, out), "EGrabberDiscovery_create")
     obj = EGrabberDiscovery(out[], gentl)
-    finalizer(obj) do o
-        LibEGrabber.euEurEGDiscovery_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
+end
+
+function EGrabberDiscovery(f::Function, gentl::EGenTL)
+    discovery = EGrabberDiscovery(gentl)
+    try
+        return f(discovery)
+    finally
+        close(discovery)
+    end
 end
 
 """Run discovery for eGrabbers and optionally cameras."""
@@ -80,9 +129,18 @@ end
 """Create GenTL and discovery objects and return discovery counts."""
 function discover_counts(; path::Union{Nothing,AbstractString}=nothing, shared::Bool=true, find_cameras::Bool=true)
     gentl = EGenTL(path=path, shared=shared)
-    discovery = EGrabberDiscovery(gentl)
-    discover!(discovery, find_cameras=find_cameras)
-    return discovery_counts(discovery)
+    discovery = nothing
+    try
+        discovery = EGrabberDiscovery(gentl)
+        discover!(discovery, find_cameras=find_cameras)
+        return discovery_counts(discovery)
+    finally
+        try
+            discovery === nothing || close(discovery)
+        finally
+            close(gentl)
+        end
+    end
 end
 
 function _get_info_string(info::EGrabberInfo, func, label::AbstractString)
@@ -127,7 +185,11 @@ function list_egrabbers(discovery::EGrabberDiscovery)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
         _check(LibEGrabber.euEurEGDiscovery_egrabbersFi(discovery.handle, Cint(i), out), "discovery.egrabbers")
         info = _wrap_info(out[], discovery.gentl)
-        infos[i + 1] = egrabber_info_summary(info)
+        try
+            infos[i + 1] = egrabber_info_summary(info)
+        finally
+            close(info)
+        end
     end
     return infos
 end
@@ -142,37 +204,55 @@ function list_interfaces(discovery::EGrabberDiscovery)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
         _check(LibEGrabber.euEurEGDiscovery_interfaceInfoFi(discovery.handle, Cint(i), out), "discovery.interfaceInfo")
         info = _wrap_info(out[], discovery.gentl)
-        infos[i + 1] = egrabber_info_summary(info)
+        try
+            infos[i + 1] = egrabber_info_summary(info)
+        finally
+            close(info)
+        end
     end
     return infos
 end
 
 """List devices for a given interface index."""
 function list_devices(discovery::EGrabberDiscovery, interface_index::Integer)
+    interface_index >= 1 || throw(ArgumentError("interface_index must use Julia's 1-based indexing."))
+    c_interface_index = interface_index - 1
     out_count = Ref{Cint}()
-    _check(LibEGrabber.euEurEGDiscovery_deviceCountFi(discovery.handle, Cint(interface_index), out_count), "discovery.deviceCount")
+    _check(LibEGrabber.euEurEGDiscovery_deviceCountFi(discovery.handle, Cint(c_interface_index), out_count), "discovery.deviceCount")
     count = Int(out_count[])
     infos = Vector{NamedTuple}(undef, count)
     for i in 0:(count - 1)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
-        _check(LibEGrabber.euEurEGDiscovery_deviceInfoFii(discovery.handle, Cint(interface_index), Cint(i), out), "discovery.deviceInfo")
+        _check(LibEGrabber.euEurEGDiscovery_deviceInfoFii(discovery.handle, Cint(c_interface_index), Cint(i), out), "discovery.deviceInfo")
         info = _wrap_info(out[], discovery.gentl)
-        infos[i + 1] = egrabber_info_summary(info)
+        try
+            infos[i + 1] = egrabber_info_summary(info)
+        finally
+            close(info)
+        end
     end
     return infos
 end
 
 """List streams for a given interface and device index."""
 function list_streams(discovery::EGrabberDiscovery, interface_index::Integer, device_index::Integer)
+    interface_index >= 1 || throw(ArgumentError("interface_index must use Julia's 1-based indexing."))
+    device_index >= 1 || throw(ArgumentError("device_index must use Julia's 1-based indexing."))
+    c_interface_index = interface_index - 1
+    c_device_index = device_index - 1
     out_count = Ref{Cint}()
-    _check(LibEGrabber.euEurEGDiscovery_streamCountFii(discovery.handle, Cint(interface_index), Cint(device_index), out_count), "discovery.streamCount")
+    _check(LibEGrabber.euEurEGDiscovery_streamCountFii(discovery.handle, Cint(c_interface_index), Cint(c_device_index), out_count), "discovery.streamCount")
     count = Int(out_count[])
     infos = Vector{NamedTuple}(undef, count)
     for i in 0:(count - 1)
         out = Ref{LibEGrabber.Eur_EGrabberInfo}()
-        _check(LibEGrabber.euEurEGDiscovery_streamInfoFiii(discovery.handle, Cint(interface_index), Cint(device_index), Cint(i), out), "discovery.streamInfo")
+        _check(LibEGrabber.euEurEGDiscovery_streamInfoFiii(discovery.handle, Cint(c_interface_index), Cint(c_device_index), Cint(i), out), "discovery.streamInfo")
         info = _wrap_info(out[], discovery.gentl)
-        infos[i + 1] = egrabber_info_summary(info)
+        try
+            infos[i + 1] = egrabber_info_summary(info)
+        finally
+            close(info)
+        end
     end
     return infos
 end
@@ -180,23 +260,32 @@ end
 """Return a nested inventory of interfaces, devices, and streams."""
 function inventory(; path::Union{Nothing,AbstractString}=nothing, shared::Bool=true, find_cameras::Bool=true)
     gentl = EGenTL(path=path, shared=shared)
-    discovery = EGrabberDiscovery(gentl)
-    discover!(discovery, find_cameras=find_cameras)
-    iface_infos = list_interfaces(discovery)
-    devices = Vector{Any}(undef, length(iface_infos))
-    for (i, _) in enumerate(iface_infos)
-        devs = list_devices(discovery, i - 1)
-        streams = Vector{Any}(undef, length(devs))
-        for (j, _) in enumerate(devs)
-            streams[j] = list_streams(discovery, i - 1, j - 1)
+    discovery = nothing
+    try
+        discovery = EGrabberDiscovery(gentl)
+        discover!(discovery, find_cameras=find_cameras)
+        iface_infos = list_interfaces(discovery)
+        devices = Vector{Any}(undef, length(iface_infos))
+        for (i, _) in enumerate(iface_infos)
+            devs = list_devices(discovery, i)
+            streams = Vector{Any}(undef, length(devs))
+            for (j, _) in enumerate(devs)
+                streams[j] = list_streams(discovery, i, j)
+            end
+            devices[i] = (devices = devs, streams = streams)
         end
-        devices[i] = (devices = devs, streams = streams)
+        return (interfaces = iface_infos, devices = devices)
+    finally
+        try
+            discovery === nothing || close(discovery)
+        finally
+            close(gentl)
+        end
     end
-    return (interfaces = iface_infos, devices = devices)
 end
 
 """Create an ImageConvertInput struct matching the IMAGE_CONVERT_INPUT_V1 macro."""
-function image_convert_input(width, height, pixels, format; buffer_size::Ptr{Csize_t}=C_NULL, line_pitch::Ptr{Csize_t}=C_NULL)
+function image_convert_input(width, height, pixels, format; buffer_size::Ptr{Csize_t}=_null_pointer(Ptr{Csize_t}), line_pitch::Ptr{Csize_t}=_null_pointer(Ptr{Csize_t}))
     input = LibEGrabber.ImageConvertInputVersion1()
     input.width = Cint(width)
     input.height = Cint(height)
@@ -204,8 +293,8 @@ function image_convert_input(width, height, pixels, format; buffer_size::Ptr{Csi
     input.format = format
     input.bufferSize = buffer_size
     input.linePitch = line_pitch
-    input.preserved0 = C_NULL
-    input.preserved1 = C_NULL
+    input.preserved0 = _null_pointer(Ptr{Cvoid})
+    input.preserved1 = _null_pointer(Ptr{Cvoid})
     input.version = Cint(1)
     input.reserved0 = 0
     input.reserved1 = 0
@@ -214,7 +303,7 @@ function image_convert_input(width, height, pixels, format; buffer_size::Ptr{Csi
 end
 
 """Create an ImageConvertOutput struct matching the IMAGE_CONVERT_OUTPUT_V1 macro."""
-function image_convert_output(width, height, pixels, format, config, operation; quality::Integer=0, size_ptr::Ptr{Csize_t}=C_NULL)
+function image_convert_output(width, height, pixels, format, config, operation; quality::Integer=0, size_ptr::Ptr{Csize_t}=_null_pointer(Ptr{Csize_t}))
     output = LibEGrabber.ImageConvertOutputVersion1()
     output.width = Cint(width)
     output.height = Cint(height)

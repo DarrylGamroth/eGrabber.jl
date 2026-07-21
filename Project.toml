@@ -1,7 +1,7 @@
 name = "EGrabber"
 uuid = "3b6e4f44-8bda-4d7f-8e5f-45b2e56ac1c3"
 authors = ["dgamroth"]
-version = "0.1.0"
+version = "0.2.0"
 
 [deps]
 CEnum = "fa961155-64e5-5f13-b03f-caf6b980ea82"
@@ -12,3 +12,18 @@ CUDA = "052768ef-5323-5732-b1bb-66c8b64840ba"
 
 [extensions]
 EGrabberCUDAExt = ["CUDA"]
+
+[compat]
+Aqua = "0.8"
+CEnum = "0.5"
+CUDA = "5"
+Libdl = "1.9"
+Test = "1.9"
+julia = "1.12"
+
+[extras]
+Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Aqua", "Test"]

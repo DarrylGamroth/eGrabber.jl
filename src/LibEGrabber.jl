@@ -585,966 +585,6 @@ end
 const DS_BUFFER_PART_INFO_STACKED = S_DS_BUFFER_PART_INFO_STACKED
 
 """
-    GCGetInfo(iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API GCGetInfo ( TL_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function GCGetInfo(iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.GCGetInfo(iInfoCmd::TL_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCGetLastError(piErrorCode, sErrText, piSize)
-
-### Prototype
-```c
-GC_API GCGetLastError ( GC_ERROR *piErrorCode, char *sErrText, size_t *piSize );
-```
-"""
-function GCGetLastError(piErrorCode, sErrText, piSize)
-    @ccall libegrabber.GCGetLastError(piErrorCode::Ptr{GC_ERROR}, sErrText::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCInitLib()
-
-### Prototype
-```c
-GC_API GCInitLib ( void );
-```
-"""
-function GCInitLib()
-    @ccall libegrabber.GCInitLib()::GC_ERROR
-end
-
-"""
-    GCCloseLib()
-
-### Prototype
-```c
-GC_API GCCloseLib ( void );
-```
-"""
-function GCCloseLib()
-    @ccall libegrabber.GCCloseLib()::GC_ERROR
-end
-
-"""
-    GCReadPort(hPort, iAddress, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API GCReadPort ( PORT_HANDLE hPort, uint64_t iAddress, void *pBuffer, size_t *piSize );
-```
-"""
-function GCReadPort(hPort, iAddress, pBuffer, piSize)
-    @ccall libegrabber.GCReadPort(hPort::PORT_HANDLE, iAddress::UInt64, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCWritePort(hPort, iAddress, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API GCWritePort ( PORT_HANDLE hPort, uint64_t iAddress, const void *pBuffer, size_t *piSize );
-```
-"""
-function GCWritePort(hPort, iAddress, pBuffer, piSize)
-    @ccall libegrabber.GCWritePort(hPort::PORT_HANDLE, iAddress::UInt64, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCGetPortURL(hPort, sURL, piSize)
-
-### Prototype
-```c
-GC_API GCGetPortURL ( PORT_HANDLE hPort, char *sURL, size_t *piSize );
-```
-"""
-function GCGetPortURL(hPort, sURL, piSize)
-    @ccall libegrabber.GCGetPortURL(hPort::PORT_HANDLE, sURL::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCGetPortInfo(hPort, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API GCGetPortInfo ( PORT_HANDLE hPort, PORT_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function GCGetPortInfo(hPort, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.GCGetPortInfo(hPort::PORT_HANDLE, iInfoCmd::PORT_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCRegisterEvent(hEventSrc, iEventID, phEvent)
-
-### Prototype
-```c
-GC_API GCRegisterEvent ( EVENTSRC_HANDLE hEventSrc, EVENT_TYPE iEventID, EVENT_HANDLE *phEvent );
-```
-"""
-function GCRegisterEvent(hEventSrc, iEventID, phEvent)
-    @ccall libegrabber.GCRegisterEvent(hEventSrc::EVENTSRC_HANDLE, iEventID::EVENT_TYPE, phEvent::Ptr{EVENT_HANDLE})::GC_ERROR
-end
-
-"""
-    GCUnregisterEvent(hEventSrc, iEventID)
-
-### Prototype
-```c
-GC_API GCUnregisterEvent ( EVENTSRC_HANDLE hEventSrc, EVENT_TYPE iEventID );
-```
-"""
-function GCUnregisterEvent(hEventSrc, iEventID)
-    @ccall libegrabber.GCUnregisterEvent(hEventSrc::EVENTSRC_HANDLE, iEventID::EVENT_TYPE)::GC_ERROR
-end
-
-"""
-    EventGetData(hEvent, pBuffer, piSize, iTimeout)
-
-### Prototype
-```c
-GC_API EventGetData ( EVENT_HANDLE hEvent, void *pBuffer, size_t *piSize, uint64_t iTimeout );
-```
-"""
-function EventGetData(hEvent, pBuffer, piSize, iTimeout)
-    @ccall libegrabber.EventGetData(hEvent::EVENT_HANDLE, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t}, iTimeout::UInt64)::GC_ERROR
-end
-
-"""
-    EventGetDataInfo(hEvent, pInBuffer, iInSize, iInfoCmd, piType, pOutBuffer, piOutSize)
-
-### Prototype
-```c
-GC_API EventGetDataInfo ( EVENT_HANDLE hEvent, const void *pInBuffer, size_t iInSize, EVENT_DATA_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pOutBuffer, size_t *piOutSize );
-```
-"""
-function EventGetDataInfo(hEvent, pInBuffer, iInSize, iInfoCmd, piType, pOutBuffer, piOutSize)
-    @ccall libegrabber.EventGetDataInfo(hEvent::EVENT_HANDLE, pInBuffer::Ptr{Cvoid}, iInSize::Csize_t, iInfoCmd::EVENT_DATA_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pOutBuffer::Ptr{Cvoid}, piOutSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    EventGetInfo(hEvent, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API EventGetInfo ( EVENT_HANDLE hEvent, EVENT_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function EventGetInfo(hEvent, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.EventGetInfo(hEvent::EVENT_HANDLE, iInfoCmd::EVENT_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    EventFlush(hEvent)
-
-### Prototype
-```c
-GC_API EventFlush ( EVENT_HANDLE hEvent );
-```
-"""
-function EventFlush(hEvent)
-    @ccall libegrabber.EventFlush(hEvent::EVENT_HANDLE)::GC_ERROR
-end
-
-"""
-    EventKill(hEvent)
-
-### Prototype
-```c
-GC_API EventKill ( EVENT_HANDLE hEvent );
-```
-"""
-function EventKill(hEvent)
-    @ccall libegrabber.EventKill(hEvent::EVENT_HANDLE)::GC_ERROR
-end
-
-"""
-    TLOpen(phTL)
-
-### Prototype
-```c
-GC_API TLOpen ( TL_HANDLE *phTL );
-```
-"""
-function TLOpen(phTL)
-    @ccall libegrabber.TLOpen(phTL::Ptr{TL_HANDLE})::GC_ERROR
-end
-
-"""
-    TLClose(hTL)
-
-### Prototype
-```c
-GC_API TLClose ( TL_HANDLE hTL );
-```
-"""
-function TLClose(hTL)
-    @ccall libegrabber.TLClose(hTL::TL_HANDLE)::GC_ERROR
-end
-
-"""
-    TLGetInfo(hTL, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API TLGetInfo ( TL_HANDLE hTL, TL_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function TLGetInfo(hTL, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.TLGetInfo(hTL::TL_HANDLE, iInfoCmd::TL_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    TLGetNumInterfaces(hTL, piNumIfaces)
-
-### Prototype
-```c
-GC_API TLGetNumInterfaces ( TL_HANDLE hTL, uint32_t *piNumIfaces );
-```
-"""
-function TLGetNumInterfaces(hTL, piNumIfaces)
-    @ccall libegrabber.TLGetNumInterfaces(hTL::TL_HANDLE, piNumIfaces::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    TLGetInterfaceID(hTL, iIndex, sID, piSize)
-
-### Prototype
-```c
-GC_API TLGetInterfaceID ( TL_HANDLE hTL, uint32_t iIndex, char *sID, size_t *piSize );
-```
-"""
-function TLGetInterfaceID(hTL, iIndex, sID, piSize)
-    @ccall libegrabber.TLGetInterfaceID(hTL::TL_HANDLE, iIndex::UInt32, sID::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    TLGetInterfaceInfo(hTL, sIfaceID, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API TLGetInterfaceInfo ( TL_HANDLE hTL, const char *sIfaceID, INTERFACE_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function TLGetInterfaceInfo(hTL, sIfaceID, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.TLGetInterfaceInfo(hTL::TL_HANDLE, sIfaceID::Cstring, iInfoCmd::INTERFACE_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    TLOpenInterface(hTL, sIfaceID, phIface)
-
-### Prototype
-```c
-GC_API TLOpenInterface ( TL_HANDLE hTL, const char *sIfaceID, IF_HANDLE *phIface );
-```
-"""
-function TLOpenInterface(hTL, sIfaceID, phIface)
-    @ccall libegrabber.TLOpenInterface(hTL::TL_HANDLE, sIfaceID::Cstring, phIface::Ptr{IF_HANDLE})::GC_ERROR
-end
-
-"""
-    TLUpdateInterfaceList(hTL, pbChanged, iTimeout)
-
-### Prototype
-```c
-GC_API TLUpdateInterfaceList ( TL_HANDLE hTL, bool8_t *pbChanged, uint64_t iTimeout );
-```
-"""
-function TLUpdateInterfaceList(hTL, pbChanged, iTimeout)
-    @ccall libegrabber.TLUpdateInterfaceList(hTL::TL_HANDLE, pbChanged::Ptr{bool8_t}, iTimeout::UInt64)::GC_ERROR
-end
-
-"""
-    IFClose(hIface)
-
-### Prototype
-```c
-GC_API IFClose ( IF_HANDLE hIface );
-```
-"""
-function IFClose(hIface)
-    @ccall libegrabber.IFClose(hIface::IF_HANDLE)::GC_ERROR
-end
-
-"""
-    IFGetInfo(hIface, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API IFGetInfo ( IF_HANDLE hIface, INTERFACE_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function IFGetInfo(hIface, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.IFGetInfo(hIface::IF_HANDLE, iInfoCmd::INTERFACE_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    IFGetNumDevices(hIface, piNumDevices)
-
-### Prototype
-```c
-GC_API IFGetNumDevices ( IF_HANDLE hIface, uint32_t *piNumDevices );
-```
-"""
-function IFGetNumDevices(hIface, piNumDevices)
-    @ccall libegrabber.IFGetNumDevices(hIface::IF_HANDLE, piNumDevices::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    IFGetDeviceID(hIface, iIndex, sIDeviceID, piSize)
-
-### Prototype
-```c
-GC_API IFGetDeviceID ( IF_HANDLE hIface, uint32_t iIndex, char *sIDeviceID, size_t *piSize );
-```
-"""
-function IFGetDeviceID(hIface, iIndex, sIDeviceID, piSize)
-    @ccall libegrabber.IFGetDeviceID(hIface::IF_HANDLE, iIndex::UInt32, sIDeviceID::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    IFUpdateDeviceList(hIface, pbChanged, iTimeout)
-
-### Prototype
-```c
-GC_API IFUpdateDeviceList ( IF_HANDLE hIface, bool8_t *pbChanged, uint64_t iTimeout );
-```
-"""
-function IFUpdateDeviceList(hIface, pbChanged, iTimeout)
-    @ccall libegrabber.IFUpdateDeviceList(hIface::IF_HANDLE, pbChanged::Ptr{bool8_t}, iTimeout::UInt64)::GC_ERROR
-end
-
-"""
-    IFGetDeviceInfo(hIface, sDeviceID, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API IFGetDeviceInfo ( IF_HANDLE hIface, const char *sDeviceID, DEVICE_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function IFGetDeviceInfo(hIface, sDeviceID, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.IFGetDeviceInfo(hIface::IF_HANDLE, sDeviceID::Cstring, iInfoCmd::DEVICE_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    IFOpenDevice(hIface, sDeviceID, iOpenFlag, phDevice)
-
-### Prototype
-```c
-GC_API IFOpenDevice ( IF_HANDLE hIface, const char *sDeviceID, DEVICE_ACCESS_FLAGS iOpenFlag, DEV_HANDLE *phDevice );
-```
-"""
-function IFOpenDevice(hIface, sDeviceID, iOpenFlag, phDevice)
-    @ccall libegrabber.IFOpenDevice(hIface::IF_HANDLE, sDeviceID::Cstring, iOpenFlag::DEVICE_ACCESS_FLAGS, phDevice::Ptr{DEV_HANDLE})::GC_ERROR
-end
-
-"""
-    DevGetPort(hDevice, phRemoteDevice)
-
-### Prototype
-```c
-GC_API DevGetPort ( DEV_HANDLE hDevice, PORT_HANDLE *phRemoteDevice );
-```
-"""
-function DevGetPort(hDevice, phRemoteDevice)
-    @ccall libegrabber.DevGetPort(hDevice::DEV_HANDLE, phRemoteDevice::Ptr{PORT_HANDLE})::GC_ERROR
-end
-
-"""
-    DevGetNumDataStreams(hDevice, piNumDataStreams)
-
-### Prototype
-```c
-GC_API DevGetNumDataStreams ( DEV_HANDLE hDevice, uint32_t *piNumDataStreams );
-```
-"""
-function DevGetNumDataStreams(hDevice, piNumDataStreams)
-    @ccall libegrabber.DevGetNumDataStreams(hDevice::DEV_HANDLE, piNumDataStreams::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    DevGetDataStreamID(hDevice, iIndex, sDataStreamID, piSize)
-
-### Prototype
-```c
-GC_API DevGetDataStreamID ( DEV_HANDLE hDevice, uint32_t iIndex, char *sDataStreamID, size_t *piSize );
-```
-"""
-function DevGetDataStreamID(hDevice, iIndex, sDataStreamID, piSize)
-    @ccall libegrabber.DevGetDataStreamID(hDevice::DEV_HANDLE, iIndex::UInt32, sDataStreamID::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    DevOpenDataStream(hDevice, sDataStreamID, phDataStream)
-
-### Prototype
-```c
-GC_API DevOpenDataStream ( DEV_HANDLE hDevice, const char *sDataStreamID, DS_HANDLE *phDataStream );
-```
-"""
-function DevOpenDataStream(hDevice, sDataStreamID, phDataStream)
-    @ccall libegrabber.DevOpenDataStream(hDevice::DEV_HANDLE, sDataStreamID::Cstring, phDataStream::Ptr{DS_HANDLE})::GC_ERROR
-end
-
-"""
-    DevGetInfo(hDevice, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API DevGetInfo ( DEV_HANDLE hDevice, DEVICE_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function DevGetInfo(hDevice, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.DevGetInfo(hDevice::DEV_HANDLE, iInfoCmd::DEVICE_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    DevClose(hDevice)
-
-### Prototype
-```c
-GC_API DevClose ( DEV_HANDLE hDevice );
-```
-"""
-function DevClose(hDevice)
-    @ccall libegrabber.DevClose(hDevice::DEV_HANDLE)::GC_ERROR
-end
-
-"""
-    DSAnnounceBuffer(hDataStream, pBuffer, iSize, pPrivate, phBuffer)
-
-### Prototype
-```c
-GC_API DSAnnounceBuffer ( DS_HANDLE hDataStream, void *pBuffer, size_t iSize, void *pPrivate, BUFFER_HANDLE *phBuffer );
-```
-"""
-function DSAnnounceBuffer(hDataStream, pBuffer, iSize, pPrivate, phBuffer)
-    @ccall libegrabber.DSAnnounceBuffer(hDataStream::DS_HANDLE, pBuffer::Ptr{Cvoid}, iSize::Csize_t, pPrivate::Ptr{Cvoid}, phBuffer::Ptr{BUFFER_HANDLE})::GC_ERROR
-end
-
-"""
-    DSAllocAndAnnounceBuffer(hDataStream, iSize, pPrivate, phBuffer)
-
-### Prototype
-```c
-GC_API DSAllocAndAnnounceBuffer( DS_HANDLE hDataStream, size_t iSize, void *pPrivate, BUFFER_HANDLE *phBuffer );
-```
-"""
-function DSAllocAndAnnounceBuffer(hDataStream, iSize, pPrivate, phBuffer)
-    @ccall libegrabber.DSAllocAndAnnounceBuffer(hDataStream::DS_HANDLE, iSize::Csize_t, pPrivate::Ptr{Cvoid}, phBuffer::Ptr{BUFFER_HANDLE})::GC_ERROR
-end
-
-"""
-    DSFlushQueue(hDataStream, iOperation)
-
-### Prototype
-```c
-GC_API DSFlushQueue ( DS_HANDLE hDataStream, ACQ_QUEUE_TYPE iOperation );
-```
-"""
-function DSFlushQueue(hDataStream, iOperation)
-    @ccall libegrabber.DSFlushQueue(hDataStream::DS_HANDLE, iOperation::ACQ_QUEUE_TYPE)::GC_ERROR
-end
-
-"""
-    DSStartAcquisition(hDataStream, iStartFlags, iNumToAcquire)
-
-### Prototype
-```c
-GC_API DSStartAcquisition ( DS_HANDLE hDataStream, ACQ_START_FLAGS iStartFlags, uint64_t iNumToAcquire );
-```
-"""
-function DSStartAcquisition(hDataStream, iStartFlags, iNumToAcquire)
-    @ccall libegrabber.DSStartAcquisition(hDataStream::DS_HANDLE, iStartFlags::ACQ_START_FLAGS, iNumToAcquire::UInt64)::GC_ERROR
-end
-
-"""
-    DSStopAcquisition(hDataStream, iStopFlags)
-
-### Prototype
-```c
-GC_API DSStopAcquisition ( DS_HANDLE hDataStream, ACQ_STOP_FLAGS iStopFlags );
-```
-"""
-function DSStopAcquisition(hDataStream, iStopFlags)
-    @ccall libegrabber.DSStopAcquisition(hDataStream::DS_HANDLE, iStopFlags::ACQ_STOP_FLAGS)::GC_ERROR
-end
-
-"""
-    DSGetInfo(hDataStream, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API DSGetInfo ( DS_HANDLE hDataStream, STREAM_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function DSGetInfo(hDataStream, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.DSGetInfo(hDataStream::DS_HANDLE, iInfoCmd::STREAM_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    DSGetBufferID(hDataStream, iIndex, phBuffer)
-
-### Prototype
-```c
-GC_API DSGetBufferID ( DS_HANDLE hDataStream, uint32_t iIndex, BUFFER_HANDLE *phBuffer );
-```
-"""
-function DSGetBufferID(hDataStream, iIndex, phBuffer)
-    @ccall libegrabber.DSGetBufferID(hDataStream::DS_HANDLE, iIndex::UInt32, phBuffer::Ptr{BUFFER_HANDLE})::GC_ERROR
-end
-
-"""
-    DSClose(hDataStream)
-
-### Prototype
-```c
-GC_API DSClose ( DS_HANDLE hDataStream );
-```
-"""
-function DSClose(hDataStream)
-    @ccall libegrabber.DSClose(hDataStream::DS_HANDLE)::GC_ERROR
-end
-
-"""
-    DSRevokeBuffer(hDataStream, hBuffer, pBuffer, pPrivate)
-
-### Prototype
-```c
-GC_API DSRevokeBuffer ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, void **pBuffer, void **pPrivate );
-```
-"""
-function DSRevokeBuffer(hDataStream, hBuffer, pBuffer, pPrivate)
-    @ccall libegrabber.DSRevokeBuffer(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, pBuffer::Ptr{Ptr{Cvoid}}, pPrivate::Ptr{Ptr{Cvoid}})::GC_ERROR
-end
-
-"""
-    DSQueueBuffer(hDataStream, hBuffer)
-
-### Prototype
-```c
-GC_API DSQueueBuffer ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer );
-```
-"""
-function DSQueueBuffer(hDataStream, hBuffer)
-    @ccall libegrabber.DSQueueBuffer(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE)::GC_ERROR
-end
-
-"""
-    DSGetBufferInfo(hDataStream, hBuffer, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API DSGetBufferInfo ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, BUFFER_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function DSGetBufferInfo(hDataStream, hBuffer, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.DSGetBufferInfo(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, iInfoCmd::BUFFER_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCGetNumPortURLs(hPort, piNumURLs)
-
-### Prototype
-```c
-GC_API GCGetNumPortURLs ( PORT_HANDLE hPort, uint32_t *piNumURLs );
-```
-"""
-function GCGetNumPortURLs(hPort, piNumURLs)
-    @ccall libegrabber.GCGetNumPortURLs(hPort::PORT_HANDLE, piNumURLs::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    GCGetPortURLInfo(hPort, iURLIndex, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API GCGetPortURLInfo ( PORT_HANDLE hPort, uint32_t iURLIndex, URL_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function GCGetPortURLInfo(hPort, iURLIndex, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.GCGetPortURLInfo(hPort::PORT_HANDLE, iURLIndex::UInt32, iInfoCmd::URL_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCReadPortStacked(hPort, pEntries, piNumEntries)
-
-### Prototype
-```c
-GC_API GCReadPortStacked ( PORT_HANDLE hPort, PORT_REGISTER_STACK_ENTRY *pEntries, size_t *piNumEntries );
-```
-"""
-function GCReadPortStacked(hPort, pEntries, piNumEntries)
-    @ccall libegrabber.GCReadPortStacked(hPort::PORT_HANDLE, pEntries::Ptr{PORT_REGISTER_STACK_ENTRY}, piNumEntries::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GCWritePortStacked(hPort, pEntries, piNumEntries)
-
-### Prototype
-```c
-GC_API GCWritePortStacked ( PORT_HANDLE hPort, PORT_REGISTER_STACK_ENTRY *pEntries, size_t *piNumEntries );
-```
-"""
-function GCWritePortStacked(hPort, pEntries, piNumEntries)
-    @ccall libegrabber.GCWritePortStacked(hPort::PORT_HANDLE, pEntries::Ptr{PORT_REGISTER_STACK_ENTRY}, piNumEntries::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    DSGetBufferChunkData(hDataStream, hBuffer, pChunkData, piNumChunks)
-
-### Prototype
-```c
-GC_API DSGetBufferChunkData ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, SINGLE_CHUNK_DATA *pChunkData, size_t *piNumChunks );
-```
-"""
-function DSGetBufferChunkData(hDataStream, hBuffer, pChunkData, piNumChunks)
-    @ccall libegrabber.DSGetBufferChunkData(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, pChunkData::Ptr{SINGLE_CHUNK_DATA}, piNumChunks::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    IFGetParentTL(hIface, phSystem)
-
-### Prototype
-```c
-GC_API IFGetParentTL ( IF_HANDLE hIface, TL_HANDLE *phSystem );
-```
-"""
-function IFGetParentTL(hIface, phSystem)
-    @ccall libegrabber.IFGetParentTL(hIface::IF_HANDLE, phSystem::Ptr{TL_HANDLE})::GC_ERROR
-end
-
-"""
-    DevGetParentIF(hDevice, phIface)
-
-### Prototype
-```c
-GC_API DevGetParentIF ( DEV_HANDLE hDevice, IF_HANDLE *phIface );
-```
-"""
-function DevGetParentIF(hDevice, phIface)
-    @ccall libegrabber.DevGetParentIF(hDevice::DEV_HANDLE, phIface::Ptr{IF_HANDLE})::GC_ERROR
-end
-
-"""
-    DSGetParentDev(hDataStream, phDevice)
-
-### Prototype
-```c
-GC_API DSGetParentDev ( DS_HANDLE hDataStream, DEV_HANDLE *phDevice );
-```
-"""
-function DSGetParentDev(hDataStream, phDevice)
-    @ccall libegrabber.DSGetParentDev(hDataStream::DS_HANDLE, phDevice::Ptr{DEV_HANDLE})::GC_ERROR
-end
-
-"""
-    DSGetNumBufferParts(hDataStream, hBuffer, piNumParts)
-
-### Prototype
-```c
-GC_API DSGetNumBufferParts ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, uint32_t *piNumParts );
-```
-"""
-function DSGetNumBufferParts(hDataStream, hBuffer, piNumParts)
-    @ccall libegrabber.DSGetNumBufferParts(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, piNumParts::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    DSGetBufferPartInfo(hDataStream, hBuffer, iPartIndex, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API DSGetBufferPartInfo ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, uint32_t iPartIndex, BUFFER_PART_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function DSGetBufferPartInfo(hDataStream, hBuffer, iPartIndex, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.DSGetBufferPartInfo(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, iPartIndex::UInt32, iInfoCmd::BUFFER_PART_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    DSAnnounceCompositeBuffer(hDataStream, iNumSegments, ppSegments, piSizes, pPrivate, phBuffer)
-
-### Prototype
-```c
-GC_API DSAnnounceCompositeBuffer ( DS_HANDLE hDataStream, size_t iNumSegments, void **ppSegments, size_t *piSizes, void *pPrivate, BUFFER_HANDLE *phBuffer );
-```
-"""
-function DSAnnounceCompositeBuffer(hDataStream, iNumSegments, ppSegments, piSizes, pPrivate, phBuffer)
-    @ccall libegrabber.DSAnnounceCompositeBuffer(hDataStream::DS_HANDLE, iNumSegments::Csize_t, ppSegments::Ptr{Ptr{Cvoid}}, piSizes::Ptr{Csize_t}, pPrivate::Ptr{Cvoid}, phBuffer::Ptr{BUFFER_HANDLE})::GC_ERROR
-end
-
-"""
-    DSGetBufferInfoStacked(hDataStream, hBuffer, pInfoStacked, iNumInfos)
-
-### Prototype
-```c
-GC_API DSGetBufferInfoStacked ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, DS_BUFFER_INFO_STACKED *pInfoStacked, size_t iNumInfos );
-```
-"""
-function DSGetBufferInfoStacked(hDataStream, hBuffer, pInfoStacked, iNumInfos)
-    @ccall libegrabber.DSGetBufferInfoStacked(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, pInfoStacked::Ptr{DS_BUFFER_INFO_STACKED}, iNumInfos::Csize_t)::GC_ERROR
-end
-
-"""
-    DSGetBufferPartInfoStacked(hDataStream, hBuffer, pInfoStacked, iNumInfos)
-
-### Prototype
-```c
-GC_API DSGetBufferPartInfoStacked( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, DS_BUFFER_PART_INFO_STACKED *pInfoStacked, size_t iNumInfos );
-```
-"""
-function DSGetBufferPartInfoStacked(hDataStream, hBuffer, pInfoStacked, iNumInfos)
-    @ccall libegrabber.DSGetBufferPartInfoStacked(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, pInfoStacked::Ptr{DS_BUFFER_PART_INFO_STACKED}, iNumInfos::Csize_t)::GC_ERROR
-end
-
-"""
-    DSGetNumFlows(hDataStream, piNumFlows)
-
-### Prototype
-```c
-GC_API DSGetNumFlows ( DS_HANDLE hDataStream, uint32_t *piNumFlows );
-```
-"""
-function DSGetNumFlows(hDataStream, piNumFlows)
-    @ccall libegrabber.DSGetNumFlows(hDataStream::DS_HANDLE, piNumFlows::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    DSGetFlowInfo(hDataStream, iFlowIndex, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API DSGetFlowInfo ( DS_HANDLE hDataStream, uint32_t iFlowIndex, FLOW_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function DSGetFlowInfo(hDataStream, iFlowIndex, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.DSGetFlowInfo(hDataStream::DS_HANDLE, iFlowIndex::UInt32, iInfoCmd::FLOW_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    DSGetNumBufferSegments(hDataStream, hBuffer, piNumSegments)
-
-### Prototype
-```c
-GC_API DSGetNumBufferSegments ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, uint32_t *piNumSegments );
-```
-"""
-function DSGetNumBufferSegments(hDataStream, hBuffer, piNumSegments)
-    @ccall libegrabber.DSGetNumBufferSegments(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, piNumSegments::Ptr{UInt32})::GC_ERROR
-end
-
-"""
-    DSGetBufferSegmentInfo(hDataStream, hBuffer, iSegmentIndex, iInfoCmd, piType, pBuffer, piSize)
-
-### Prototype
-```c
-GC_API DSGetBufferSegmentInfo ( DS_HANDLE hDataStream, BUFFER_HANDLE hBuffer, uint32_t iSegmentIndex, SEGMENT_INFO_CMD iInfoCmd, INFO_DATATYPE *piType, void *pBuffer, size_t *piSize );
-```
-"""
-function DSGetBufferSegmentInfo(hDataStream, hBuffer, iSegmentIndex, iInfoCmd, piType, pBuffer, piSize)
-    @ccall libegrabber.DSGetBufferSegmentInfo(hDataStream::DS_HANDLE, hBuffer::BUFFER_HANDLE, iSegmentIndex::UInt32, iInfoCmd::SEGMENT_INFO_CMD, piType::Ptr{INFO_DATATYPE}, pBuffer::Ptr{Cvoid}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-# GC_API_P ( PGCGetInfo ) ( TL_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PGCGetInfo = Ptr{Cvoid}
-
-# GC_API_P ( PGCGetLastError ) ( GC_ERROR * piErrorCode , char * sErrText , size_t * piSize )
-const PGCGetLastError = Ptr{Cvoid}
-
-# GC_API_P ( PGCInitLib ) ( void )
-const PGCInitLib = Ptr{Cvoid}
-
-# GC_API_P ( PGCCloseLib ) ( void )
-const PGCCloseLib = Ptr{Cvoid}
-
-# GC_API_P ( PGCReadPort ) ( PORT_HANDLE hPort , uint64_t iAddress , void * pBuffer , size_t * piSize )
-const PGCReadPort = Ptr{Cvoid}
-
-# GC_API_P ( PGCWritePort ) ( PORT_HANDLE hPort , uint64_t iAddress , const void * pBuffer , size_t * piSize )
-const PGCWritePort = Ptr{Cvoid}
-
-# GC_API_P ( PGCGetPortURL ) ( PORT_HANDLE hPort , char * sURL , size_t * piSize )
-const PGCGetPortURL = Ptr{Cvoid}
-
-# GC_API_P ( PGCGetPortInfo ) ( PORT_HANDLE hPort , PORT_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PGCGetPortInfo = Ptr{Cvoid}
-
-# GC_API_P ( PGCRegisterEvent ) ( EVENTSRC_HANDLE hEventSrc , EVENT_TYPE iEventID , EVENT_HANDLE * phEvent )
-const PGCRegisterEvent = Ptr{Cvoid}
-
-# GC_API_P ( PGCUnregisterEvent ) ( EVENTSRC_HANDLE hEventSrc , EVENT_TYPE iEventID )
-const PGCUnregisterEvent = Ptr{Cvoid}
-
-# GC_API_P ( PEventGetData ) ( EVENT_HANDLE hEvent , void * pBuffer , size_t * piSize , uint64_t iTimeout )
-const PEventGetData = Ptr{Cvoid}
-
-# GC_API_P ( PEventGetDataInfo ) ( EVENT_HANDLE hEvent , const void * pInBuffer , size_t iInSize , EVENT_DATA_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pOutBuffer , size_t * piOutSize )
-const PEventGetDataInfo = Ptr{Cvoid}
-
-# GC_API_P ( PEventGetInfo ) ( EVENT_HANDLE hEvent , EVENT_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PEventGetInfo = Ptr{Cvoid}
-
-# GC_API_P ( PEventFlush ) ( EVENT_HANDLE hEvent )
-const PEventFlush = Ptr{Cvoid}
-
-# GC_API_P ( PEventKill ) ( EVENT_HANDLE hEvent )
-const PEventKill = Ptr{Cvoid}
-
-# GC_API_P ( PTLOpen ) ( TL_HANDLE * phTL )
-const PTLOpen = Ptr{Cvoid}
-
-# GC_API_P ( PTLClose ) ( TL_HANDLE hTL )
-const PTLClose = Ptr{Cvoid}
-
-# GC_API_P ( PTLGetInfo ) ( TL_HANDLE hTL , TL_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PTLGetInfo = Ptr{Cvoid}
-
-# GC_API_P ( PTLGetNumInterfaces ) ( TL_HANDLE hTL , uint32_t * piNumIfaces )
-const PTLGetNumInterfaces = Ptr{Cvoid}
-
-# GC_API_P ( PTLGetInterfaceID ) ( TL_HANDLE hTL , uint32_t iIndex , char * sID , size_t * piSize )
-const PTLGetInterfaceID = Ptr{Cvoid}
-
-# GC_API_P ( PTLGetInterfaceInfo ) ( TL_HANDLE hTL , const char * sIfaceID , INTERFACE_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PTLGetInterfaceInfo = Ptr{Cvoid}
-
-# GC_API_P ( PTLOpenInterface ) ( TL_HANDLE hTL , const char * sIfaceID , IF_HANDLE * phIface )
-const PTLOpenInterface = Ptr{Cvoid}
-
-# GC_API_P ( PTLUpdateInterfaceList ) ( TL_HANDLE hTL , bool8_t * pbChanged , uint64_t iTimeout )
-const PTLUpdateInterfaceList = Ptr{Cvoid}
-
-# GC_API_P ( PIFClose ) ( IF_HANDLE hIface )
-const PIFClose = Ptr{Cvoid}
-
-# GC_API_P ( PIFGetInfo ) ( IF_HANDLE hIface , INTERFACE_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PIFGetInfo = Ptr{Cvoid}
-
-# GC_API_P ( PIFGetNumDevices ) ( IF_HANDLE hIface , uint32_t * piNumDevices )
-const PIFGetNumDevices = Ptr{Cvoid}
-
-# GC_API_P ( PIFGetDeviceID ) ( IF_HANDLE hIface , uint32_t iIndex , char * sIDeviceID , size_t * piSize )
-const PIFGetDeviceID = Ptr{Cvoid}
-
-# GC_API_P ( PIFUpdateDeviceList ) ( IF_HANDLE hIface , bool8_t * pbChanged , uint64_t iTimeout )
-const PIFUpdateDeviceList = Ptr{Cvoid}
-
-# GC_API_P ( PIFGetDeviceInfo ) ( IF_HANDLE hIface , const char * sDeviceID , DEVICE_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PIFGetDeviceInfo = Ptr{Cvoid}
-
-# GC_API_P ( PIFOpenDevice ) ( IF_HANDLE hIface , const char * sDeviceID , DEVICE_ACCESS_FLAGS iOpenFlag , DEV_HANDLE * phDevice )
-const PIFOpenDevice = Ptr{Cvoid}
-
-# GC_API_P ( PDevGetPort ) ( DEV_HANDLE hDevice , PORT_HANDLE * phRemoteDevice )
-const PDevGetPort = Ptr{Cvoid}
-
-# GC_API_P ( PDevGetNumDataStreams ) ( DEV_HANDLE hDevice , uint32_t * piNumDataStreams )
-const PDevGetNumDataStreams = Ptr{Cvoid}
-
-# GC_API_P ( PDevGetDataStreamID ) ( DEV_HANDLE hDevice , uint32_t iIndex , char * sDataStreamID , size_t * piSize )
-const PDevGetDataStreamID = Ptr{Cvoid}
-
-# GC_API_P ( PDevOpenDataStream ) ( DEV_HANDLE hDevice , const char * sDataStreamID , DS_HANDLE * phDataStream )
-const PDevOpenDataStream = Ptr{Cvoid}
-
-# GC_API_P ( PDevGetInfo ) ( DEV_HANDLE hDevice , DEVICE_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PDevGetInfo = Ptr{Cvoid}
-
-# GC_API_P ( PDevClose ) ( DEV_HANDLE hDevice )
-const PDevClose = Ptr{Cvoid}
-
-# GC_API_P ( PDSAnnounceBuffer ) ( DS_HANDLE hDataStream , void * pBuffer , size_t iSize , void * pPrivate , BUFFER_HANDLE * phBuffer )
-const PDSAnnounceBuffer = Ptr{Cvoid}
-
-# GC_API_P ( PDSAllocAndAnnounceBuffer ) ( DS_HANDLE hDataStream , size_t iSize , void * pPrivate , BUFFER_HANDLE * phBuffer )
-const PDSAllocAndAnnounceBuffer = Ptr{Cvoid}
-
-# GC_API_P ( PDSFlushQueue ) ( DS_HANDLE hDataStream , ACQ_QUEUE_TYPE iOperation )
-const PDSFlushQueue = Ptr{Cvoid}
-
-# GC_API_P ( PDSStartAcquisition ) ( DS_HANDLE hDataStream , ACQ_START_FLAGS iStartFlags , uint64_t iNumToAcquire )
-const PDSStartAcquisition = Ptr{Cvoid}
-
-# GC_API_P ( PDSStopAcquisition ) ( DS_HANDLE hDataStream , ACQ_STOP_FLAGS iStopFlags )
-const PDSStopAcquisition = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetInfo ) ( DS_HANDLE hDataStream , STREAM_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PDSGetInfo = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferID ) ( DS_HANDLE hDataStream , uint32_t iIndex , BUFFER_HANDLE * phBuffer )
-const PDSGetBufferID = Ptr{Cvoid}
-
-# GC_API_P ( PDSClose ) ( DS_HANDLE hDataStream )
-const PDSClose = Ptr{Cvoid}
-
-# GC_API_P ( PDSRevokeBuffer ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , void * * pBuffer , void * * pPrivate )
-const PDSRevokeBuffer = Ptr{Cvoid}
-
-# GC_API_P ( PDSQueueBuffer ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer )
-const PDSQueueBuffer = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferInfo ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , BUFFER_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PDSGetBufferInfo = Ptr{Cvoid}
-
-# GC_API_P ( PGCGetNumPortURLs ) ( PORT_HANDLE hPort , uint32_t * iNumURLs )
-const PGCGetNumPortURLs = Ptr{Cvoid}
-
-# GC_API_P ( PGCGetPortURLInfo ) ( PORT_HANDLE hPort , uint32_t iURLIndex , URL_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PGCGetPortURLInfo = Ptr{Cvoid}
-
-# GC_API_P ( PGCReadPortStacked ) ( PORT_HANDLE hPort , PORT_REGISTER_STACK_ENTRY * pEntries , size_t * piNumEntries )
-const PGCReadPortStacked = Ptr{Cvoid}
-
-# GC_API_P ( PGCWritePortStacked ) ( PORT_HANDLE hPort , PORT_REGISTER_STACK_ENTRY * pEntries , size_t * piNumEntries )
-const PGCWritePortStacked = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferChunkData ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , SINGLE_CHUNK_DATA * pChunkData , size_t * piNumChunks )
-const PDSGetBufferChunkData = Ptr{Cvoid}
-
-# GC_API_P ( PIFGetParentTL ) ( IF_HANDLE hIface , TL_HANDLE * phSystem )
-const PIFGetParentTL = Ptr{Cvoid}
-
-# GC_API_P ( PDevGetParentIF ) ( DEV_HANDLE hDevice , IF_HANDLE * phIface )
-const PDevGetParentIF = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetParentDev ) ( DS_HANDLE hDataStream , DEV_HANDLE * phDevice )
-const PDSGetParentDev = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetNumBufferParts ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , uint32_t * piNumParts )
-const PDSGetNumBufferParts = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferPartInfo ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , uint32_t iPartIndex , BUFFER_PART_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PDSGetBufferPartInfo = Ptr{Cvoid}
-
-# GC_API_P ( PDSAnnounceCompositeBuffer ) ( DS_HANDLE hDataStream , size_t iNumSegments , void * * ppSegments , size_t * piSizes , void * pPrivate , BUFFER_HANDLE * phBuffer )
-const PDSAnnounceCompositeBuffer = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferInfoStacked ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , DS_BUFFER_INFO_STACKED * pInfoStacked , size_t iNumInfos )
-const PDSGetBufferInfoStacked = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferPartInfoStacked ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , DS_BUFFER_PART_INFO_STACKED * pInfoStacked , size_t iNumInfos )
-const PDSGetBufferPartInfoStacked = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetNumFlows ) ( DS_HANDLE hDataStream , uint32_t * piNumFlows )
-const PDSGetNumFlows = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetFlowInfo ) ( DS_HANDLE hDataStream , uint32_t iFlowIndex , FLOW_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PDSGetFlowInfo = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetNumBufferSegments ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , uint32_t * piNumSegments )
-const PDSGetNumBufferSegments = Ptr{Cvoid}
-
-# GC_API_P ( PDSGetBufferSegmentInfo ) ( DS_HANDLE hDataStream , BUFFER_HANDLE hBuffer , uint32_t iSegmentIndex , SEGMENT_INFO_CMD iInfoCmd , INFO_DATATYPE * piType , void * pBuffer , size_t * piSize )
-const PDSGetBufferSegmentInfo = Ptr{Cvoid}
-
-"""
     DEVICE_ACCESS_FLAGS_CUSTOM_LIST
 
 This enumeration defines Euresys custom flags of how a device is to be opened with the GenICam::TL::Client::[`IFOpenDevice`](@ref) function.
@@ -1611,6 +651,8 @@ This enumeration defines Euresys custom errors (GenTL::[`GC_ERROR`](@ref))
     GC_ERR_CUSTOM_RDMA_STALE_LAYOUT_TABLE = -10042
     GC_ERR_CUSTOM_GENAPI_ERROR = -10100
     GC_ERR_CUSTOM_IMAGE_ERROR = -10200
+    GC_ERR_CUSTOM_IMAGE_SAVE_ERROR = -10201
+    GC_ERR_CUSTOM_IMAGE_SAVE_TOO_LARGE_ERROR = -10202
     GC_ERR_CUSTOM_LICENSE_MANAGER_ERROR = -10300
     GC_ERR_CUSTOM_NO_LICENSE = -10301
     GC_ERR_CUSTOM_CL_ERR = -10400
@@ -1652,6 +694,7 @@ This enumeration defines Euresys custom commands to retrieve information with th
 """
 @cenum DEVICE_INFO_CUSTOM_CMD_LIST::UInt32 begin
     DEVICE_INFO_CUSTOM_DEVICE_DESCRIPTION = 1070
+    DEVICE_INFO_CUSTOM_IS_REMOTE_READY = 1149
 end
 
 """
@@ -1698,6 +741,16 @@ This enumeration defines Euresys custom commands to retrieve information with th
     BUFFER_INFO_CUSTOM_METADATA_CONTENT_2 = 1054
     BUFFER_INFO_CUSTOM_METADATA_CONTENT_3 = 1055
     BUFFER_INFO_CUSTOM_CXP_PIXELF = 1057
+    BUFFER_INFO_CUSTOM_ALLOCATED_SIZE = 1059
+end
+
+"""
+    BUFFER_PART_INFO_CUSTOM_CMD_LIST
+
+This enumeration defines Euresys custom commands to retrieve information about individual data parts in a multi-part buffer using the GenTL::[`DSGetBufferPartInfo`](@ref) function. Introduced in GenTL v1.5.
+"""
+@cenum BUFFER_PART_INFO_CUSTOM_CMD_LIST::UInt32 begin
+    BUFFER_PART_INFO_CUSTOM_LINE_PITCH = 1002
 end
 
 """
@@ -2071,39 +1124,6 @@ end
 const EURESYS_DEVICE_BUFFER = U_EURESYS_DEVICE_BUFFER
 
 """
-    EuresysDSAnnounceBusBuffer(hDataStream, busAddress, iSize, reserved, pPrivate, phBuffer)
-
-### Prototype
-```c
-GC_API EuresysDSAnnounceBusBuffer(DS_HANDLE hDataStream, uint64_t busAddress, size_t iSize, void *reserved, void *pPrivate, BUFFER_HANDLE *phBuffer);
-```
-"""
-function EuresysDSAnnounceBusBuffer(hDataStream, busAddress, iSize, reserved, pPrivate, phBuffer)
-    @ccall libegrabber.EuresysDSAnnounceBusBuffer(hDataStream::DS_HANDLE, busAddress::UInt64, iSize::Csize_t, reserved::Ptr{Cvoid}, pPrivate::Ptr{Cvoid}, phBuffer::Ptr{BUFFER_HANDLE})::GC_ERROR
-end
-
-"""
-    EuresysDSAnnounceDeviceBuffer(hDataStream, pBuffer, iSize, memType, pPrivate, phBuffer)
-
-### Prototype
-```c
-GC_API EuresysDSAnnounceDeviceBuffer(DS_HANDLE hDataStream, void *pBuffer, size_t iSize, MEMORY_TYPE memType, void *pPrivate, BUFFER_HANDLE *phBuffer);
-```
-"""
-function EuresysDSAnnounceDeviceBuffer(hDataStream, pBuffer, iSize, memType, pPrivate, phBuffer)
-    @ccall libegrabber.EuresysDSAnnounceDeviceBuffer(hDataStream::DS_HANDLE, pBuffer::Ptr{Cvoid}, iSize::Csize_t, memType::MEMORY_TYPE, pPrivate::Ptr{Cvoid}, phBuffer::Ptr{BUFFER_HANDLE})::GC_ERROR
-end
-
-# GC_API_P ( PEuresysDSAnnounceBusBuffer ) ( DS_HANDLE hDataStream , uint64_t busAddress , size_t iSize , void * reserved , void * pPrivate , BUFFER_HANDLE * phBuffer )
-"""
-` `
-"""
-const PEuresysDSAnnounceBusBuffer = Ptr{Cvoid}
-
-# GC_API_P ( PEuresysDSAnnounceDeviceBuffer ) ( DS_HANDLE hDataStream , void * pBuffer , size_t iSize , MEMORY_TYPE memType , void * pPrivate , BUFFER_HANDLE * phBuffer )
-const PEuresysDSAnnounceDeviceBuffer = Ptr{Cvoid}
-
-"""
     S_EURESYS_EVENT_GET_DATA_ENTRY
 
 ` `
@@ -2120,59 +1140,6 @@ end
 ` `
 """
 const EURESYS_EVENT_GET_DATA_ENTRY = S_EURESYS_EVENT_GET_DATA_ENTRY
-
-"""
-    EuresysEventsGetData(pEntries, iNumEntries, piTimeout)
-
-Wait for multiple events
-
-```c++
-    - if piTimeout is NULL, EuresysEventsGetData updates pEntries with currently available events data,
-      it returns GC_ERR_SUCCESS even if no data was available
-    - if *piTimeout == 0, EuresysEventsGetData updates pEntries with currently available events data,
-      it returns GC_ERR_TIMEOUT if no data was available
-    - if *piTimeout != 0, EuresysEventsGetData waits for one or more events to be notified and returns
-      available data for any event at that time, it returns GC_ERR_TIMEOUT if no data was available
-      before the timeout expires (returns same errors as GenTL::EventGetData)
-```
-
-!!! note
-
-    pEntries[i].bGotData tells whether data was received for event pEntries[i].hEvent
-
-# Arguments
-* `pEntries`: definition of events to wait for
-* `iNumEntries`: number of entries in pEntries
-* `piTimeout`: optional timeout to wait for events
-### Prototype
-```c
-GC_API EuresysEventsGetData (EURESYS_EVENT_GET_DATA_ENTRY *pEntries, size_t iNumEntries, uint64_t *piTimeout);
-```
-"""
-function EuresysEventsGetData(pEntries, iNumEntries, piTimeout)
-    @ccall libegrabber.EuresysEventsGetData(pEntries::Ptr{EURESYS_EVENT_GET_DATA_ENTRY}, iNumEntries::Csize_t, piTimeout::Ptr{UInt64})::GC_ERROR
-end
-
-# GC_API_P ( PEuresysEventsGetData ) ( EURESYS_EVENT_GET_DATA_ENTRY * pEntries , size_t iNumEntries , uint64_t * piTimeout )
-"""
-` `
-"""
-const PEuresysEventsGetData = Ptr{Cvoid}
-
-"""
-    EuresysEventKill(hEvent)
-
-### Prototype
-```c
-GC_API EuresysEventKill (EVENT_HANDLE hEvent);
-```
-"""
-function EuresysEventKill(hEvent)
-    @ccall libegrabber.EuresysEventKill(hEvent::EVENT_HANDLE)::GC_ERROR
-end
-
-# GC_API_P ( PEuresysEventKill ) ( EVENT_HANDLE hEvent )
-const PEuresysEventKill = Ptr{Cvoid}
 
 mutable struct Eur_Buffer_s end
 
@@ -2544,330 +1511,6 @@ struct ImageSaveToDiskParams
     reserved::NTuple{4, Cint}
 end
 
-"""
-    ImageConvert(input, output, roi)
-
-Convert image buffer
-
-!!! warning
-
-    unless explicitly stated (e.g. in-place reordering), input and output buffers shall not overlap
-
-```c++
-    Supported image conversions: (Coord3D_C is noted 3D_C in the table)
-    +---------------+-----------------------------------------------------------------------+
-    |               |                              O u t p u t                              |
-    |               +-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |               | MONO  | 3D_C  | BAYER | RGB   | RGBA  | BGR   | BGRA  | YCbCr | RGBPL |
-    +---+-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | MONO/3D_C | A,C,E | A,C,E |       | B,C,F |       | B,C,F |       |       |       |
-    |   +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | BAYER     | F,H   |       | A,C,E | B,F   |       | B,F   |       |       |       |
-    |   +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | RGB       | H     |       |       | A,C,D |       | C     |       |       | G     |
-    | I +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | RGBA      | H     |       |       | C,F   | A     | C     |       |       |       |
-    | n +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | BGR       | H     |       |       | C,F   |       | A,C   |       |       | G     |
-    | p +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | BGRA      | H     |       |       | C,F   |       | C     | A     |       |       |
-    | u +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | YCbCr     | F,H   |       |       | F     |       | F     |       | A,C,E |       |
-    | t +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | BICOLOR   | F     |       |       | F     |       | F     |       |       |       |
-    |   +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | RGBHPL    | H     |       |       | F     |       | F     |       |       | I     |
-    |   +-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    |   | BGRHPL    | H     |       |       | F     |       | F     |       |       | I     |
-    +---+-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------+
-    
-    A: Operation: copy, 1x2ye, etc.
-    B: RGB Output: N-bit to N-bit components with N in {8, 10, 12, 14, 16}
-    C: Depth Reduction: N-bit to 8-bit component(s) with N in {10, 12, 14, 16}
-    D: Align to 8-bit: Convert RGB8a32 to RGB8
-    E: Unpacking: N-bit 'pmsb' to 8-bit/16-bit component(s) with N in {10, 12, 14}
-    F: RGB8/BGR8/RGB16/BGR16/Mono8/Mono16 Output: Handle conversion paths internally
-    G: RGB8_Planar Output: Convert RGB8/BGR8 to RGB8_Planar
-    H: RGB(A)/BGR(A) to Mono8/16: Convert using the formula for Y' component in 
-       Generic Full Scale Y'CbCr (8-bit) to RGB conversion in GenICam PFNC 2.3
-       Note: Input and output data span the full range of values
-    I: HorizontalPlanar to Planar: Convert (RGB/BGR)N_HorizontalPlanar to
-       RGBN_Planar with N in {8, 10, 12, 16}
-       Note: HorizontalPlanar is an intermediate format generated by Euresys
-       frame grabbers to facilitate RGB to RGB-Planar conversion
-```
-
-# Arguments
-* `input`: details of the image buffer to convert
-* `output`: details of the image output buffer (conversion result)
-* `roi`: optional region of interest to convert, if NULL the complete buffer is converted
-# See also
-[`IMAGE_CONVERT_INPUT`](@ref), [`IMAGE_CONVERT_OUTPUT`](@ref)
-
-### Prototype
-```c
-IMAGE_API ImageConvert(const ImageConvertInput *input, const ImageConvertOutput *output, const ImageConvertROI *roi);
-```
-"""
-function ImageConvert(input, output, roi)
-    @ccall libegrabber.ImageConvert(input::Ptr{ImageConvertInput}, output::Ptr{ImageConvertOutput}, roi::Ptr{ImageConvertROI})::GC_ERROR
-end
-
-"""
-    ImageGetPixelFormatValue(sFormat, iNs, piValue)
-
-Convert PFNC pixel format name into its numerical value
-
-```c++
-     - @ref GenTL::PIXELFORMAT_NAMESPACE_UNKNOWN
-     - @ref GenTL::PIXELFORMAT_NAMESPACE_PFNC_16BIT
-     - @ref GenTL::PIXELFORMAT_NAMESPACE_PFNC_32BIT
-```
-
-# Arguments
-* `sFormat`:\\[in\\] name to convert
-* `iNs`:\\[in\\] pixel format namespace value, available values:
-* `piValue`:\\[out\\] numerical value of pixel format
-### Prototype
-```c
-IMAGE_API ImageGetPixelFormatValue(const char *sFormat, unsigned int iNs, unsigned int *piValue);
-```
-"""
-function ImageGetPixelFormatValue(sFormat, iNs, piValue)
-    @ccall libegrabber.ImageGetPixelFormatValue(sFormat::Cstring, iNs::Cuint, piValue::Ptr{Cuint})::GC_ERROR
-end
-
-"""
-    ImageGetPixelFormat(iValue, sFormat, piSize)
-
-Convert PFNC pixel format numerical value into its name
-
-# Arguments
-* `iValue`:\\[in\\] value to convert
-* `sFormat`:\\[out\\] pixel format name
-* `piSize`:\\[in,out\\] input: size of buffer sFormat; output: size of output format name
-### Prototype
-```c
-IMAGE_API ImageGetPixelFormat(uint64_t iValue, char *sFormat, size_t *piSize);
-```
-"""
-function ImageGetPixelFormat(iValue, sFormat, piSize)
-    @ccall libegrabber.ImageGetPixelFormat(iValue::UInt64, sFormat::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    ImageGetBytesPerPixel(sFormat, piValue)
-
-Get number of bytes per pixel in a specific pixel format
-
-# Arguments
-* `sFormat`:\\[in\\] format to query
-* `piValue`:\\[out\\] number of bytes per pixel
-### Prototype
-```c
-IMAGE_API ImageGetBytesPerPixel(const char* sFormat, unsigned int *piValue);
-```
-"""
-function ImageGetBytesPerPixel(sFormat, piValue)
-    @ccall libegrabber.ImageGetBytesPerPixel(sFormat::Cstring, piValue::Ptr{Cuint})::GC_ERROR
-end
-
-"""
-    ImageGetBitsPerPixel(sFormat, piValue)
-
-Get number of bits per pixel in a specific pixel format
-
-# Arguments
-* `sFormat`:\\[in\\] format to query
-* `piValue`:\\[out\\] number of bits per pixel
-### Prototype
-```c
-IMAGE_API ImageGetBitsPerPixel(const char* sFormat, unsigned int *piValue);
-```
-"""
-function ImageGetBitsPerPixel(sFormat, piValue)
-    @ccall libegrabber.ImageGetBitsPerPixel(sFormat::Cstring, piValue::Ptr{Cuint})::GC_ERROR
-end
-
-"""
-    ImageSaveToDisk(input, sFilepath, iIndex, params)
-
-Save image buffer to disk
-
-```c++
-    - path of the new image file, the file extension determines the file format
-    - path pattern where a group characters 'N' is replaced by the value of iIndex:
-      - if iIndex is 5, N becomes 5
-      - if iIndex is 9, NN becomes 09
-      - if iIndex is 10, NN becomes 10
-```
-
-```c++
-    - if iIndex >= 0, enable pattern substitution with given iIndex value
-    - if iIndex < 0, disable pattern substitution
-```
-
-\\pre the parent directory must exist
-
-!!! note
-
-    Prefer using Euresys::ScopedBuffer::saveToDisk, Euresys::Buffer::saveToDisk or Euresys::RGBConverter. They are safer and easier to use as they do the required queries and checks on the buffer sizes and formats automatically.
-
-Image constraints:
-
-```c++
-    - bmp: width * height * 4 < 2GiB
-    - jpg: width * height * 3 < 2GiB
-    - png: width * height * bpp < 4GiB
-    - tif: width * height * bpp < 4GiB - 1KiB
-    where bpp is the bytes per pixel of the input image buffer
-```
-
-Supported pixel formats:
-
-```c++
-    [X] Mono8
-    [X] Mono10(pmsb)
-    [X] Mono12(pmsb)
-    [X] Mono14(pmsb)
-    [X] Mono16
-    [X] RGB8
-    [X] RGBa8
-    [X] RGB8a32
-    [X] RGB10
-    [X] RGBa10
-    [X] RGB12
-    [X] RGBa12
-    [X] RGB14
-    [X] RGBa14
-    [X] RGB16
-    [X] RGBa16
-    [X] BGR8
-    [X] BGRa8
-    [X] BGR8a32
-    [X] BGR10
-    [X] BGRa10
-    [X] BGR12
-    [X] BGRa12
-    [X] BGR14
-    [X] BGRa14
-    [X] BGR16
-    [X] BGRa16
-    [X] BayerRG8
-    [X] BayerGR8
-    [X] BayerBG8
-    [X] BayerGB8
-    [X] BayerRG10(pmsb)
-    [X] BayerGR10(pmsb)
-    [X] BayerBG10(pmsb)
-    [X] BayerGB10(pmsb)
-    [X] BayerRG12(pmsb)
-    [X] BayerGR12(pmsb)
-    [X] BayerBG12(pmsb)
-    [X] BayerGB12(pmsb)
-    [X] BayerRG14(pmsb)
-    [X] BayerGR14(pmsb)
-    [X] BayerBG14(pmsb)
-    [X] BayerGB14(pmsb)
-    [X] BayerRG16
-    [X] BayerGR16
-    [X] BayerBG16
-    [X] BayerGB16
-```
-
-# Arguments
-* `input`: details of the image buffer to convert
-* `sFilepath`: path or path pattern
-* `iIndex`:
-* `params`: optional parameters
-### Prototype
-```c
-IMAGE_API ImageSaveToDisk(const ImageConvertInput *input, const char *sFilepath, int64_t iIndex, const ImageSaveToDiskParams *params);
-```
-"""
-function ImageSaveToDisk(input, sFilepath, iIndex, params)
-    @ccall libegrabber.ImageSaveToDisk(input::Ptr{ImageConvertInput}, sFilepath::Cstring, iIndex::Int64, params::Ptr{ImageSaveToDiskParams})::GC_ERROR
-end
-
-"""
-    ImageGet(idImage, outPixels, outSize)
-
-Get image information associated to an image identifier
-
-# Arguments
-* `idImage`:\\[in\\] identifier of an image created by [`ImageConvert`](@ref)
-* `outPixels`:\\[out\\] image pixels
-* `outSize`:\\[out\\] image size
-### Prototype
-```c
-IMAGE_API ImageGet(ImageId idImage, void **outPixels, size_t *outSize);
-```
-"""
-function ImageGet(idImage, outPixels, outSize)
-    @ccall libegrabber.ImageGet(idImage::ImageId, outPixels::Ptr{Ptr{Cvoid}}, outSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    ImageAlloc(size, idImage, outPixels)
-
-Allocate a buffer and its associated identifier to fit an image of the requested size
-
-# Arguments
-* `image`:\\[in\\] size
-* `idImage`:\\[out\\] identifier of an image created by [`ImageAlloc`](@ref)
-* `outPixels`:\\[out\\] image pixels
-### Prototype
-```c
-IMAGE_API ImageAlloc(size_t size, ImageId *idImage, void **outPixels);
-```
-"""
-function ImageAlloc(size, idImage, outPixels)
-    @ccall libegrabber.ImageAlloc(size::Csize_t, idImage::Ptr{ImageId}, outPixels::Ptr{Ptr{Cvoid}})::GC_ERROR
-end
-
-"""
-    ImageRelease(idImage)
-
-Release image associated to an image identifier
-
-# Arguments
-* `idImage`:\\[in\\] identifier of the image to release
-### Prototype
-```c
-IMAGE_API ImageRelease(ImageId idImage);
-```
-"""
-function ImageRelease(idImage)
-    @ccall libegrabber.ImageRelease(idImage::ImageId)::GC_ERROR
-end
-
-# IMAGE_API_P ( PImageConvert ) ( const ImageConvertInput * input , const ImageConvertOutput * output , const ImageConvertROI * roi )
-const PImageConvert = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageGetPixelFormatValue ) ( const char * sFormat , unsigned int iNs , unsigned int * piValue )
-const PImageGetPixelFormatValue = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageGetPixelFormat ) ( uint64_t iValue , char * sFormat , size_t * piSize )
-const PImageGetPixelFormat = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageGetBytesPerPixel ) ( const char * sFormat , unsigned int * piValue )
-const PImageGetBytesPerPixel = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageGetBitsPerPixel ) ( const char * sFormat , unsigned int * piValue )
-const PImageGetBitsPerPixel = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageSaveToDisk ) ( const ImageConvertInput * input , const char * sFilepath , int64_t iIndex , const ImageSaveToDiskParams * params )
-const PImageSaveToDisk = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageGet ) ( ImageId idImage , void * * outPixels , size_t * outSize )
-const PImageGet = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageAlloc ) ( size_t size , ImageId * idImage , void * * outPixels )
-const PImageAlloc = Ptr{Cvoid}
-
-# IMAGE_API_P ( PImageRelease ) ( ImageId idImage )
-const PImageRelease = Ptr{Cvoid}
-
 @cenum GENAPI_ERROR_CODE_LIST::UInt32 begin
     GENAPI_ERR_SUCCESS = 0
     GENAPI_ERR_UNKNOWN_ERROR = 1
@@ -3136,222 +1779,6 @@ function Base.propertynames(x::S_GENAPI_UI_SCRIPT_CONTEXT, private::Bool = false
 end
 
 const GENAPI_UI_SCRIPT_CONTEXT = S_GENAPI_UI_SCRIPT_CONTEXT
-
-"""
-    GenapiSetString(h, sFeature, sValue)
-
-` CGenApi GenApi (C API)`
-
-` ECAPI`
-
-Euresys GenApi low-level C API @{
-
-### Prototype
-```c
-GENAPI_API GenapiSetString(PORT_HANDLE h, const char *sFeature, const char *sValue);
-```
-"""
-function GenapiSetString(h, sFeature, sValue)
-    @ccall libegrabber.GenapiSetString(h::PORT_HANDLE, sFeature::Cstring, sValue::Cstring)::GC_ERROR
-end
-
-"""
-    GenapiGetString(h, sFeature, sValue, piSize)
-
-### Prototype
-```c
-GENAPI_API GenapiGetString(PORT_HANDLE h, const char *sFeature, char *sValue, size_t *piSize);
-```
-"""
-function GenapiGetString(h, sFeature, sValue, piSize)
-    @ccall libegrabber.GenapiGetString(h::PORT_HANDLE, sFeature::Cstring, sValue::Cstring, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-"""
-    GenapiSetInteger(h, sFeature, iValue)
-
-### Prototype
-```c
-GENAPI_API GenapiSetInteger(PORT_HANDLE h, const char *sFeature, int64_t iValue);
-```
-"""
-function GenapiSetInteger(h, sFeature, iValue)
-    @ccall libegrabber.GenapiSetInteger(h::PORT_HANDLE, sFeature::Cstring, iValue::Int64)::GC_ERROR
-end
-
-"""
-    GenapiGetInteger(h, sFeature, piValue)
-
-### Prototype
-```c
-GENAPI_API GenapiGetInteger(PORT_HANDLE h, const char *sFeature, int64_t *piValue);
-```
-"""
-function GenapiGetInteger(h, sFeature, piValue)
-    @ccall libegrabber.GenapiGetInteger(h::PORT_HANDLE, sFeature::Cstring, piValue::Ptr{Int64})::GC_ERROR
-end
-
-"""
-    GenapiSetFloat(h, sFeature, dValue)
-
-### Prototype
-```c
-GENAPI_API GenapiSetFloat(PORT_HANDLE h, const char *sFeature, double dValue);
-```
-"""
-function GenapiSetFloat(h, sFeature, dValue)
-    @ccall libegrabber.GenapiSetFloat(h::PORT_HANDLE, sFeature::Cstring, dValue::Cdouble)::GC_ERROR
-end
-
-"""
-    GenapiGetFloat(h, sFeature, pdValue)
-
-### Prototype
-```c
-GENAPI_API GenapiGetFloat(PORT_HANDLE h, const char *sFeature, double *pdValue);
-```
-"""
-function GenapiGetFloat(h, sFeature, pdValue)
-    @ccall libegrabber.GenapiGetFloat(h::PORT_HANDLE, sFeature::Cstring, pdValue::Ptr{Cdouble})::GC_ERROR
-end
-
-"""
-    GenapiExecuteCommand(h, sFeature)
-
-### Prototype
-```c
-GENAPI_API GenapiExecuteCommand(PORT_HANDLE h, const char *sFeature);
-```
-"""
-function GenapiExecuteCommand(h, sFeature)
-    @ccall libegrabber.GenapiExecuteCommand(h::PORT_HANDLE, sFeature::Cstring)::GC_ERROR
-end
-
-"""
-    GenapiSetRegister(h, sFeature, pBuffer, iSize)
-
-### Prototype
-```c
-GENAPI_API GenapiSetRegister(PORT_HANDLE h, const char *sFeature, const void *pBuffer, size_t iSize);
-```
-"""
-function GenapiSetRegister(h, sFeature, pBuffer, iSize)
-    @ccall libegrabber.GenapiSetRegister(h::PORT_HANDLE, sFeature::Cstring, pBuffer::Ptr{Cvoid}, iSize::Csize_t)::GC_ERROR
-end
-
-"""
-    GenapiGetRegister(h, sFeature, pBuffer, iSize)
-
-### Prototype
-```c
-GENAPI_API GenapiGetRegister(PORT_HANDLE h, const char *sFeature, void *pBuffer, size_t iSize);
-```
-"""
-function GenapiGetRegister(h, sFeature, pBuffer, iSize)
-    @ccall libegrabber.GenapiGetRegister(h::PORT_HANDLE, sFeature::Cstring, pBuffer::Ptr{Cvoid}, iSize::Csize_t)::GC_ERROR
-end
-
-"""
-    GenapiAttachEvent(h, iEventID, pBuffer, iSize)
-
-### Prototype
-```c
-GENAPI_API GenapiAttachEvent(PORT_HANDLE h, uint64_t iEventID, const void *pBuffer, size_t iSize);
-```
-"""
-function GenapiAttachEvent(h, iEventID, pBuffer, iSize)
-    @ccall libegrabber.GenapiAttachEvent(h::PORT_HANDLE, iEventID::UInt64, pBuffer::Ptr{Cvoid}, iSize::Csize_t)::GC_ERROR
-end
-
-"""
-    GenapiInvalidate(h, sFeature)
-
-### Prototype
-```c
-GENAPI_API GenapiInvalidate(PORT_HANDLE h, const char *sFeature);
-```
-"""
-function GenapiInvalidate(h, sFeature)
-    @ccall libegrabber.GenapiInvalidate(h::PORT_HANDLE, sFeature::Cstring)::GC_ERROR
-end
-
-"""
-    GenapiRunScript(hPorts, iNumPorts, sScript, reserved1, pUiContext)
-
-### Prototype
-```c
-GENAPI_API GenapiRunScript(const PORT_HANDLE *hPorts, size_t iNumPorts, const char *sScript, size_t reserved1, GENAPI_UI_SCRIPT_CONTEXT *pUiContext);
-```
-"""
-function GenapiRunScript(hPorts, iNumPorts, sScript, reserved1, pUiContext)
-    @ccall libegrabber.GenapiRunScript(hPorts::Ptr{PORT_HANDLE}, iNumPorts::Csize_t, sScript::Cstring, reserved1::Csize_t, pUiContext::Ptr{GENAPI_UI_SCRIPT_CONTEXT})::GC_ERROR
-end
-
-"""
-    GenapiInterruptScript(sScriptId)
-
-### Prototype
-```c
-GENAPI_API GenapiInterruptScript(const char *sScriptId);
-```
-"""
-function GenapiInterruptScript(sScriptId)
-    @ccall libegrabber.GenapiInterruptScript(sScriptId::Cstring)::GC_ERROR
-end
-
-"""
-    GenapiGetLastError(pInfo, piSize)
-
-### Prototype
-```c
-GENAPI_API GenapiGetLastError(GENAPI_ERROR_INFO *pInfo, size_t *piSize);
-```
-"""
-function GenapiGetLastError(pInfo, piSize)
-    @ccall libegrabber.GenapiGetLastError(pInfo::Ptr{GENAPI_ERROR_INFO}, piSize::Ptr{Csize_t})::GC_ERROR
-end
-
-# GENAPI_API_P ( PGenapiSetString ) ( PORT_HANDLE h , const char * sFeature , const char * sValue )
-const PGenapiSetString = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiGetString ) ( PORT_HANDLE h , const char * sFeature , char * sValue , size_t * piSize )
-const PGenapiGetString = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiSetInteger ) ( PORT_HANDLE h , const char * sFeature , int64_t iValue )
-const PGenapiSetInteger = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiGetInteger ) ( PORT_HANDLE h , const char * sFeature , int64_t * piValue )
-const PGenapiGetInteger = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiSetFloat ) ( PORT_HANDLE h , const char * sFeature , double dValue )
-const PGenapiSetFloat = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiGetFloat ) ( PORT_HANDLE h , const char * sFeature , double * pdValue )
-const PGenapiGetFloat = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiExecuteCommand ) ( PORT_HANDLE h , const char * sFeature )
-const PGenapiExecuteCommand = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiSetRegister ) ( PORT_HANDLE h , const char * sFeature , const void * pBuffer , size_t iSize )
-const PGenapiSetRegister = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiGetRegister ) ( PORT_HANDLE h , const char * sFeature , void * pBuffer , size_t iSize )
-const PGenapiGetRegister = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiAttachEvent ) ( PORT_HANDLE h , uint64_t iEventID , const void * pBuffer , size_t iSize )
-const PGenapiAttachEvent = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiInvalidate ) ( PORT_HANDLE h , const char * sFeature )
-const PGenapiInvalidate = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiRunScript ) ( const PORT_HANDLE * hPorts , size_t iNumPorts , const char * sScript , size_t reserved1 , GENAPI_UI_SCRIPT_CONTEXT * pUiContext )
-const PGenapiRunScript = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiInterruptScript ) ( const char * sScriptId )
-const PGenapiInterruptScript = Ptr{Cvoid}
-
-# GENAPI_API_P ( PGenapiGetLastError ) ( GENAPI_ERROR_INFO * pInfo , size_t * piSize )
-const PGenapiGetLastError = Ptr{Cvoid}
 
 """
     CEGRABBER_ERROR_LIST
@@ -6413,6 +4840,1266 @@ end
 """
 function euEGCOD_flushEventWRemoteDeviceData(egrabberBox)
     @ccall libegrabber.euEGCOD_flushEventWRemoteDeviceData(egrabberBox::Eur_EGrabber_CallbackOnDemand)::Cint
+end
+
+"""
+    euEGCOD_gcGetNumPortURLsODeviceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetNumPortURLsODeviceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetNumPortURLsODeviceModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetNumPortURLsOInterfaceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetNumPortURLsOInterfaceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetNumPortURLsOInterfaceModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetNumPortURLsORemoteModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetNumPortURLsORemoteModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetNumPortURLsORemoteModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetNumPortURLsOStreamModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetNumPortURLsOStreamModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetNumPortURLsOStreamModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetNumPortURLsOSystemModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetNumPortURLsOSystemModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetNumPortURLsOSystemModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackOnDemand, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLODeviceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLODeviceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLODeviceModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLOInterfaceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLOInterfaceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLOInterfaceModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLORemoteModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLORemoteModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLORemoteModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLOStreamModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLOStreamModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLOStreamModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGCOD_gcGetPortURLOSystemModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGCOD_gcGetPortURLOSystemModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGCOD_gcGetPortURLOSystemModule(egrabberBox::Eur_EGrabber_CallbackOnDemand, returnValue::Ptr{std_vector_std_string})::Cint
 end
 
 """
@@ -12212,6 +11899,1266 @@ function euEGMT_flushEventWRemoteDeviceData(egrabberBox)
 end
 
 """
+    euEGMT_gcGetNumPortURLsODeviceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetNumPortURLsODeviceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetNumPortURLsODeviceModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetNumPortURLsOInterfaceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetNumPortURLsOInterfaceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetNumPortURLsOInterfaceModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetNumPortURLsORemoteModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetNumPortURLsORemoteModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetNumPortURLsORemoteModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetNumPortURLsOStreamModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetNumPortURLsOStreamModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetNumPortURLsOStreamModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetNumPortURLsOSystemModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetNumPortURLsOSystemModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetNumPortURLsOSystemModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackMultiThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLODeviceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLODeviceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLODeviceModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLOInterfaceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLOInterfaceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLOInterfaceModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLORemoteModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLORemoteModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLORemoteModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLOStreamModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLOStreamModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLOStreamModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGMT_gcGetPortURLOSystemModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGMT_gcGetPortURLOSystemModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGMT_gcGetPortURLOSystemModule(egrabberBox::Eur_EGrabber_CallbackMultiThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
     euEGMT_gcReadPortDataODeviceModuleFu64vps(egrabberBox, address, data, size)
 
 ### Prototype
@@ -17633,6 +18580,1266 @@ end
 """
 function euEGST_flushEventWRemoteDeviceData(egrabberBox)
     @ccall libegrabber.euEGST_flushEventWRemoteDeviceData(egrabberBox::Eur_EGrabber_CallbackSingleThread)::Cint
+end
+
+"""
+    euEGST_gcGetNumPortURLsODeviceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetNumPortURLsODeviceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetNumPortURLsODeviceModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetNumPortURLsOInterfaceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetNumPortURLsOInterfaceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetNumPortURLsOInterfaceModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetNumPortURLsORemoteModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetNumPortURLsORemoteModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetNumPortURLsORemoteModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetNumPortURLsOStreamModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetNumPortURLsOStreamModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetNumPortURLsOStreamModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetNumPortURLsOSystemModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetNumPortURLsOSystemModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetNumPortURLsOSystemModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASsODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASsOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASsORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASsOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASsOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASvcODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASvcORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASvcOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoASvcOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAb8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAb8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAb8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAb8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAcptrODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAcptrORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAcptrOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAcptrOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cstring})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAdODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAdOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAdORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAdOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAdOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAfODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAfOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAfORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAfOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAfOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi16ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi16ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi16OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi16OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi32ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi32ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi32OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi32OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi64ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi64ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi64OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi64OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAi8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Int8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAsODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAsOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAsORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAsOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAsOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu16ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu16ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu16OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu16OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt16})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu32ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu32ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu32OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu32OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu64ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu64ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu64OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu64OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt64})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8ODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8ORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8OStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8OSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8pODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8pORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8pOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAu8pOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAvptrODeviceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAvptrORemoteModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAvptrOStreamModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox, index, cmd, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLInfoAvptrOSystemModuleFu32UIC(egrabberBox::Eur_EGrabber_CallbackSingleThread, index::UInt32, cmd::URL_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLODeviceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLODeviceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLODeviceModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLOInterfaceModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLOInterfaceModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLOInterfaceModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLORemoteModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLORemoteModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLORemoteModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLOStreamModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLOStreamModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLOStreamModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{std_vector_std_string})::Cint
+end
+
+"""
+    euEGST_gcGetPortURLOSystemModule(egrabberBox, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGST_gcGetPortURLOSystemModule(egrabberBox, returnValue)
+    @ccall libegrabber.euEGST_gcGetPortURLOSystemModule(egrabberBox::Eur_EGrabber_CallbackSingleThread, returnValue::Ptr{std_vector_std_string})::Cint
 end
 
 """
@@ -25304,6 +27511,18 @@ function euEGenTL_ifGetDeviceIDFIHu32(egentlBox, ifh, index, returnValue)
 end
 
 """
+    euEGenTL_ifGetDeviceInfoASsFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoASsFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoASsFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoASsFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25313,6 +27532,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoASsFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoASsFIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoASv_std_stringFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoASv_std_stringFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoASv_std_stringFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
 end
 
 """
@@ -25328,6 +27559,18 @@ function euEGenTL_ifGetDeviceInfoASv_std_stringFIHccpIIC(egentlBox, ifh, devID, 
 end
 
 """
+    euEGenTL_ifGetDeviceInfoASvcFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoASvcFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoASvcFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoASvcFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25337,6 +27580,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoASvcFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoASvcFIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoA_CINFOFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoA_CINFOFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoA_CINFOFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
 end
 
 """
@@ -25352,6 +27607,18 @@ function euEGenTL_ifGetDeviceInfoA_CINFOFIHccpIIC(egentlBox, ifh, devID, cmd, re
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAb8FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAb8FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAb8FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAb8FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25361,6 +27628,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAb8FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAb8FIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAcptrFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAcptrFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAcptrFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Cstring})::Cint
 end
 
 """
@@ -25376,6 +27655,18 @@ function euEGenTL_ifGetDeviceInfoAcptrFIHccpIIC(egentlBox, ifh, devID, cmd, retu
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAdFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAdFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAdFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAdFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25385,6 +27676,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAdFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAdFIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAfFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAfFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAfFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
 end
 
 """
@@ -25400,6 +27703,18 @@ function euEGenTL_ifGetDeviceInfoAfFIHccpIIC(egentlBox, ifh, devID, cmd, returnV
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAi16FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAi16FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAi16FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAi16FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25409,6 +27724,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAi16FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAi16FIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAi32FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAi32FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAi32FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Int32})::Cint
 end
 
 """
@@ -25424,6 +27751,18 @@ function euEGenTL_ifGetDeviceInfoAi32FIHccpIIC(egentlBox, ifh, devID, cmd, retur
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAi64FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAi64FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAi64FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAi64FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25433,6 +27772,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAi64FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAi64FIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAi8FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAi8FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAi8FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Int8})::Cint
 end
 
 """
@@ -25448,6 +27799,18 @@ function euEGenTL_ifGetDeviceInfoAi8FIHccpIIC(egentlBox, ifh, devID, cmd, return
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAsFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAsFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAsFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAsFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25457,6 +27820,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAsFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAsFIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAu16FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAu16FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu16FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{UInt16})::Cint
 end
 
 """
@@ -25472,6 +27847,18 @@ function euEGenTL_ifGetDeviceInfoAu16FIHccpIIC(egentlBox, ifh, devID, cmd, retur
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAu32FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAu32FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu32FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAu32FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25481,6 +27868,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAu32FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu32FIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAu64FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAu64FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu64FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{UInt64})::Cint
 end
 
 """
@@ -25496,6 +27895,18 @@ function euEGenTL_ifGetDeviceInfoAu64FIHccpIIC(egentlBox, ifh, devID, cmd, retur
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAu8FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAu8FIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu8FIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAu8FIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25508,6 +27919,18 @@ function euEGenTL_ifGetDeviceInfoAu8FIHccpIIC(egentlBox, ifh, devID, cmd, return
 end
 
 """
+    euEGenTL_ifGetDeviceInfoAu8pFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAu8pFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu8pFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
     euEGenTL_ifGetDeviceInfoAu8pFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
 
 ### Prototype
@@ -25517,6 +27940,18 @@ end
 """
 function euEGenTL_ifGetDeviceInfoAu8pFIHccpIIC(egentlBox, ifh, devID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_ifGetDeviceInfoAu8pFIHccpIIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGenTL_ifGetDeviceInfoAvptrFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_ifGetDeviceInfoAvptrFIHccpDIC(egentlBox, ifh, devID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_ifGetDeviceInfoAvptrFIHccpDIC(egentlBox::Eur_EGenTL, ifh::IF_HANDLE, devID::Cstring, cmd::DEVICE_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
 end
 
 """
@@ -26372,6 +28807,18 @@ function euEGenTL_tlGetInterfaceIDFTHu32(egentlBox, tlh, index, returnValue)
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoASsFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoASsFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoASsFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoASsFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26381,6 +28828,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoASsFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoASsFTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{std_string})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{std_vector_std_string})::Cint
 end
 
 """
@@ -26396,6 +28855,18 @@ function euEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpTIC(egentlBox, tlh, ifID
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoASvcFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoASvcFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoASvcFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoASvcFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26405,6 +28876,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoASvcFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoASvcFTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{std_vector_char})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoA_CINFOFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoA_CINFOFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoA_CINFOFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Eur_InfoCommandInfo})::Cint
 end
 
 """
@@ -26420,6 +28903,18 @@ function euEGenTL_tlGetInterfaceInfoA_CINFOFTHccpTIC(egentlBox, tlh, ifID, cmd, 
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAb8FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAb8FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAb8FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAb8FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26429,6 +28924,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAb8FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAb8FTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{bool8_t})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAcptrFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAcptrFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAcptrFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Cstring})::Cint
 end
 
 """
@@ -26444,6 +28951,18 @@ function euEGenTL_tlGetInterfaceInfoAcptrFTHccpTIC(egentlBox, tlh, ifID, cmd, re
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAdFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAdFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAdFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAdFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26453,6 +28972,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAdFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAdFTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{Cdouble})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAfFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAfFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAfFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Cfloat})::Cint
 end
 
 """
@@ -26468,6 +28999,18 @@ function euEGenTL_tlGetInterfaceInfoAfFTHccpTIC(egentlBox, tlh, ifID, cmd, retur
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAi16FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAi16FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAi16FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAi16FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26477,6 +29020,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAi16FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAi16FTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{Int16})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAi32FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAi32FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAi32FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Int32})::Cint
 end
 
 """
@@ -26492,6 +29047,18 @@ function euEGenTL_tlGetInterfaceInfoAi32FTHccpTIC(egentlBox, tlh, ifID, cmd, ret
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAi64FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAi64FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAi64FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAi64FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26501,6 +29068,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAi64FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAi64FTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{Int64})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAi8FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAi8FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAi8FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Int8})::Cint
 end
 
 """
@@ -26516,6 +29095,18 @@ function euEGenTL_tlGetInterfaceInfoAi8FTHccpTIC(egentlBox, tlh, ifID, cmd, retu
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAsFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAsFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAsFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAsFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26525,6 +29116,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAsFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAsFTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{Csize_t})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAu16FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAu16FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu16FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{UInt16})::Cint
 end
 
 """
@@ -26540,6 +29143,18 @@ function euEGenTL_tlGetInterfaceInfoAu16FTHccpTIC(egentlBox, tlh, ifID, cmd, ret
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAu32FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAu32FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu32FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAu32FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26549,6 +29164,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAu32FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu32FTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{UInt32})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAu64FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAu64FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu64FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{UInt64})::Cint
 end
 
 """
@@ -26564,6 +29191,18 @@ function euEGenTL_tlGetInterfaceInfoAu64FTHccpTIC(egentlBox, tlh, ifID, cmd, ret
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAu8FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAu8FTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu8FTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{UInt8})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAu8FTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26576,6 +29215,18 @@ function euEGenTL_tlGetInterfaceInfoAu8FTHccpTIC(egentlBox, tlh, ifID, cmd, retu
 end
 
 """
+    euEGenTL_tlGetInterfaceInfoAu8pFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAu8pFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu8pFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
     euEGenTL_tlGetInterfaceInfoAu8pFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
 
 ### Prototype
@@ -26585,6 +29236,18 @@ end
 """
 function euEGenTL_tlGetInterfaceInfoAu8pFTHccpTIC(egentlBox, tlh, ifID, cmd, returnValue)
     @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAu8pFTHccpTIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::TL_INFO_CMD, returnValue::Ptr{Ptr{UInt8}})::Cint
+end
+
+"""
+    euEGenTL_tlGetInterfaceInfoAvptrFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+
+### Prototype
+```c
+;
+```
+"""
+function euEGenTL_tlGetInterfaceInfoAvptrFTHccpIIC(egentlBox, tlh, ifID, cmd, returnValue)
+    @ccall libegrabber.euEGenTL_tlGetInterfaceInfoAvptrFTHccpIIC(egentlBox::Eur_EGenTL, tlh::TL_HANDLE, ifID::Cstring, cmd::INTERFACE_INFO_CMD, returnValue::Ptr{Ptr{Cvoid}})::Cint
 end
 
 """
@@ -27427,7 +30090,7 @@ function euGrablink(returnValue)
     @ccall libegrabber.euGrablink(returnValue::Ptr{std_string})::Cint
 end
 
-# no prototype is found for this function at cEGrabber.generated.h:4169:1, please use with caution
+# no prototype is found for this function at cEGrabber.generated.h:4875:1, please use with caution
 """
     euInternal_lastCallbackError_setCallbackCriticalError()
 
@@ -28064,7 +30727,7 @@ function euaction_undeclare(returnValue)
     @ccall libegrabber.euaction_undeclare(returnValue::Ptr{Eur_action_GenApiActionBuilder})::Cint
 end
 
-# no prototype is found for this function at cEGrabber.generated.h:4222:1, please use with caution
+# no prototype is found for this function at cEGrabber.generated.h:4928:1, please use with caution
 """
     eucheckAllBoxedTypeCount()
 
@@ -30507,6 +33170,321 @@ const PeuEGCOD_flushEventWNewBufferData = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGCOD_flushEventWRemoteDeviceData ) ( Eur_EGrabber_CallbackOnDemand egrabberBox )
 const PeuEGCOD_flushEventWRemoteDeviceData = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGCOD_gcGetNumPortURLsODeviceModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t * returnValue )
+const PeuEGCOD_gcGetNumPortURLsODeviceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetNumPortURLsOInterfaceModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t * returnValue )
+const PeuEGCOD_gcGetNumPortURLsOInterfaceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetNumPortURLsORemoteModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t * returnValue )
+const PeuEGCOD_gcGetNumPortURLsORemoteModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetNumPortURLsOStreamModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t * returnValue )
+const PeuEGCOD_gcGetNumPortURLsOStreamModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetNumPortURLsOSystemModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t * returnValue )
+const PeuEGCOD_gcGetNumPortURLsOSystemModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASsODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASsODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASsOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASsOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASsORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASsORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASsOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASsOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASsOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASsOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASvcODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASvcODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASvcORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASvcORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASvcOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASvcOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoASvcOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGCOD_gcGetPortURLInfoASvcOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGCOD_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGCOD_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGCOD_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGCOD_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGCOD_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAb8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAb8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAb8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAb8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAb8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAb8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAb8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAb8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAcptrODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAcptrODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAcptrORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAcptrORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAcptrOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAcptrOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAcptrOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAcptrOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAdODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAdODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAdOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAdOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAdORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAdORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAdOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAdOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAdOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAdOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAfODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAfODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAfOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAfOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAfORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAfORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAfOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAfOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAfOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAfOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi16ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi16ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi16ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi16ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi16OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi16OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi16OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi16OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi32ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi32ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi32ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi32ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi32OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi32OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi32OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi32OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi64ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi64ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi64ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi64ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi64OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi64OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi64OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi64OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAi8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAi8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAsODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAsODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAsOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAsOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAsORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAsORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAsOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAsOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAsOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAsOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu16ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu16ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu16ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu16ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu16OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu16OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu16OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu16OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu32ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu32ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu32ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu32ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu32OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu32OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu32OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu32OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu64ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu64ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu64ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu64ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu64OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu64OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu64OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu64OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8pODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8pODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8pORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8pORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8pOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8pOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAu8pOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAu8pOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAvptrODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAvptrODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAvptrORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAvptrORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAvptrOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAvptrOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLInfoAvptrOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGCOD_gcGetPortURLInfoAvptrOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLODeviceModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLODeviceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLOInterfaceModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLOInterfaceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLORemoteModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLORemoteModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLOStreamModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLOStreamModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGCOD_gcGetPortURLOSystemModule ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , std_vector_std_string * returnValue )
+const PeuEGCOD_gcGetPortURLOSystemModule = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGCOD_gcReadPortDataODeviceModuleFu64vps ) ( Eur_EGrabber_CallbackOnDemand egrabberBox , uint64_t address , void * data , size_t size )
 const PeuEGCOD_gcReadPortDataODeviceModuleFu64vps = Ptr{Cvoid}
 
@@ -31956,6 +34934,321 @@ const PeuEGMT_flushEventWNewBufferData = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGMT_flushEventWRemoteDeviceData ) ( Eur_EGrabber_CallbackMultiThread egrabberBox )
 const PeuEGMT_flushEventWRemoteDeviceData = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGMT_gcGetNumPortURLsODeviceModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t * returnValue )
+const PeuEGMT_gcGetNumPortURLsODeviceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetNumPortURLsOInterfaceModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t * returnValue )
+const PeuEGMT_gcGetNumPortURLsOInterfaceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetNumPortURLsORemoteModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t * returnValue )
+const PeuEGMT_gcGetNumPortURLsORemoteModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetNumPortURLsOStreamModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t * returnValue )
+const PeuEGMT_gcGetNumPortURLsOStreamModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetNumPortURLsOSystemModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t * returnValue )
+const PeuEGMT_gcGetNumPortURLsOSystemModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASsODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASsODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASsOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASsOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASsORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASsORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASsOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASsOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASsOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASsOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASvcODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGMT_gcGetPortURLInfoASvcODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGMT_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASvcORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGMT_gcGetPortURLInfoASvcORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASvcOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGMT_gcGetPortURLInfoASvcOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoASvcOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGMT_gcGetPortURLInfoASvcOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGMT_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGMT_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGMT_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGMT_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGMT_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAb8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAb8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAb8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAb8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAb8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAb8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAb8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAb8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAcptrODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAcptrODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAcptrORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAcptrORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAcptrOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAcptrOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAcptrOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAcptrOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAdODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGMT_gcGetPortURLInfoAdODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAdOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGMT_gcGetPortURLInfoAdOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAdORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGMT_gcGetPortURLInfoAdORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAdOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGMT_gcGetPortURLInfoAdOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAdOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGMT_gcGetPortURLInfoAdOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAfODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGMT_gcGetPortURLInfoAfODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAfOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGMT_gcGetPortURLInfoAfOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAfORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGMT_gcGetPortURLInfoAfORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAfOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGMT_gcGetPortURLInfoAfOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAfOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGMT_gcGetPortURLInfoAfOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi16ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi16ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi16ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi16ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi16OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi16OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi16OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi16OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi32ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi32ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi32ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi32ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi32OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi32OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi32OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi32OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi64ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi64ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi64ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi64ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi64OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi64OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi64OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi64OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAi8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAi8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAsODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAsODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAsOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAsOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAsORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAsORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAsOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAsOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAsOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAsOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu16ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu16ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu16ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu16ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu16OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu16OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu16OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu16OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu32ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu32ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu32ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu32ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu32OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu32OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu32OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu32OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu64ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu64ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu64ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu64ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu64OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu64OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu64OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu64OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8pODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8pODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8pORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8pORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8pOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8pOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAu8pOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAu8pOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAvptrODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAvptrODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAvptrORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAvptrORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAvptrOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAvptrOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLInfoAvptrOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGMT_gcGetPortURLInfoAvptrOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLODeviceModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLODeviceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLOInterfaceModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLOInterfaceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLORemoteModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLORemoteModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLOStreamModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLOStreamModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGMT_gcGetPortURLOSystemModule ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGMT_gcGetPortURLOSystemModule = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGMT_gcReadPortDataODeviceModuleFu64vps ) ( Eur_EGrabber_CallbackMultiThread egrabberBox , uint64_t address , void * data , size_t size )
 const PeuEGMT_gcReadPortDataODeviceModuleFu64vps = Ptr{Cvoid}
 
@@ -33311,6 +36604,321 @@ const PeuEGST_flushEventWNewBufferData = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGST_flushEventWRemoteDeviceData ) ( Eur_EGrabber_CallbackSingleThread egrabberBox )
 const PeuEGST_flushEventWRemoteDeviceData = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetNumPortURLsODeviceModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t * returnValue )
+const PeuEGST_gcGetNumPortURLsODeviceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetNumPortURLsOInterfaceModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t * returnValue )
+const PeuEGST_gcGetNumPortURLsOInterfaceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetNumPortURLsORemoteModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t * returnValue )
+const PeuEGST_gcGetNumPortURLsORemoteModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetNumPortURLsOStreamModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t * returnValue )
+const PeuEGST_gcGetNumPortURLsOStreamModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetNumPortURLsOSystemModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t * returnValue )
+const PeuEGST_gcGetNumPortURLsOSystemModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASsODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASsODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASsOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASsOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASsORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASsORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASsOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASsOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASsOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASsOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASv_std_stringODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASv_std_stringOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASv_std_stringORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASv_std_stringOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLInfoASv_std_stringOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASvcODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGST_gcGetPortURLInfoASvcODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGST_gcGetPortURLInfoASvcOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASvcORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGST_gcGetPortURLInfoASvcORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASvcOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGST_gcGetPortURLInfoASvcOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoASvcOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGST_gcGetPortURLInfoASvcOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGST_gcGetPortURLInfoA_CINFOODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGST_gcGetPortURLInfoA_CINFOOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGST_gcGetPortURLInfoA_CINFOORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGST_gcGetPortURLInfoA_CINFOOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGST_gcGetPortURLInfoA_CINFOOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAb8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAb8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAb8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAb8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAb8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAb8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAb8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAb8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAb8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAcptrODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGST_gcGetPortURLInfoAcptrODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGST_gcGetPortURLInfoAcptrOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAcptrORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGST_gcGetPortURLInfoAcptrORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAcptrOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGST_gcGetPortURLInfoAcptrOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAcptrOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , char * * returnValue )
+const PeuEGST_gcGetPortURLInfoAcptrOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAdODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGST_gcGetPortURLInfoAdODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAdOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGST_gcGetPortURLInfoAdOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAdORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGST_gcGetPortURLInfoAdORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAdOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGST_gcGetPortURLInfoAdOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAdOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , double * returnValue )
+const PeuEGST_gcGetPortURLInfoAdOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAfODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGST_gcGetPortURLInfoAfODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAfOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGST_gcGetPortURLInfoAfOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAfORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGST_gcGetPortURLInfoAfORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAfOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGST_gcGetPortURLInfoAfOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAfOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , float * returnValue )
+const PeuEGST_gcGetPortURLInfoAfOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi16ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi16ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi16OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi16ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi16ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi16OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi16OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi16OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi16OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi32ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi32ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi32OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi32ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi32ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi32OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi32OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi32OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi32OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi64ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi64ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi64OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi64ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi64ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi64OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi64OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi64OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi64OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAi8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAi8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAsODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAsODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAsOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAsOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAsORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAsORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAsOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAsOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAsOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , size_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAsOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu16ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu16ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu16OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu16ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu16ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu16OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu16OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu16OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu16OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu32ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu32ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu32OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu32ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu32ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu32OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu32OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu32OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu32OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu64ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu64ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu64OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu64ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu64ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu64OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu64OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu64OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu64OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8ODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8ODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8OInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8ORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8ORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8OStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8OStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8OSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8OSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8pODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8pODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8pOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8pORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8pORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8pOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8pOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAu8pOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGST_gcGetPortURLInfoAu8pOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAvptrODeviceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGST_gcGetPortURLInfoAvptrODeviceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGST_gcGetPortURLInfoAvptrOInterfaceModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAvptrORemoteModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGST_gcGetPortURLInfoAvptrORemoteModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAvptrOStreamModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGST_gcGetPortURLInfoAvptrOStreamModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLInfoAvptrOSystemModuleFu32UIC ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint32_t index , URL_INFO_CMD cmd , void * * returnValue )
+const PeuEGST_gcGetPortURLInfoAvptrOSystemModuleFu32UIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLODeviceModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLODeviceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLOInterfaceModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLOInterfaceModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLORemoteModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLORemoteModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLOStreamModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLOStreamModule = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGST_gcGetPortURLOSystemModule ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , std_vector_std_string * returnValue )
+const PeuEGST_gcGetPortURLOSystemModule = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGST_gcReadPortDataODeviceModuleFu64vps ) ( Eur_EGrabber_CallbackSingleThread egrabberBox , uint64_t address , void * data , size_t size )
 const PeuEGST_gcReadPortDataODeviceModuleFu64vps = Ptr{Cvoid}
@@ -35229,59 +38837,116 @@ const PeuEGenTL_ifCloseFIH = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceIDFIHu32 ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , uint32_t index , std_string * returnValue )
 const PeuEGenTL_ifGetDeviceIDFIHu32 = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoASsFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , std_string * returnValue )
+const PeuEGenTL_ifGetDeviceInfoASsFIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoASsFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , std_string * returnValue )
 const PeuEGenTL_ifGetDeviceInfoASsFIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoASv_std_stringFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGenTL_ifGetDeviceInfoASv_std_stringFIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoASv_std_stringFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , std_vector_std_string * returnValue )
 const PeuEGenTL_ifGetDeviceInfoASv_std_stringFIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoASvcFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGenTL_ifGetDeviceInfoASvcFIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoASvcFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , std_vector_char * returnValue )
 const PeuEGenTL_ifGetDeviceInfoASvcFIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoA_CINFOFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGenTL_ifGetDeviceInfoA_CINFOFIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoA_CINFOFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
 const PeuEGenTL_ifGetDeviceInfoA_CINFOFIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAb8FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAb8FIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAb8FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , bool8_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAb8FIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAcptrFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , char * * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAcptrFIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAcptrFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , char * * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAcptrFIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAdFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , double * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAdFIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAdFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , double * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAdFIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAfFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , float * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAfFIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAfFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , float * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAfFIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi16FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAi16FIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi16FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , int16_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAi16FIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi32FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAi32FIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi32FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , int32_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAi32FIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi64FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAi64FIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi64FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , int64_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAi64FIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi8FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAi8FIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAi8FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , int8_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAi8FIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAsFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , size_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAsFIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAsFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , size_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAsFIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu16FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAu16FIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu16FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , uint16_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAu16FIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu32FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAu32FIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu32FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , uint32_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAu32FIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu64FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAu64FIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu64FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , uint64_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAu64FIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu8FIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAu8FIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu8FIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , uint8_t * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAu8FIHccpIIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu8pFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAu8pFIHccpDIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAu8pFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , uint8_t * * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAu8pFIHccpIIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAvptrFIHccpDIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , DEVICE_INFO_CMD cmd , void * * returnValue )
+const PeuEGenTL_ifGetDeviceInfoAvptrFIHccpDIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_ifGetDeviceInfoAvptrFIHccpIIC ) ( Eur_EGenTL egentlBox , IF_HANDLE ifh , const char * devID , INTERFACE_INFO_CMD cmd , void * * returnValue )
 const PeuEGenTL_ifGetDeviceInfoAvptrFIHccpIIC = Ptr{Cvoid}
@@ -35496,59 +39161,116 @@ const PeuEGenTL_tlGetInfoAvptrFTHTIC = Ptr{Cvoid}
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceIDFTHu32 ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , uint32_t index , std_string * returnValue )
 const PeuEGenTL_tlGetInterfaceIDFTHu32 = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoASsFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , std_string * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoASsFTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoASsFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , std_string * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoASsFTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , std_vector_std_string * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , std_vector_std_string * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoASv_std_stringFTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoASvcFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , std_vector_char * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoASvcFTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoASvcFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , std_vector_char * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoASvcFTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoA_CINFOFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoA_CINFOFTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoA_CINFOFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , Eur_InfoCommandInfo * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoA_CINFOFTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAb8FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , bool8_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAb8FTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAb8FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , bool8_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAb8FTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAcptrFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , char * * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAcptrFTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAcptrFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , char * * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAcptrFTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAdFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , double * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAdFTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAdFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , double * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAdFTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAfFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , float * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAfFTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAfFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , float * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAfFTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi16FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , int16_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAi16FTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi16FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , int16_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAi16FTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi32FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , int32_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAi32FTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi32FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , int32_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAi32FTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi64FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , int64_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAi64FTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi64FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , int64_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAi64FTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi8FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , int8_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAi8FTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAi8FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , int8_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAi8FTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAsFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , size_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAsFTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAsFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , size_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAsFTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu16FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , uint16_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAu16FTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu16FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , uint16_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAu16FTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu32FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , uint32_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAu32FTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu32FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , uint32_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAu32FTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu64FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , uint64_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAu64FTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu64FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , uint64_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAu64FTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu8FTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , uint8_t * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAu8FTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu8FTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , uint8_t * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAu8FTHccpTIC = Ptr{Cvoid}
 
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu8pFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , uint8_t * * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAu8pFTHccpIIC = Ptr{Cvoid}
+
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAu8pFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , uint8_t * * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAu8pFTHccpTIC = Ptr{Cvoid}
+
+# CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAvptrFTHccpIIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , INTERFACE_INFO_CMD cmd , void * * returnValue )
+const PeuEGenTL_tlGetInterfaceInfoAvptrFTHccpIIC = Ptr{Cvoid}
 
 # CEGRABBER_API_P ( PeuEGenTL_tlGetInterfaceInfoAvptrFTHccpTIC ) ( Eur_EGenTL egentlBox , TL_HANDLE tlh , const char * ifID , TL_INFO_CMD cmd , void * * returnValue )
 const PeuEGenTL_tlGetInterfaceInfoAvptrFTHccpTIC = Ptr{Cvoid}

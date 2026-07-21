@@ -10,32 +10,59 @@ const ImageSaveToDiskParams = LibEGrabber.ImageSaveToDiskParams
 mutable struct ImageConvertInput
     value::LibEGrabber.ImageConvertInput
     format::String
+    owner::Any
     buffer_size_ref::Union{Nothing,Base.RefValue{Csize_t}}
     line_pitch_ref::Union{Nothing,Base.RefValue{Csize_t}}
 end
 
+_pixel_pointer_and_owner(pixels::AbstractArray) = (pointer(pixels), pixels)
+_pixel_pointer_and_owner(pixels) = (pixels, nothing)
+
 function ImageConvertInput(width::Integer, height::Integer, pixels, format::AbstractString; buffer_size::Union{Nothing,Integer}=nothing, line_pitch::Union{Nothing,Integer}=nothing)
     buffer_ref = buffer_size === nothing ? nothing : Ref{Csize_t}(Csize_t(buffer_size))
     line_ref = line_pitch === nothing ? nothing : Ref{Csize_t}(Csize_t(line_pitch))
-    buffer_ptr = buffer_ref === nothing ? C_NULL : Base.unsafe_convert(Ptr{Csize_t}, buffer_ref)
-    line_ptr = line_ref === nothing ? C_NULL : Base.unsafe_convert(Ptr{Csize_t}, line_ref)
+    buffer_ptr = buffer_ref === nothing ? Ptr{Csize_t}(C_NULL) : Base.unsafe_convert(Ptr{Csize_t}, buffer_ref)
+    line_ptr = line_ref === nothing ? Ptr{Csize_t}(C_NULL) : Base.unsafe_convert(Ptr{Csize_t}, line_ref)
     fmt = String(format)
-    input = image_convert_input(width, height, pixels, fmt; buffer_size=buffer_ptr, line_pitch=line_ptr)
-    return ImageConvertInput(input, fmt, buffer_ref, line_ref)
+    pixel_ptr, owner = _pixel_pointer_and_owner(pixels)
+    input = GC.@preserve fmt owner begin
+        image_convert_input(
+            width,
+            height,
+            pixel_ptr,
+            Base.unsafe_convert(Cstring, fmt);
+            buffer_size=buffer_ptr,
+            line_pitch=line_ptr,
+        )
+    end
+    return ImageConvertInput(input, fmt, owner, buffer_ref, line_ref)
 end
 
 mutable struct ImageConvertOutput
     value::LibEGrabber.ImageConvertOutput
     format::String
+    owner::Any
     size_ref::Union{Nothing,Base.RefValue{Csize_t}}
 end
 
 function ImageConvertOutput(width::Integer, height::Integer, pixels, format::AbstractString, config::Integer, operation::Integer; quality::Integer=0, size::Union{Nothing,Integer}=nothing)
     size_ref = size === nothing ? nothing : Ref{Csize_t}(Csize_t(size))
-    size_ptr = size_ref === nothing ? C_NULL : Base.unsafe_convert(Ptr{Csize_t}, size_ref)
+    size_ptr = size_ref === nothing ? Ptr{Csize_t}(C_NULL) : Base.unsafe_convert(Ptr{Csize_t}, size_ref)
     fmt = String(format)
-    output = image_convert_output(width, height, pixels, fmt, config, operation; quality=quality, size_ptr=size_ptr)
-    return ImageConvertOutput(output, fmt, size_ref)
+    pixel_ptr, owner = _pixel_pointer_and_owner(pixels)
+    output = GC.@preserve fmt owner begin
+        image_convert_output(
+            width,
+            height,
+            pixel_ptr,
+            Base.unsafe_convert(Cstring, fmt),
+            config,
+            operation;
+            quality=quality,
+            size_ptr=size_ptr,
+        )
+    end
+    return ImageConvertOutput(output, fmt, owner, size_ref)
 end
 
 function image_convert_roi(; width::Integer=0, height::Integer=0, in_offset_x::Integer=0, in_offset_y::Integer=0, out_offset_x::Integer=0, out_offset_y::Integer=0)
@@ -140,7 +167,7 @@ end
 
 function image_get_pixel_format(egentl::EGenTL, format::UInt64)
     return _with_std_string() do pf
-        _check(LibEGrabber.euEGenTL_imageGetPixelFormatFpu64(egentl.handle, format, pf), "imageGetPixelFormat")
+        _check(LibEGrabber.euEGenTL_imageGetPixelFormatFu64(egentl.handle, format, pf), "imageGetPixelFormat")
         _std_string_to_julia(pf)
     end
 end
@@ -148,7 +175,7 @@ end
 function image_get_pixel_format_value(egentl::EGenTL, format::AbstractString)
     pfnc32 = Ref{UInt32}()
     _check(
-        LibEGrabber.euEGenTL_imageGetPixelFormatValueFccpu(
+        LibEGrabber.euEGenTL_imageGetPixelFormatValueFccpui(
             egentl.handle,
             format,
             Cuint(LibEGrabber.PIXELFORMAT_NAMESPACE_PFNC_32BIT),

@@ -1,5 +1,7 @@
 module Action
 
+using ..EGrabber: LibEGrabber, _check, _std_string_to_julia, _with_std_string
+
 export declare_integer, declare_float, declare_string, undeclare
 
 function _handler(f; label::AbstractString="action")

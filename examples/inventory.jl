@@ -1,8 +1,6 @@
 using EGrabber
 
-EGrabber.init_library_path!()
-
-inv = EGrabber.inventory()
+inv = inventory()
 println("interfaces: ", length(inv.interfaces))
 for (i, iface) in enumerate(inv.interfaces)
     println("  [", i, "] ", iface.interface_id, " / ", iface.device_id, " / ", iface.stream_id)

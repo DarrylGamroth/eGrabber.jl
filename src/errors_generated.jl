@@ -326,6 +326,16 @@ struct CustomImageError <: EGrabberError
     gc_err::Int32
 end
 
+struct CustomImageSaveError <: EGrabberError
+    message::String
+    gc_err::Int32
+end
+
+struct CustomImageSaveTooLargeError <: EGrabberError
+    message::String
+    gc_err::Int32
+end
+
 struct CustomLicenseManagerError <: EGrabberError
     message::String
     gc_err::Int32
@@ -552,6 +562,8 @@ const _GENTL_ERROR_TYPE_MAP = Dict{Int32, DataType}(
     GC_ERR_CUSTOM_RDMA_STALE_LAYOUT_TABLE => CustomRdmaStaleLayoutTableException,
     GC_ERR_CUSTOM_GENAPI_ERROR => CustomGenapiError,
     GC_ERR_CUSTOM_IMAGE_ERROR => CustomImageError,
+    GC_ERR_CUSTOM_IMAGE_SAVE_ERROR => CustomImageSaveError,
+    GC_ERR_CUSTOM_IMAGE_SAVE_TOO_LARGE_ERROR => CustomImageSaveTooLargeError,
     GC_ERR_CUSTOM_LICENSE_MANAGER_ERROR => CustomLicenseManagerError,
     GC_ERR_CUSTOM_NO_LICENSE => CustomNoLicenseException,
     GC_ERR_CUSTOM_CL_ERR => CustomClErrException,

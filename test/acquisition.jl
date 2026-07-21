@@ -1,0 +1,76 @@
+function acquisition_step!(view, buffer, grabber)
+    grab!(buffer, grabber; timeout=UInt64(5000))
+    buffer_info!(view, buffer; copy_pixel_format=false)
+    result = (pointer=buffer_ptr(view), size=buffer_size(view))
+    push!(buffer)
+    return result
+end
+
+function acquisition_allocated_bytes(view, buffer, grabber)
+    acquisition_step!(view, buffer, grabber)
+    return @allocated acquisition_step!(view, buffer, grabber)
+end
+
+@testset "Local frame acquisition" begin
+    EGrabber.EGenTL() do gentl
+        EGrabber.EGrabberDiscovery(gentl) do discovery
+            EGrabber.discover!(discovery)
+            isempty(discovery.egrabbers) && error("No local eGrabber data stream detected")
+
+            info = discovery.egrabbers[1]
+            grabber = nothing
+            buffers = nothing
+            event = nothing
+            buffer = nothing
+            started = false
+            try
+                grabber = EGrabber.Grabber(info)
+                @test get_width(grabber) > 0
+                @test get_height(grabber) > 0
+                expected_format = get_pixel_format(grabber)
+
+                buffers = realloc_buffers(grabber, 3)
+                start!(grabber; frame_count=UInt64(6))
+                started = true
+                event = NewBufferData()
+                buffer = Buffer(grabber; nbd=event, timeout=UInt64(5000))
+                view = BufferInfoView()
+
+                for frame in 1:3
+                    frame == 1 || grab!(buffer, grabber; timeout=UInt64(5000))
+                    buffer_info!(view, buffer)
+                    @test buffer_ptr(view) != C_NULL
+                    @test buffer_size(view) > 0
+                    @test buffer_pixel_format(view) == expected_format
+                    @test view.ref[].pixelFormat == C_NULL
+
+                    info_copy = buffer_info(buffer)
+                    @test buffer_pixel_format(info_copy) == expected_format
+                    Base.push!(buffer)
+                end
+
+                hot_view = BufferInfoView()
+                bytes = acquisition_allocated_bytes(hot_view, buffer, grabber)
+                @test bytes == 0
+                @test buffer_ptr(hot_view) != C_NULL
+                @test buffer_size(hot_view) > 0
+                @test buffer_pixel_format(hot_view) == ""
+
+                stop!(grabber)
+                started = false
+            finally
+                if started && grabber !== nothing
+                    try
+                        stop!(grabber)
+                    catch
+                    end
+                end
+                buffer === nothing || close(buffer)
+                event === nothing || close(event)
+                buffers === nothing || close(buffers)
+                grabber === nothing || close(grabber)
+                close(info)
+            end
+        end
+    end
+end

@@ -2,13 +2,19 @@ module EGrabber
 
 using Libdl
 
-const _default_libname = "libegrabber.so"
+const _default_libname = if Sys.iswindows()
+    "egrabber.dll"
+elseif Sys.isapple()
+    "libegrabber.dylib"
+else
+    "libegrabber.so"
+end
 const _egrabber_env = "EURESYS_EGRABBER_LIB64"
 
 """Return the configured eGrabber shared library path or fall back to the default name."""
 function egrabber_lib_path()
     env_path = Base.get(ENV, _egrabber_env, "")
-    if isempty(env_path)
+    if isempty(env_path) && Sys.islinux()
         return _default_libname
     end
     return isdir(env_path) ? joinpath(env_path, _default_libname) : env_path
@@ -56,6 +62,7 @@ if isfile(joinpath(@__DIR__, "LibEGrabber.jl"))
     include("query.jl")
     include("action.jl")
     include("python_api.jl")
+    include("clserial.jl")
 end
 
 end # module

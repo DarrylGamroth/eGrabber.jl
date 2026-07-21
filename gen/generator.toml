@@ -9,6 +9,17 @@ extract_c_comment_style = "doxygen"
 show_c_function_prototype = true
 use_deterministic_symbol = true
 smart_de_anonymize = true
+output_ignorelist = [
+    "^P?DS(AllocAndAnnounceBuffer|AnnounceBuffer|AnnounceCompositeBuffer|Close|FlushQueue|GetBufferChunkData|GetBufferID|GetBufferInfo|GetBufferInfoStacked|GetBufferPartInfo|GetBufferPartInfoStacked|GetBufferSegmentInfo|GetFlowInfo|GetInfo|GetNumBufferParts|GetNumBufferSegments|GetNumFlows|GetParentDev|QueueBuffer|RevokeBuffer|StartAcquisition|StopAcquisition)$",
+    "^P?Dev(Close|GetDataStreamID|GetInfo|GetNumDataStreams|GetParentIF|GetPort|OpenDataStream)$",
+    "^P?Euresys(CtiInit|DSAnnounceBusBuffer|DSAnnounceDeviceBuffer|EventKill|EventsGetData)$",
+    "^P?Event(Flush|GetData|GetDataInfo|GetInfo|Kill)$",
+    "^P?GC(CloseLib|GetInfo|GetLastError|GetNumPortURLs|GetPortInfo|GetPortURL|GetPortURLInfo|InitLib|ReadPort|ReadPortStacked|RegisterEvent|UnregisterEvent|WritePort|WritePortStacked)$",
+    "^P?Genapi(AttachEvent|ExecuteCommand|GetFloat|GetInteger|GetLastError|GetRegister|GetString|InterruptScript|Invalidate|RunScript|SetFloat|SetInteger|SetRegister|SetString)$",
+    "^P?IF(Close|GetDeviceID|GetDeviceInfo|GetInfo|GetNumDevices|GetParentTL|OpenDevice|UpdateDeviceList)$",
+    "^P?Image(Alloc|Convert|Get|GetBitsPerPixel|GetBytesPerPixel|GetPixelFormat|GetPixelFormatValue|Release|SaveToDisk)$",
+    "^P?TL(Close|GetInfo|GetInterfaceID|GetInterfaceInfo|GetNumInterfaces|Open|OpenInterface|UpdateInterfaceList)$",
+]
 
 [codegen]
 use_julia_bool = true

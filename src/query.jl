@@ -1,5 +1,7 @@
 module Query
 
+using ..EGrabber: LibEGrabber, _check, _std_string_to_julia, _to_bool8, _with_std_string
+
 export attributes, features, features_of, categories, categories_of, enum_entries
 export available, readable, writeable, implemented, command, done
 export interfaces, source, xml, info, declared

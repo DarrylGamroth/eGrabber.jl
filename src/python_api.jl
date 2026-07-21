@@ -1,8 +1,8 @@
 export Coaxlink, Grablink, Gigelink, Playlink
-export EGrabberCameraInfo, EGrabberDiscovery, EGrabberInfo, EGrabber, EGrabberGenICam
+export EGrabberCameraInfo, EGrabberDiscovery, EGrabberInfo, EGrabber, Grabber, EGrabberGenICam
 export SystemModule, InterfaceModule, DeviceModule, StreamModule, RemoteModule
 export BufferIndexRange, NewBufferData, Buffer, BufferInfo, BufferInfoView, ConvertedBuffer
-export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, UserMemoryArray
+export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, DmaBufMemory, UserMemoryArray
 export AbstractEGrabberMemory, memory_kind
 export IoToolboxData, CicData, DataStreamData, CxpInterfaceData, DeviceErrorData, CxpDeviceData, RemoteDeviceData
 export pop!, pop, cancel_pop, grab!, push!, realloc_buffers, start!, stop!
@@ -10,6 +10,7 @@ export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_pixel_format, 
 export announce_and_queue, flush_buffers, reset_buffer_queue, queue, revoke
 export get_width, get_height, get_payload_size, get_pixel_format
 export get_info, gc_read_port, gc_write_port, gc_read_port_value, gc_write_port_value, gc_read_port_string
+export set!, execute!, attach_event!, invalidate!
 export attach_event, invalidate
 export attributes, features, features_of, categories, categories_of, enum_entries
 export available, readable, writeable, implemented, command, done
@@ -19,7 +20,7 @@ export run_script, interrupt_script, memento, memento_wave_up, memento_wave_down
 export should_reannounce_buffers, should_realloc_buffers
 export register_callback, enable_event, disable_event, flush_event, process_event, cancel_event, get_pending_event_count, pop_one_of
 
-import Base: convert, get
+import Base: convert, get, pop!, push!
 
 abstract type AbstractModule end
 abstract type AbstractGrabber end
@@ -62,8 +63,16 @@ struct EGrabberInfoList
 end
 
 Base.length(list::EGrabberInfoList) = discovery_counts(list.discovery).egrabbers
+Base.firstindex(::EGrabberInfoList) = 1
+Base.lastindex(list::EGrabberInfoList) = length(list)
+
+function Base.iterate(list::EGrabberInfoList, index::Int=1)
+    index > length(list) && return nothing
+    return (list[index], index + 1)
+end
 
 function Base.getindex(list::EGrabberInfoList, ix::Integer)
+    1 <= ix <= length(list) || throw(BoundsError(list, ix))
     out = Ref{LibEGrabber.Eur_EGrabberInfo}()
     _check(LibEGrabber.euEurEGDiscovery_egrabbersFi(list.discovery.handle, Cint(ix - 1), out), "discovery.egrabbers")
     return _wrap_info(out[], list.discovery.gentl)
@@ -74,8 +83,16 @@ struct EGrabberCameraInfoList
 end
 
 Base.length(list::EGrabberCameraInfoList) = discovery_counts(list.discovery).cameras
+Base.firstindex(::EGrabberCameraInfoList) = 1
+Base.lastindex(list::EGrabberCameraInfoList) = length(list)
+
+function Base.iterate(list::EGrabberCameraInfoList, index::Int=1)
+    index > length(list) && return nothing
+    return (list[index], index + 1)
+end
 
 function Base.getindex(list::EGrabberCameraInfoList, ix::Integer)
+    1 <= ix <= length(list) || throw(BoundsError(list, ix))
     return EGrabberCameraInfo(list.discovery, ix)
 end
 
@@ -88,6 +105,9 @@ function Base.getproperty(d::EGrabberDiscovery, name::Symbol)
     return getfield(d, name)
 end
 
+Base.propertynames(::EGrabberDiscovery, private::Bool=false) =
+    private ? (:handle, :gentl, :egrabbers, :cameras) : (:egrabbers, :cameras)
+
 """Information about a discovered camera."""
 mutable struct EGrabberCameraInfo
     handle::LibEGrabber.Eur_EGrabberCameraInfo
@@ -96,19 +116,33 @@ end
 
 function _create_camera_info(handle::LibEGrabber.Eur_EGrabberCameraInfo, gentl::EGenTL)
     obj = EGrabberCameraInfo(handle, gentl)
-    finalizer(obj) do o
-        LibEGrabber.euEurEGCameraInfo_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
+
+function _finalize!(info::EGrabberCameraInfo)
+    info.handle == C_NULL && return _ok_rc
+    handle = info.handle
+    info.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euEurEGCameraInfo_destroy(handle)
+end
+
+function Base.close(info::EGrabberCameraInfo)
+    _check(_finalize!(info), "EGrabberCameraInfo.destroy")
+    return nothing
+end
+
 function EGrabberCameraInfo(discovery::EGrabberDiscovery, index::Integer; stream_index::Integer=1)
+    index >= 1 || throw(ArgumentError("index must use Julia's 1-based indexing."))
+    stream_index >= 1 || throw(ArgumentError("stream_index must use Julia's 1-based indexing."))
     out = Ref{LibEGrabber.Eur_EGrabberCameraInfo}()
     _check(LibEGrabber.euEurEGDiscovery_camerasFii(discovery.handle, Cint(index - 1), Cint(stream_index - 1), out), "discovery.cameras")
     return _create_camera_info(out[], discovery.gentl)
 end
 
 function EGrabberCameraInfo(discovery::EGrabberDiscovery, user_id::AbstractString; stream_index::Integer=1)
+    stream_index >= 1 || throw(ArgumentError("stream_index must use Julia's 1-based indexing."))
     out = Ref{LibEGrabber.Eur_EGrabberCameraInfo}()
     _check(LibEGrabber.euEurEGDiscovery_camerasFccpi(discovery.handle, user_id, Cint(stream_index - 1), out), "discovery.cameras")
     return _create_camera_info(out[], discovery.gentl)
@@ -124,7 +158,16 @@ function Base.length(list::CameraGrabberList)
     return Int(out[])
 end
 
+Base.firstindex(::CameraGrabberList) = 1
+Base.lastindex(list::CameraGrabberList) = length(list)
+
+function Base.iterate(list::CameraGrabberList, index::Int=1)
+    index > length(list) && return nothing
+    return (list[index], index + 1)
+end
+
 function Base.getindex(list::CameraGrabberList, ix::Integer)
+    1 <= ix <= length(list) || throw(BoundsError(list, ix))
     out = Ref{LibEGrabber.Eur_EGrabberInfo}()
     _check(LibEGrabber.euEurEGCameraInfo_grabber_atFs(list.camera.handle, Csize_t(ix - 1), out), "camera.grabber_at")
     return _wrap_info(out[], list.camera.gentl)
@@ -142,49 +185,63 @@ function Base.getproperty(info::EGrabberCameraInfo, name::Symbol)
     return getfield(info, name)
 end
 
+Base.propertynames(::EGrabberCameraInfo, private::Bool=false) =
+    private ? (:handle, :gentl, :grabbers, :script) : (:grabbers, :script)
+
 """EGrabberInfo property accessors mirroring the Python API."""
 function Base.getproperty(info::EGrabberInfo, name::Symbol)
     if name === :interface_index
-        return _get_info_int(info, LibEGrabber.euEurEGInfo_get_interfaceIndex, "info.interfaceIndex")
+        return _get_info_int(info, LibEGrabber.euEurEGInfo_get_interfaceIndex, "info.interfaceIndex") + 1
     elseif name === :device_index
-        return _get_info_int(info, LibEGrabber.euEurEGInfo_get_deviceIndex, "info.deviceIndex")
+        return _get_info_int(info, LibEGrabber.euEurEGInfo_get_deviceIndex, "info.deviceIndex") + 1
     elseif name === :stream_index
-        return _get_info_int(info, LibEGrabber.euEurEGInfo_get_streamIndex, "info.streamIndex")
-    elseif name === :interfaceID
+        return _get_info_int(info, LibEGrabber.euEurEGInfo_get_streamIndex, "info.streamIndex") + 1
+    elseif name === :interface_id || name === :interfaceID
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_interfaceID, "info.interfaceID")
-    elseif name === :deviceID
+    elseif name === :device_id || name === :deviceID
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceID, "info.deviceID")
-    elseif name === :streamID
+    elseif name === :stream_id || name === :streamID
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_streamID, "info.streamID")
-    elseif name === :deviceVendorName
+    elseif name === :device_vendor_name || name === :deviceVendorName
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceVendorName, "info.deviceVendorName")
-    elseif name === :deviceModelName
+    elseif name === :device_model_name || name === :deviceModelName
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceModelName, "info.deviceModelName")
-    elseif name === :deviceDescription
+    elseif name === :device_description || name === :deviceDescription
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceDescription, "info.deviceDescription")
-    elseif name === :streamDescription
+    elseif name === :stream_description || name === :streamDescription
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_streamDescription, "info.streamDescription")
-    elseif name === :deviceUserID
+    elseif name === :device_user_id || name === :deviceUserID
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceUserID, "info.deviceUserID")
-    elseif name === :deviceSerialNumber
+    elseif name === :device_serial_number || name === :deviceSerialNumber
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceSerialNumber, "info.deviceSerialNumber")
-    elseif name === :deviceLicenseStatus
+    elseif name === :device_license_status || name === :deviceLicenseStatus
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_deviceLicenseStatus, "info.deviceLicenseStatus")
-    elseif name === :tlType
+    elseif name === :tl_type || name === :tlType
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_tlType, "info.tlType")
-    elseif name === :firmwareStatus
+    elseif name === :firmware_status || name === :firmwareStatus
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_firmwareStatus, "info.firmwareStatus")
-    elseif name === :fanStatus
+    elseif name === :fan_status || name === :fanStatus
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_fanStatus, "info.fanStatus")
-    elseif name === :licenseStatus
+    elseif name === :license_status || name === :licenseStatus
         return _get_info_string(info, LibEGrabber.euEurEGInfo_get_licenseStatus, "info.licenseStatus")
-    elseif name === :isRemoteAvailable
+    elseif name === :is_remote_available || name === :isRemoteAvailable
         return _get_info_bool(info, LibEGrabber.euEurEGInfo_get_isRemoteAvailable, "info.isRemoteAvailable")
-    elseif name === :isDeviceReadOnly
+    elseif name === :is_device_read_only || name === :isDeviceReadOnly
         return _get_info_bool(info, LibEGrabber.euEurEGInfo_get_isDeviceReadOnly, "info.isDeviceReadOnly")
     end
     return getfield(info, name)
 end
+
+const _EGRABBER_INFO_PROPERTIES = (
+    :interface_index, :device_index, :stream_index, :interface_id, :device_id,
+    :stream_id, :device_vendor_name, :device_model_name, :device_description,
+    :stream_description, :device_user_id, :device_serial_number,
+    :device_license_status, :tl_type, :firmware_status, :fan_status,
+    :license_status, :is_remote_available, :is_device_read_only,
+)
+
+Base.propertynames(::EGrabberInfo, private::Bool=false) =
+    private ? (:handle, :gentl, _EGRABBER_INFO_PROPERTIES...) : _EGRABBER_INFO_PROPERTIES
 
 struct SystemModule{G<:AbstractGrabber} <: AbstractModule
     grabber::G
@@ -1303,10 +1360,14 @@ function set(mod::AbstractModule, feature::AbstractString, value::AbstractVector
     return nothing
 end
 
+set!(mod::AbstractModule, feature::AbstractString, value) = set(mod, feature, value)
+
 function execute(mod::AbstractModule, feature::AbstractString)
     _execute_feature(mod, mod.grabber, feature)
     return nothing
 end
+
+execute!(mod::AbstractModule, feature::AbstractString) = execute(mod, feature)
 
 function attach_event(mod::AbstractModule, event_id::Integer, event_data::Union{Nothing,AbstractVector{UInt8}}=nothing)
     buffer = event_data === nothing ? C_NULL : pointer(event_data)
@@ -1315,10 +1376,15 @@ function attach_event(mod::AbstractModule, event_id::Integer, event_data::Union{
     return nothing
 end
 
+attach_event!(mod::AbstractModule, event_id::Integer, event_data::Union{Nothing,AbstractVector{UInt8}}=nothing) =
+    attach_event(mod, event_id, event_data)
+
 function invalidate(mod::AbstractModule, feature::AbstractString)
     _invalidate_feature(mod, mod.grabber, feature)
     return nothing
 end
+
+invalidate!(mod::AbstractModule, feature::AbstractString) = invalidate(mod, feature)
 
 attributes(mod::AbstractModule) = get(mod, query.attributes(), String)
 
@@ -1418,10 +1484,6 @@ function get_info(mod::AbstractModule, cmd::Integer, info_datatype::Union{Nothin
         out = Ref{Int16}()
         _get_info_int16(mod, mod.grabber, cmd, out)
         return out[]
-    elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT8
-        out = Ref{Int8}()
-        _get_info_int8(mod, mod.grabber, cmd, out)
-        return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT32
         out = Ref{Int32}()
         _get_info_int32(mod, mod.grabber, cmd, out)
@@ -1437,10 +1499,6 @@ function get_info(mod::AbstractModule, cmd::Integer, info_datatype::Union{Nothin
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT32
         out = Ref{UInt32}()
         _get_info_uint32(mod, mod.grabber, cmd, out)
-        return out[]
-    elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT8
-        out = Ref{UInt8}()
-        _get_info_uint8(mod, mod.grabber, cmd, out)
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT64
         out = Ref{UInt64}()
@@ -1609,18 +1667,20 @@ mutable struct EGrabberGenICam{G<:AbstractGrabber}
     stream::Union{StreamModule{G},Nothing}
 end
 
-function EGrabberGenICam(grabber::AbstractGrabber, ix::Integer=0)
+function EGrabberGenICam(grabber::AbstractGrabber, ix::Integer=1)
+    ix >= 1 || throw(ArgumentError("ix must use Julia's 1-based indexing."))
     grabber = grabber::EGrabber
+    c_index = ix - 1
     sys = Ref{LibEGrabber.PORT_HANDLE}()
     ifh = Ref{LibEGrabber.PORT_HANDLE}()
     dev = Ref{LibEGrabber.PORT_HANDLE}()
     rem = Ref{LibEGrabber.PORT_HANDLE}()
     ds = Ref{LibEGrabber.PORT_HANDLE}()
-    _check(LibEGrabber.euEGCOD_getSystemPortFi(grabber.handle, Cint(ix), sys), "systemPort")
-    _check(LibEGrabber.euEGCOD_getInterfacePortFi(grabber.handle, Cint(ix), ifh), "interfacePort")
-    _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(ix), dev), "devicePort")
-    _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(ix), rem), "remotePort")
-    _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(ix), ds), "streamPort")
+    _check(LibEGrabber.euEGCOD_getSystemPortFi(grabber.handle, Cint(c_index), sys), "systemPort")
+    _check(LibEGrabber.euEGCOD_getInterfacePortFi(grabber.handle, Cint(c_index), ifh), "interfacePort")
+    _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(c_index), dev), "devicePort")
+    _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(c_index), rem), "remotePort")
+    _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(c_index), ds), "streamPort")
     return EGrabberGenICam{typeof(grabber)}(
         grabber,
         sys[] == C_NULL ? nothing : SystemModule{typeof(grabber)}(grabber),
@@ -1644,6 +1704,23 @@ mutable struct EGrabber <: AbstractGrabber
     buffer_lock::ReentrantLock
     callback_failures::Dict{Any,Any}
     contexts::Dict{Any,Any}
+end
+
+const Grabber = EGrabber
+
+function _finalize!(grabber::EGrabber)
+    grabber.handle == C_NULL && return _ok_rc
+    handle = grabber.handle
+    grabber.handle = _null_pointer(typeof(handle))
+    rc = LibEGrabber.euEGCOD_shutdown(handle)
+    empty!(grabber.buffers)
+    empty!(grabber.contexts)
+    return rc
+end
+
+function Base.close(grabber::EGrabber)
+    _check(_finalize!(grabber), "EGrabber.shutdown")
+    return nothing
 end
 
 function _setup_modules(grabber::EGrabber)
@@ -1670,9 +1747,17 @@ struct EGrabberGenICamList
 end
 
 Base.length(list::EGrabberGenICamList) = list.grabber.grabber_count
+Base.firstindex(::EGrabberGenICamList) = 1
+Base.lastindex(list::EGrabberGenICamList) = length(list)
+
+function Base.iterate(list::EGrabberGenICamList, index::Int=1)
+    index > length(list) && return nothing
+    return (list[index], index + 1)
+end
 
 function Base.getindex(list::EGrabberGenICamList, ix::Integer)
-    return EGrabberGenICam(list.grabber, ix - 1)
+    1 <= ix <= length(list) || throw(BoundsError(list, ix))
+    return EGrabberGenICam(list.grabber, ix)
 end
 
 function Base.getproperty(grabber::EGrabber, name::Symbol)
@@ -1681,6 +1766,9 @@ function Base.getproperty(grabber::EGrabber, name::Symbol)
     end
     return getfield(grabber, name)
 end
+
+Base.propertynames(::EGrabber, private::Bool=false) = private ?
+    (fieldnames(EGrabber)..., :grabbers) : (:system, :interface, :device, :remote, :stream, :grabbers)
 
 function Base.setproperty!(grabber::EGrabber, name::Symbol, value)
     sname = String(name)
@@ -1697,9 +1785,12 @@ end
 
 function _create_grabber(data::EGenTL, interface::Union{Integer,Nothing}, device::Union{Integer,Nothing}, data_stream::Union{Integer,Nothing}, device_open_flags, remote_required::Bool)
     out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
-    ii = interface === nothing ? -1 : Int(interface)
-    di = device === nothing ? -1 : Int(device)
-    si = data_stream === nothing ? -1 : Int(data_stream)
+    ii = interface === nothing ? -1 : Int(interface) - 1
+    di = device === nothing ? -1 : Int(device) - 1
+    si = data_stream === nothing ? -1 : Int(data_stream) - 1
+    ii >= -1 || throw(ArgumentError("interface must use Julia's 1-based indexing or be nothing."))
+    di >= -1 || throw(ArgumentError("device must use Julia's 1-based indexing or be nothing."))
+    si >= -1 || throw(ArgumentError("data_stream must use Julia's 1-based indexing or be nothing."))
     _check(
         LibEGrabber.euEGCOD_createFEur_EGenTLiiiDAFb8(
             data.handle,
@@ -1744,31 +1835,48 @@ end
 
 function EGrabber(
     data;
-    interface::Union{Integer,Nothing}=0,
-    device::Union{Integer,Nothing}=0,
-    data_stream::Union{Integer,Nothing}=0,
+    interface::Union{Integer,Nothing}=1,
+    device::Union{Integer,Nothing}=1,
+    data_stream::Union{Integer,Nothing}=1,
     device_open_flags=LibEGrabber.DEVICE_ACCESS_CONTROL,
     remote_required::Bool=true,
 )
     init = _create_grabber(data, interface, device, data_stream, device_open_flags, remote_required)
     grabber = EGrabber(init.out[], init.gentl, nothing, nothing, nothing, nothing, nothing, init.grabber_count, IdDict{Any,Any}(), ReentrantLock(), Dict{Any,Any}(), Dict{Any,Any}())
-    finalizer(grabber) do g
-        LibEGrabber.euEGCOD_shutdown(g.handle)
-    end
+    finalizer(_finalize!, grabber)
     return _setup_modules(grabber)
+end
+
+function EGrabber(f::Function, data; kwargs...)
+    grabber = EGrabber(data; kwargs...)
+    try
+        return f(grabber)
+    finally
+        close(grabber)
+    end
 end
 
 mutable struct BufferIndexRange
     handle::LibEGrabber.Eur_BufferIndexRange
 end
 
+function _finalize!(range::BufferIndexRange)
+    range.handle == C_NULL && return _ok_rc
+    handle = range.handle
+    range.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euBufferIndexRange_destroy(handle)
+end
+
+function Base.close(range::BufferIndexRange)
+    _check(_finalize!(range), "BufferIndexRange.destroy")
+    return nothing
+end
+
 function BufferIndexRange()
     out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     _check(LibEGrabber.euBufferIndexRange_create(out), "BufferIndexRange")
     obj = BufferIndexRange(out[])
-    finalizer(obj) do o
-        LibEGrabber.euBufferIndexRange_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -1828,6 +1936,15 @@ mutable struct GenTLMemory <: AbstractEGrabberMemory
     user_pointer::Ptr{Cvoid}
 end
 
+function _finalize!(memory::GenTLMemory)
+    memory.handle == C_NULL && return _ok_rc
+    handle = memory.handle
+    memory.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euGenTLMemory_destroy(handle)
+end
+
+Base.close(memory::GenTLMemory) = (_check(_finalize!(memory), "GenTLMemory.destroy"); nothing)
+
 function GenTLMemory(; buffer_size::Integer=0, user_pointer::Ptr{Cvoid}=C_NULL)
     out = Ref{LibEGrabber.Eur_GenTLMemory}()
     if buffer_size == 0 && user_pointer == C_NULL
@@ -1836,9 +1953,7 @@ function GenTLMemory(; buffer_size::Integer=0, user_pointer::Ptr{Cvoid}=C_NULL)
         _check(LibEGrabber.euGenTLMemory_createFsvp(Csize_t(buffer_size), user_pointer, out), "GenTLMemory.create")
     end
     obj = GenTLMemory(out[], Int(buffer_size), user_pointer)
-    finalizer(obj) do o
-        LibEGrabber.euGenTLMemory_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -1848,6 +1963,15 @@ mutable struct UserMemory <: AbstractEGrabberMemory
     size::Int
     user_pointer::Ptr{Cvoid}
 end
+
+function _finalize!(memory::UserMemory)
+    memory.handle == C_NULL && return _ok_rc
+    handle = memory.handle
+    memory.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euUserMemory_destroy(handle)
+end
+
+Base.close(memory::UserMemory) = (_check(_finalize!(memory), "UserMemory.destroy"); nothing)
 
 function UserMemory(buffer::AbstractVector{UInt8}; user_pointer::Ptr{Cvoid}=C_NULL)
     size = length(buffer) * Base.elsize(buffer)
@@ -1859,9 +1983,7 @@ function UserMemory(buffer::AbstractVector{UInt8}; user_pointer::Ptr{Cvoid}=C_NU
         _check(LibEGrabber.euUserMemory_createFvpsvp(ptr, Csize_t(size), user_pointer, out), "UserMemory.create")
     end
     obj = UserMemory(out[], buffer, size, user_pointer)
-    finalizer(obj) do o
-        LibEGrabber.euUserMemory_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -1872,13 +1994,20 @@ mutable struct BusMemory <: AbstractEGrabberMemory
     user_pointer::Ptr{Cvoid}
 end
 
+function _finalize!(memory::BusMemory)
+    memory.handle == C_NULL && return _ok_rc
+    handle = memory.handle
+    memory.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euBusMemory_destroy(handle)
+end
+
+Base.close(memory::BusMemory) = (_check(_finalize!(memory), "BusMemory.destroy"); nothing)
+
 function BusMemory(bus_address::Integer, size::Integer; user_pointer::Ptr{Cvoid}=C_NULL)
     out = Ref{LibEGrabber.Eur_BusMemory}()
     _check(LibEGrabber.euBusMemory_createFu64svp(UInt64(bus_address), Csize_t(size), user_pointer, out), "BusMemory.create")
     obj = BusMemory(out[], UInt64(bus_address), Int(size), user_pointer)
-    finalizer(obj) do o
-        LibEGrabber.euBusMemory_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -1887,15 +2016,86 @@ mutable struct NvidiaRdmaMemory <: AbstractEGrabberMemory
     device_address::Ptr{Cvoid}
     size::Int
     user_pointer::Ptr{Cvoid}
+    owner::Any
 end
 
-function NvidiaRdmaMemory(device_address::Ptr{Cvoid}, size::Integer; user_pointer::Ptr{Cvoid}=C_NULL)
+function _finalize!(memory::NvidiaRdmaMemory)
+    memory.handle == C_NULL && return _ok_rc
+    handle = memory.handle
+    memory.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euNvidiaRdmaMemory_destroy(handle)
+end
+
+Base.close(memory::NvidiaRdmaMemory) = (_check(_finalize!(memory), "NvidiaRdmaMemory.destroy"); nothing)
+
+function NvidiaRdmaMemory(
+    device_address::Ptr{Cvoid},
+    size::Integer;
+    user_pointer::Ptr{Cvoid}=C_NULL,
+    owner=nothing,
+)
+    size > 0 || throw(ArgumentError("size must be > 0."))
+    size <= typemax(Int) || throw(ArgumentError("size does not fit in Int."))
+    device_address != C_NULL || throw(ArgumentError("device_address must not be C_NULL."))
     out = Ref{LibEGrabber.Eur_NvidiaRdmaMemory}()
-    _check(LibEGrabber.euNvidiaRdmaMemory_createFvpsvp(device_address, Csize_t(size), user_pointer, out), "NvidiaRdmaMemory.create")
-    obj = NvidiaRdmaMemory(out[], device_address, Int(size), user_pointer)
-    finalizer(obj) do o
-        LibEGrabber.euNvidiaRdmaMemory_destroy(o.handle)
+    GC.@preserve owner begin
+        _check(LibEGrabber.euNvidiaRdmaMemory_createFvpsvp(device_address, Csize_t(size), user_pointer, out), "NvidiaRdmaMemory.create")
     end
+    obj = NvidiaRdmaMemory(out[], device_address, Int(size), user_pointer, owner)
+    finalizer(_finalize!, obj)
+    return obj
+end
+
+"""
+    DmaBufMemory(file_descriptor, size, offset=0; user_pointer=C_NULL, owner=nothing)
+
+Wrap Linux DMA-BUF memory for announcement to an eGrabber data stream. The
+caller owns `file_descriptor` and must keep it open until the announced buffers
+are revoked. `owner` can retain the object that exported the descriptor for the
+same lifetime.
+"""
+mutable struct DmaBufMemory <: AbstractEGrabberMemory
+    handle::LibEGrabber.Eur_DmaBufMemory
+    file_descriptor::Int
+    size::Int
+    offset::UInt32
+    user_pointer::Ptr{Cvoid}
+    owner::Any
+end
+
+function _finalize!(memory::DmaBufMemory)
+    memory.handle == C_NULL && return _ok_rc
+    handle = memory.handle
+    memory.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euDmaBufMemory_destroy(handle)
+end
+
+Base.close(memory::DmaBufMemory) = (_check(_finalize!(memory), "DmaBufMemory.destroy"); nothing)
+
+function DmaBufMemory(
+    file_descriptor::Integer,
+    size::Integer,
+    offset::Integer=0;
+    user_pointer::Ptr{Cvoid}=C_NULL,
+    owner=nothing,
+)
+    Sys.islinux() || throw(ArgumentError("DMA-BUF memory is supported only on Linux."))
+    0 <= file_descriptor <= typemax(Cint) || throw(ArgumentError("file_descriptor must fit in a nonnegative Cint."))
+    0 < size <= typemax(Int) || throw(ArgumentError("size must be positive and fit in Int."))
+    0 <= offset <= typemax(Cuint) || throw(ArgumentError("offset must fit in a nonnegative Cuint."))
+
+    fd = Cint(file_descriptor)
+    buffer_size = Csize_t(size)
+    page_offset = Cuint(offset)
+    out = Ref{LibEGrabber.Eur_DmaBufMemory}()
+    GC.@preserve owner begin
+        _check(
+            LibEGrabber.euDmaBufMemory_createFisuivp(fd, buffer_size, page_offset, user_pointer, out),
+            "DmaBufMemory.create",
+        )
+    end
+    obj = DmaBufMemory(out[], Int(file_descriptor), Int(size), UInt32(offset), user_pointer, owner)
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -1905,20 +2105,28 @@ mutable struct UserMemoryArray <: AbstractEGrabberMemory
     buffer_size::Int
 end
 
+function _finalize!(memory::UserMemoryArray)
+    memory.handle == C_NULL && return _ok_rc
+    handle = memory.handle
+    memory.handle = _null_pointer(typeof(handle))
+    return LibEGrabber.euUserMemoryArray_destroy(handle)
+end
+
+Base.close(memory::UserMemoryArray) = (_check(_finalize!(memory), "UserMemoryArray.destroy"); nothing)
+
 memory_kind(::GenTLMemory) = GenTLMemory
 memory_kind(::UserMemory) = UserMemory
 memory_kind(::UserMemoryArray) = UserMemoryArray
 memory_kind(::BusMemory) = BusMemory
 memory_kind(::NvidiaRdmaMemory) = NvidiaRdmaMemory
+memory_kind(::DmaBufMemory) = DmaBufMemory
 memory_kind(memory::AbstractEGrabberMemory) = typeof(memory)
 
 function UserMemoryArray(memory::UserMemory, buffer_size::Integer)
     out = Ref{LibEGrabber.Eur_UserMemoryArray}()
     _check(LibEGrabber.euUserMemoryArray_createFEur_UserMemorys(memory.handle, Csize_t(buffer_size), out), "UserMemoryArray.create")
     obj = UserMemoryArray(out[], memory, Int(buffer_size))
-    finalizer(obj) do o
-        LibEGrabber.euUserMemoryArray_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -1964,7 +2172,25 @@ end
 
 function announce_and_queue(grabber::EGrabber, memory::NvidiaRdmaMemory)
     bir = BufferIndexRange()
-    _check(LibEGrabber.euEGCOD_announceAndQueueFEur_NvidiaRdmaMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+    lock(grabber.buffer_lock)
+    try
+        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_NvidiaRdmaMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        grabber.buffers[bir] = memory
+    finally
+        unlock(grabber.buffer_lock)
+    end
+    return bir
+end
+
+function announce_and_queue(grabber::EGrabber, memory::DmaBufMemory)
+    bir = BufferIndexRange()
+    lock(grabber.buffer_lock)
+    try
+        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_DmaBufMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        grabber.buffers[bir] = memory
+    finally
+        unlock(grabber.buffer_lock)
+    end
     return bir
 end
 
@@ -2063,7 +2289,7 @@ function interrupt_script(grabber::EGrabber, script_id::AbstractString)
     return nothing
 end
 
-function memento(grabber::EGrabber, text::AbstractString; verbosity::Integer=LibEGrabber.MEMENTO_VERBOSITY_INFO, kind::Integer=0)
+function memento(grabber::EGrabber, text::AbstractString; verbosity::Integer=MEMENTO_VERBOSITY_INFO, kind::Integer=0)
     _check(LibEGrabber.euEGCOD_mementoFucucccp(grabber.handle, Cuchar(verbosity), Cuchar(kind), text), "memento")
     return nothing
 end
@@ -2134,9 +2360,9 @@ function get_buffer_info(grabber::EGrabber, buffer_index::Integer, cmd::Integer,
         out = Ref{Int16}()
         _check(LibEGrabber.euEGCOD_getBufferInfoAi16FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt16")
         return out[]
-    elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT8
-        out = Ref{Int8}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAi8FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt8")
+    elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT32
+        out = Ref{Int32}()
+        _check(LibEGrabber.euEGCOD_getBufferInfoAi32FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt32")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT64
         out = Ref{Int64}()
@@ -2146,9 +2372,9 @@ function get_buffer_info(grabber::EGrabber, buffer_index::Integer, cmd::Integer,
         out = Ref{UInt16}()
         _check(LibEGrabber.euEGCOD_getBufferInfoAu16FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt16")
         return out[]
-    elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT8
-        out = Ref{UInt8}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAu8FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt8")
+    elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT32
+        out = Ref{UInt32}()
+        _check(LibEGrabber.euEGCOD_getBufferInfoAu32FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt32")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT64
         out = Ref{UInt64}()
@@ -2177,21 +2403,29 @@ mutable struct NewBufferData
     ref::Base.RefValue{LibEGrabber.Eur_NewBufferData}
 end
 
+function _finalize!(data::NewBufferData)
+    data.ref[] == C_NULL && return _ok_rc
+    handle = data.ref[]
+    data.ref[] = _null_pointer(typeof(handle))
+    return LibEGrabber.euNewBufferData_destroy(handle)
+end
+
+function Base.close(data::NewBufferData)
+    _check(_finalize!(data), "NewBufferData.destroy")
+    return nothing
+end
+
 function NewBufferData()
     out = Ref{LibEGrabber.Eur_NewBufferData}()
     _check(LibEGrabber.euNewBufferData_create(out), "NewBufferData")
     obj = NewBufferData(out)
-    finalizer(obj) do o
-        LibEGrabber.euNewBufferData_destroy(o.ref[])
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
 function NewBufferData(handle::LibEGrabber.Eur_NewBufferData)
     obj = NewBufferData(Ref(handle))
-    finalizer(obj) do o
-        LibEGrabber.euNewBufferData_destroy(o.ref[])
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2230,17 +2464,52 @@ mutable struct Buffer
     grabber::EGrabber
     nbd::NewBufferData
     pushed::Bool
+    owns_nbd::Bool
 end
 
-function Buffer(grabber::EGrabber; nbd::NewBufferData=NewBufferData(), timeout::UInt64=LibEGrabber.GENTL_INFINITE)
-    pop!(grabber, nbd, timeout=timeout)
-    out = Ref{LibEGrabber.Eur_Buffer}()
-    _check(LibEGrabber.euBuffer_createFEur_NewBufferData(nbd.ref[], out), "Buffer.create")
-    obj = Buffer(out, grabber, nbd, false)
-    finalizer(obj) do o
-        LibEGrabber.euBuffer_destroy(o.ref[])
+function _finalize!(buffer::Buffer)
+    rc = _ok_rc
+    if buffer.ref[] != C_NULL
+        handle = buffer.ref[]
+        buffer.ref[] = _null_pointer(typeof(handle))
+        rc = LibEGrabber.euBuffer_destroy(handle)
     end
+    if buffer.owns_nbd
+        buffer.owns_nbd = false
+        nbd_rc = _finalize!(buffer.nbd)
+        rc == _ok_rc && (rc = nbd_rc)
+    end
+    return rc
+end
+
+function Base.close(buffer::Buffer)
+    _check(_finalize!(buffer), "Buffer.destroy")
+    return nothing
+end
+
+function Buffer(grabber::EGrabber; nbd::Union{Nothing,NewBufferData}=nothing, timeout::UInt64=LibEGrabber.GENTL_INFINITE)
+    owns_nbd = nbd === nothing
+    event = owns_nbd ? NewBufferData() : nbd
+    out = Ref{LibEGrabber.Eur_Buffer}()
+    try
+        pop!(grabber, event, timeout=timeout)
+        _check(LibEGrabber.euBuffer_createFEur_NewBufferData(event.ref[], out), "Buffer.create")
+    catch
+        owns_nbd && close(event)
+        rethrow()
+    end
+    obj = Buffer(out, grabber, event, false, owns_nbd)
+    finalizer(_finalize!, obj)
     return obj
+end
+
+function Buffer(f::Function, grabber::EGrabber; kwargs...)
+    buffer = Buffer(grabber; kwargs...)
+    try
+        return f(buffer)
+    finally
+        close(buffer)
+    end
 end
 
 """Rebind a Buffer to a new NewBufferData (zero allocations)."""
@@ -2309,10 +2578,6 @@ function get_info(buffer::Buffer, cmd::Union{Nothing,Integer}=nothing, info_data
         out = Ref{Int16}()
         _check(LibEGrabber.euBuffer_getInfoAi16FEurEGBaseBIC(buffer.ref[], buffer.grabber.handle, Cint(cmd), out), "buffer.getInfoInt16")
         return out[]
-    elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT8
-        out = Ref{Int8}()
-        _check(LibEGrabber.euBuffer_getInfoAi8FEurEGBaseBIC(buffer.ref[], buffer.grabber.handle, Cint(cmd), out), "buffer.getInfoInt8")
-        return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT32
         out = Ref{Int32}()
         _check(LibEGrabber.euBuffer_getInfoAi32FEurEGBaseBIC(buffer.ref[], buffer.grabber.handle, Cint(cmd), out), "buffer.getInfoInt32")
@@ -2328,10 +2593,6 @@ function get_info(buffer::Buffer, cmd::Union{Nothing,Integer}=nothing, info_data
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT32
         out = Ref{UInt32}()
         _check(LibEGrabber.euBuffer_getInfoAu32FEurEGBaseBIC(buffer.ref[], buffer.grabber.handle, Cint(cmd), out), "buffer.getInfoUInt32")
-        return out[]
-    elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT8
-        out = Ref{UInt8}()
-        _check(LibEGrabber.euBuffer_getInfoAu8FEurEGBaseBIC(buffer.ref[], buffer.grabber.handle, Cint(cmd), out), "buffer.getInfoUInt8")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT64
         out = Ref{UInt64}()
@@ -2424,20 +2685,44 @@ function convert(buffer::Buffer, out_fmt::AbstractString; config::Integer=LibEGr
     return converted
 end
 
-"""View of buffer info with direct fields (no allocations)."""
+"""Reusable storage for buffer metadata; omit pixel-format copying on allocation-sensitive paths."""
 mutable struct BufferInfoView
     ref::Base.RefValue{LibEGrabber.cBufferInfo_s}
     info_ref::Base.RefValue{LibEGrabber.Eur_BufferInfo}
+    pixel_format::String
 end
 
 function BufferInfoView()
-    return BufferInfoView(Ref{LibEGrabber.cBufferInfo_s}(), Ref{LibEGrabber.Eur_BufferInfo}())
+    return BufferInfoView(Ref{LibEGrabber.cBufferInfo_s}(), Ref{LibEGrabber.Eur_BufferInfo}(), "")
 end
 
-function buffer_info!(view::BufferInfoView, buffer::Buffer)
+"""
+    buffer_info!(view, buffer; copy_pixel_format=true)
+
+Update reusable buffer metadata. Set `copy_pixel_format=false` on a warmed
+acquisition hot path to avoid constructing a `String`; query or cache the pixel
+format outside that path instead.
+"""
+function buffer_info!(view::BufferInfoView, buffer::Buffer; copy_pixel_format::Bool=true)
     _check(LibEGrabber.euBuffer_getInfoFEurEGBase(buffer.ref[], buffer.grabber.handle, view.info_ref), "Buffer.info")
-    _check(LibEGrabber.eufrom_box_Eur_BufferInfoFcBufferInfo_p(view.info_ref[], view.ref), "BufferInfo.unbox")
-    LibEGrabber.euBufferInfo_destroy(view.info_ref[])
+    try
+        _check(LibEGrabber.eufrom_box_Eur_BufferInfoFcBufferInfo_p(view.info_ref[], view.ref), "BufferInfo.unbox")
+        data = view.ref[]
+        view.pixel_format = if copy_pixel_format && data.pixelFormat != C_NULL && data.pixelFormatSize != 0
+            unsafe_string(Ptr{UInt8}(data.pixelFormat), Int(data.pixelFormatSize))
+        else
+            ""
+        end
+        info_storage = view.ref
+        GC.@preserve info_storage begin
+            data_ptr = Base.unsafe_convert(Ptr{LibEGrabber.cBufferInfo_s}, info_storage)
+            unsafe_store!(data_ptr.pixelFormat, Cstring(C_NULL))
+            unsafe_store!(data_ptr.pixelFormatSize, zero(Csize_t))
+        end
+    finally
+        LibEGrabber.euBufferInfo_destroy(view.info_ref[])
+        view.info_ref[] = _null_pointer(LibEGrabber.Eur_BufferInfo)
+    end
     return view
 end
 
@@ -2447,23 +2732,24 @@ buffer_size(view::BufferInfoView) = view.ref[].size
 
 struct BufferInfo
     data::LibEGrabber.cBufferInfo_s
+    pixel_format::String
 end
 
 function buffer_info(buffer::Buffer)
     view = BufferInfoView()
     buffer_info!(view, buffer)
-    return BufferInfo(view.ref[])
+    return BufferInfo(view.ref[], view.pixel_format)
 end
 
 buffer_ptr(info::BufferInfo) = info.data.base
 buffer_size(info::BufferInfo) = info.data.size
 
 function buffer_pixel_format(info::BufferInfo)
-    return unsafe_string(info.data.pixelFormat, info.data.pixelFormatSize)
+    return info.pixel_format
 end
 
 function buffer_pixel_format(view::BufferInfoView)
-    return unsafe_string(view.ref[].pixelFormat, view.ref[].pixelFormatSize)
+    return view.pixel_format
 end
 
 mutable struct IoToolboxData
@@ -2499,6 +2785,36 @@ end
 mutable struct RemoteDeviceData
     handle::LibEGrabber.Eur_RemoteDeviceData
     data::LibEGrabber.Euresys_RemoteDeviceData_s
+end
+
+const _OwnedEventData = Union{
+    IoToolboxData,
+    CicData,
+    DataStreamData,
+    CxpInterfaceData,
+    DeviceErrorData,
+    CxpDeviceData,
+    RemoteDeviceData,
+}
+
+_destroy_event(handle::LibEGrabber.Eur_IoToolboxData) = LibEGrabber.euIoToolboxData_destroy(handle)
+_destroy_event(handle::LibEGrabber.Eur_CicData) = LibEGrabber.euCicData_destroy(handle)
+_destroy_event(handle::LibEGrabber.Eur_DataStreamData) = LibEGrabber.euDataStreamData_destroy(handle)
+_destroy_event(handle::LibEGrabber.Eur_CxpInterfaceData) = LibEGrabber.euCxpInterfaceData_destroy(handle)
+_destroy_event(handle::LibEGrabber.Eur_DeviceErrorData) = LibEGrabber.euDeviceErrorData_destroy(handle)
+_destroy_event(handle::LibEGrabber.Eur_CxpDeviceData) = LibEGrabber.euCxpDeviceData_destroy(handle)
+_destroy_event(handle::LibEGrabber.Eur_RemoteDeviceData) = LibEGrabber.euRemoteDeviceData_destroy(handle)
+
+function _finalize!(event::_OwnedEventData)
+    event.handle == C_NULL && return _ok_rc
+    handle = event.handle
+    event.handle = _null_pointer(typeof(handle))
+    return _destroy_event(handle)
+end
+
+function Base.close(event::_OwnedEventData)
+    _check(_finalize!(event), "event data destroy")
+    return nothing
 end
 
 function Base.getproperty(event::IoToolboxData, name::Symbol)
@@ -2548,9 +2864,7 @@ function _wrap_iotoolbox_data(handle::LibEGrabber.Eur_IoToolboxData)
     _check(LibEGrabber.euIoToolboxDataAIoToolboxData(handle, ptr), "IoToolboxData")
     data = unsafe_load(ptr[])
     obj = IoToolboxData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euIoToolboxData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2559,9 +2873,7 @@ function _wrap_cic_data(handle::LibEGrabber.Eur_CicData)
     _check(LibEGrabber.euCicDataACicData(handle, ptr), "CicData")
     data = unsafe_load(ptr[])
     obj = CicData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euCicData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2570,9 +2882,7 @@ function _wrap_datastream_data(handle::LibEGrabber.Eur_DataStreamData)
     _check(LibEGrabber.euDataStreamDataADataStreamData(handle, ptr), "DataStreamData")
     data = unsafe_load(ptr[])
     obj = DataStreamData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euDataStreamData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2581,9 +2891,7 @@ function _wrap_cxp_interface_data(handle::LibEGrabber.Eur_CxpInterfaceData)
     _check(LibEGrabber.euCxpInterfaceDataACxpInterfaceData(handle, ptr), "CxpInterfaceData")
     data = unsafe_load(ptr[])
     obj = CxpInterfaceData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euCxpInterfaceData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2592,9 +2900,7 @@ function _wrap_device_error_data(handle::LibEGrabber.Eur_DeviceErrorData)
     _check(LibEGrabber.euDeviceErrorDataADeviceErrorData(handle, ptr), "DeviceErrorData")
     data = unsafe_load(ptr[])
     obj = DeviceErrorData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euDeviceErrorData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2603,9 +2909,7 @@ function _wrap_cxp_device_data(handle::LibEGrabber.Eur_CxpDeviceData)
     _check(LibEGrabber.euCxpDeviceDataACxpDeviceData(handle, ptr), "CxpDeviceData")
     data = unsafe_load(ptr[])
     obj = CxpDeviceData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euCxpDeviceData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
@@ -2614,9 +2918,7 @@ function _wrap_remote_device_data(handle::LibEGrabber.Eur_RemoteDeviceData)
     _check(LibEGrabber.euRemoteDeviceDataARemoteDeviceData(handle, ptr), "RemoteDeviceData")
     data = unsafe_load(ptr[])
     obj = RemoteDeviceData(handle, data)
-    finalizer(obj) do o
-        LibEGrabber.euRemoteDeviceData_destroy(o.handle)
-    end
+    finalizer(_finalize!, obj)
     return obj
 end
 
