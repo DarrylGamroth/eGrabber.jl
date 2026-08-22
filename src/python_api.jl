@@ -2565,7 +2565,7 @@ function Buffer(
 )
     owns_nbd = nbd === nothing
     event = owns_nbd ? NewBufferData() : nbd
-    out = Ref{LibEGrabber.Eur_Buffer}()
+    out = Ref{LibEGrabber.Eur_Buffer}(C_NULL)
     try
         if acquire
             pop!(grabber, event, timeout=timeout)
