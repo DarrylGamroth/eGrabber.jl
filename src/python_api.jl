@@ -2331,8 +2331,14 @@ function announce_and_queue(grabber::EGrabber, memory::DmaBufMemory)
     end
 end
 
-function flush_buffers(grabber::EGrabber; operation::LibEGrabber.ACQ_QUEUE_TYPE=LibEGrabber.ACQ_QUEUE_ALL_TO_INPUT)
-    _check(_egcall(Val(:flushBuffersFAQT), grabber.handle, operation), "flushBuffers")
+_acquisition_queue_type(operation::Integer) = LibEGrabber.ACQ_QUEUE_TYPE(operation)
+
+function flush_buffers(
+    grabber::EGrabber;
+    operation::Integer=LibEGrabber.ACQ_QUEUE_ALL_TO_INPUT,
+)
+    queue_type = _acquisition_queue_type(operation)
+    _check(_egcall(Val(:flushBuffersFAQT), grabber.handle, queue_type), "flushBuffers")
     return nothing
 end
 

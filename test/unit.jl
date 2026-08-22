@@ -18,6 +18,8 @@ end
     @test hasmethod(EGrabber.Buffer, Tuple{Function,EGrabber.EGrabber})
     @test hasmethod(EGrabber.set!, Tuple{EGrabber.AbstractModule,String,Int})
     @test hasmethod(EGrabber.execute!, Tuple{EGrabber.AbstractModule,String})
+    @test EGrabber._acquisition_queue_type(EGrabber.ACQ_QUEUE_ALL_DISCARD) ==
+          EGrabber.LibEGrabber.ACQ_QUEUE_ALL_DISCARD
     @test hasmethod(close, Tuple{EGrabber.IoToolboxData})
     @test hasmethod(close, Tuple{EGrabber.RemoteDeviceData})
     @test isbitstype(EGrabber.BorrowedDataStreamData)
