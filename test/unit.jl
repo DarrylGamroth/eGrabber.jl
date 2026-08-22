@@ -115,6 +115,9 @@ end
 end
 
 @testset "Memory validation" begin
+    @test EGrabber.UserMemory <: EGrabber.AbstractEGrabberMemory
+    @test hasmethod(EGrabber.UserMemory, Tuple{DenseVector{UInt8}})
+    @test_throws ArgumentError EGrabber.UserMemory(UInt8[])
     @test EGrabber.DmaBufMemory <: EGrabber.AbstractEGrabberMemory
     @test hasmethod(EGrabber.DmaBufMemory, Tuple{Int,Int})
     @test_throws ArgumentError EGrabber.NvidiaRdmaMemory(C_NULL, 4096)

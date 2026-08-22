@@ -5,7 +5,7 @@ export BufferIndexRange, NewBufferData, Buffer, BufferInfo, BufferInfoView, Conv
 export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, DmaBufMemory, UserMemoryArray
 export AbstractEGrabberMemory, memory_kind
 export IoToolboxData, CicData, DataStreamData, CxpInterfaceData, DeviceErrorData, CxpDeviceData, RemoteDeviceData
-export pop!, pop, cancel_pop, grab!, push!, realloc_buffers, start!, stop!
+export pop!, pop, cancel_pop, bind!, grab!, push!, realloc_buffers, start!, stop!
 export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_pixel_format, get_pixels, save_to_disk, convert
 export announce_and_queue, flush_buffers, reset_buffer_queue, queue, revoke
 export get_width, get_height, get_payload_size, get_pixel_format
@@ -1960,6 +1960,7 @@ end
 mutable struct UserMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_UserMemory
     buffer::Any
+    owner::Any
     size::Int
     user_pointer::Ptr{Cvoid}
 end
@@ -1973,16 +1974,32 @@ end
 
 Base.close(memory::UserMemory) = (_check(_finalize!(memory), "UserMemory.destroy"); nothing)
 
-function UserMemory(buffer::AbstractVector{UInt8}; user_pointer::Ptr{Cvoid}=C_NULL)
+"""
+    UserMemory(buffer; user_pointer=C_NULL, owner=buffer)
+
+Announce contiguous host memory to eGrabber. `buffer` is a non-owning memory
+view from the SDK's perspective. `owner` is retained until this object is
+closed, and must keep the backing allocation valid for that entire lifetime.
+This permits an `UnsafeArray` view over memory owned by another native buffer
+pool without transferring ownership to Julia.
+"""
+function UserMemory(
+    buffer::DenseVector{UInt8};
+    user_pointer::Ptr{Cvoid}=C_NULL,
+    owner=buffer,
+)
     size = length(buffer) * Base.elsize(buffer)
+    size > 0 || throw(ArgumentError("buffer must not be empty."))
     out = Ref{LibEGrabber.Eur_UserMemory}()
     ptr = pointer(buffer)
-    if user_pointer == C_NULL
-        _check(LibEGrabber.euUserMemory_createFvps(ptr, Csize_t(size), out), "UserMemory.create")
-    else
-        _check(LibEGrabber.euUserMemory_createFvpsvp(ptr, Csize_t(size), user_pointer, out), "UserMemory.create")
+    GC.@preserve buffer owner begin
+        if user_pointer == C_NULL
+            _check(LibEGrabber.euUserMemory_createFvps(ptr, Csize_t(size), out), "UserMemory.create")
+        else
+            _check(LibEGrabber.euUserMemory_createFvpsvp(ptr, Csize_t(size), user_pointer, out), "UserMemory.create")
+        end
     end
-    obj = UserMemory(out[], buffer, size, user_pointer)
+    obj = UserMemory(out[], buffer, owner, size, user_pointer)
     finalizer(_finalize!, obj)
     return obj
 end
@@ -2487,18 +2504,32 @@ function Base.close(buffer::Buffer)
     return nothing
 end
 
-function Buffer(grabber::EGrabber; nbd::Union{Nothing,NewBufferData}=nothing, timeout::UInt64=LibEGrabber.GENTL_INFINITE)
+"""
+    Buffer(grabber; nbd=nothing, timeout=GENTL_INFINITE, acquire=true)
+
+Create a reusable eGrabber buffer lease. With `acquire=true`, wait for and bind
+the next completed buffer. With `acquire=false`, create an unbound lease for a
+later allocation-free [`bind!`](@ref) call.
+"""
+function Buffer(
+    grabber::EGrabber;
+    nbd::Union{Nothing,NewBufferData}=nothing,
+    timeout::UInt64=LibEGrabber.GENTL_INFINITE,
+    acquire::Bool=true,
+)
     owns_nbd = nbd === nothing
     event = owns_nbd ? NewBufferData() : nbd
     out = Ref{LibEGrabber.Eur_Buffer}()
     try
-        pop!(grabber, event, timeout=timeout)
-        _check(LibEGrabber.euBuffer_createFEur_NewBufferData(event.ref[], out), "Buffer.create")
+        if acquire
+            pop!(grabber, event, timeout=timeout)
+            _check(LibEGrabber.euBuffer_createFEur_NewBufferData(event.ref[], out), "Buffer.create")
+        end
     catch
         owns_nbd && close(event)
         rethrow()
     end
-    obj = Buffer(out, grabber, event, false, owns_nbd)
+    obj = Buffer(out, grabber, event, !acquire, owns_nbd)
     finalizer(_finalize!, obj)
     return obj
 end
@@ -2512,18 +2543,46 @@ function Buffer(f::Function, grabber::EGrabber; kwargs...)
     end
 end
 
-"""Rebind a Buffer to a new NewBufferData (zero allocations)."""
-function grab!(buffer::Buffer, grabber::EGrabber; timeout::UInt64=LibEGrabber.GENTL_INFINITE)
-    pop!(grabber, buffer.nbd, timeout=timeout)
-    LibEGrabber.euBuffer_destroy(buffer.ref[])
-    _check(LibEGrabber.euBuffer_createFEur_NewBufferData(buffer.nbd.ref[], buffer.ref), "Buffer.rebind")
+"""
+    bind!(buffer, grabber, event)
+
+Bind a reusable lease to an already-popped completion event without allocating.
+The previous lease must already have been returned with [`push!`](@ref).
+"""
+function bind!(buffer::Buffer, grabber::EGrabber, event::NewBufferData)
+    !buffer.pushed && throw(
+        InvalidStateException("the current buffer lease has not been pushed", :not_pushed),
+    )
+    if buffer.ref[] != C_NULL
+        handle = buffer.ref[]
+        buffer.ref[] = _null_pointer(typeof(handle))
+        _check(LibEGrabber.euBuffer_destroy(handle), "Buffer.destroy")
+    end
+    try
+        _check(
+            LibEGrabber.euBuffer_createFEur_NewBufferData(event.ref[], buffer.ref),
+            "Buffer.bind",
+        )
+    catch
+        buffer.pushed = true
+        rethrow()
+    end
     buffer.grabber = grabber
     buffer.pushed = false
     return buffer
 end
 
+"""Rebind a Buffer to the next completed buffer (zero allocations)."""
+function grab!(buffer::Buffer, grabber::EGrabber; timeout::UInt64=LibEGrabber.GENTL_INFINITE)
+    pop!(grabber, buffer.nbd, timeout=timeout)
+    return bind!(buffer, grabber, buffer.nbd)
+end
+
 function push!(buffer::Buffer)
     buffer.pushed && return buffer
+    buffer.ref[] != C_NULL || throw(
+        InvalidStateException("the buffer lease is not bound", :unbound),
+    )
     _check(LibEGrabber.euBuffer_pushFEurEGBase(buffer.ref[], buffer.grabber.handle), "Buffer.push")
     buffer.pushed = true
     return buffer

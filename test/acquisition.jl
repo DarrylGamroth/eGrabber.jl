@@ -1,14 +1,15 @@
-function acquisition_step!(view, buffer, grabber)
-    grab!(buffer, grabber; timeout=UInt64(5000))
+function completion_step!(view, event, buffer, grabber)
+    pop!(grabber, event; timeout=UInt64(5000))
+    bind!(buffer, grabber, event)
     buffer_info!(view, buffer; copy_pixel_format=false)
     result = (pointer=buffer_ptr(view), size=buffer_size(view))
     push!(buffer)
     return result
 end
 
-function acquisition_allocated_bytes(view, buffer, grabber)
-    acquisition_step!(view, buffer, grabber)
-    return @allocated acquisition_step!(view, buffer, grabber)
+function completion_allocated_bytes(view, event, buffer, grabber)
+    completion_step!(view, event, buffer, grabber)
+    return @allocated completion_step!(view, event, buffer, grabber)
 end
 
 @testset "Local frame acquisition" begin
@@ -33,11 +34,12 @@ end
                 start!(grabber; frame_count=UInt64(6))
                 started = true
                 event = NewBufferData()
-                buffer = Buffer(grabber; nbd=event, timeout=UInt64(5000))
+                buffer = Buffer(grabber; nbd=event, acquire=false)
                 view = BufferInfoView()
 
                 for frame in 1:3
-                    frame == 1 || grab!(buffer, grabber; timeout=UInt64(5000))
+                    pop!(grabber, event; timeout=UInt64(5000))
+                    bind!(buffer, grabber, event)
                     buffer_info!(view, buffer)
                     @test buffer_ptr(view) != C_NULL
                     @test buffer_size(view) > 0
@@ -50,7 +52,7 @@ end
                 end
 
                 hot_view = BufferInfoView()
-                bytes = acquisition_allocated_bytes(hot_view, buffer, grabber)
+                bytes = completion_allocated_bytes(hot_view, event, buffer, grabber)
                 @test bytes == 0
                 @test buffer_ptr(hot_view) != C_NULL
                 @test buffer_size(hot_view) > 0
