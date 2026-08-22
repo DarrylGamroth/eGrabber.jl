@@ -35,6 +35,19 @@ end
     @test_throws ArgumentError EGrabber._event_symbol(1)
 end
 
+@testset "Callback models" begin
+    @test EGrabber.CallbackOnDemand <: EGrabber.AbstractCallbackModel
+    @test EGrabber.CallbackSingleThread <: EGrabber.AbstractCallbackModel
+    @test EGrabber._callback_handle_type(EGrabber.CallbackOnDemand) ===
+          EGrabber.LibEGrabber.Eur_EGrabber_CallbackOnDemand
+    @test EGrabber._callback_handle_type(EGrabber.CallbackSingleThread) ===
+          EGrabber.LibEGrabber.Eur_EGrabber_CallbackSingleThread
+
+    registration = EGrabber.NewBufferCallbackRegistration(nothing, identity, nothing)
+    @test isconcretetype(typeof(registration))
+    @test EGrabber._newbuffer_callback_pointer(registration) != C_NULL
+end
+
 @testset "Errors" begin
     @test EGrabber._format_message("value {0}, other {1}", Any[3, "x"]) == "value 3, other x"
     @test EGrabber._format_message("{} + {}", Any[1, 2]) == "1 + 2"

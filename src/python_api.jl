@@ -1,5 +1,7 @@
 export Coaxlink, Grablink, Gigelink, Playlink
 export EGrabberCameraInfo, EGrabberDiscovery, EGrabberInfo, EGrabber, Grabber, EGrabberGenICam
+export AbstractCallbackModel, CallbackOnDemand, CallbackSingleThread
+export callback_model
 export SystemModule, InterfaceModule, DeviceModule, StreamModule, RemoteModule
 export BufferIndexRange, NewBufferData, Buffer, BufferInfo, BufferInfoView, ConvertedBuffer
 export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, DmaBufMemory, UserMemoryArray
@@ -21,12 +23,55 @@ export declare_integer, declare_float, declare_string, undeclare
 export run_script, interrupt_script, memento, memento_wave_up, memento_wave_down, memento_wave_reset, memento_wave_value, memento_wave_no_value
 export should_reannounce_buffers, should_realloc_buffers
 export register_callback, enable_event, disable_event, flush_event, process_event, cancel_event, get_pending_event_count, pop_one_of
+export check_callback_error
 
 import Base: convert, get, pop!, push!
 
 abstract type AbstractModule end
 abstract type AbstractGrabber end
 abstract type AbstractEGrabberMemory end
+abstract type AbstractCallbackModel end
+
+"Callback delivery is driven synchronously by the application."
+struct CallbackOnDemand <: AbstractCallbackModel end
+
+"Callbacks are delivered sequentially by one eGrabber-owned thread."
+struct CallbackSingleThread <: AbstractCallbackModel end
+
+_callback_handle_type(::Type{CallbackOnDemand}) =
+    LibEGrabber.Eur_EGrabber_CallbackOnDemand
+_callback_handle_type(::Type{CallbackSingleThread}) =
+    LibEGrabber.Eur_EGrabber_CallbackSingleThread
+
+_callback_prefix(::Type{LibEGrabber.Eur_EGrabber_CallbackOnDemand}) = :euEGCOD_
+_callback_prefix(::Type{LibEGrabber.Eur_EGrabber_CallbackSingleThread}) = :euEGST_
+
+@inline @generated function _egcall(::Val{Name}, handle::Handle, args...) where {Name,Handle}
+    prefix = _callback_prefix(Handle)
+    function_name = Symbol(prefix, Name)
+    isdefined(LibEGrabber, function_name) || error(
+        "eGrabber callback model $(Handle) does not provide $(Name)",
+    )
+    function_ref = GlobalRef(LibEGrabber, function_name)
+    arguments = [:(getfield(args, $index)) for index in eachindex(args)]
+    return Expr(:call, function_ref, :handle, arguments...)
+end
+
+@inline @generated function _egcreate(
+    ::Type{Model},
+    ::Val{Name},
+    args...,
+) where {Model<:AbstractCallbackModel,Name}
+    handle_type = _callback_handle_type(Model)
+    prefix = _callback_prefix(handle_type)
+    function_name = Symbol(prefix, Name)
+    isdefined(LibEGrabber, function_name) || error(
+        "eGrabber callback model $(Model) does not provide $(Name)",
+    )
+    function_ref = GlobalRef(LibEGrabber, function_name)
+    arguments = [:(getfield(args, $index)) for index in eachindex(args)]
+    return Expr(:call, function_ref, arguments...)
+end
 
 """Return cti path to the Coaxlink producer."""
 function Coaxlink()
@@ -267,1033 +312,1033 @@ end
 
 @inline function _get_string(::SystemModule, grabber, feature)
     return _with_std_string() do str
-        _check(LibEGrabber.euEGCOD_getStringOSystemModuleFccp(grabber.handle, feature, str), "system.get")
+        _check(_egcall(Val(:getStringOSystemModuleFccp), grabber.handle, feature, str), "system.get")
         _std_string_to_julia(str)
     end
 end
 
 @inline function _get_string(::InterfaceModule, grabber, feature)
     return _with_std_string() do str
-        _check(LibEGrabber.euEGCOD_getStringOInterfaceModuleFccp(grabber.handle, feature, str), "interface.get")
+        _check(_egcall(Val(:getStringOInterfaceModuleFccp), grabber.handle, feature, str), "interface.get")
         _std_string_to_julia(str)
     end
 end
 
 @inline function _get_string(::DeviceModule, grabber, feature)
     return _with_std_string() do str
-        _check(LibEGrabber.euEGCOD_getStringODeviceModuleFccp(grabber.handle, feature, str), "device.get")
+        _check(_egcall(Val(:getStringODeviceModuleFccp), grabber.handle, feature, str), "device.get")
         _std_string_to_julia(str)
     end
 end
 
 @inline function _get_string(::StreamModule, grabber, feature)
     return _with_std_string() do str
-        _check(LibEGrabber.euEGCOD_getStringOStreamModuleFccp(grabber.handle, feature, str), "stream.get")
+        _check(_egcall(Val(:getStringOStreamModuleFccp), grabber.handle, feature, str), "stream.get")
         _std_string_to_julia(str)
     end
 end
 
 @inline function _get_string(::RemoteModule, grabber, feature)
     return _with_std_string() do str
-        _check(LibEGrabber.euEGCOD_getStringORemoteModuleFccp(grabber.handle, feature, str), "remote.get")
+        _check(_egcall(Val(:getStringORemoteModuleFccp), grabber.handle, feature, str), "remote.get")
         _std_string_to_julia(str)
     end
 end
 
 @inline function _get_integer(::SystemModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getIntegerOSystemModuleFccp(grabber.handle, feature, out), "system.getInteger")
+    _check(_egcall(Val(:getIntegerOSystemModuleFccp), grabber.handle, feature, out), "system.getInteger")
 end
 
 @inline function _get_integer(::InterfaceModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getIntegerOInterfaceModuleFccp(grabber.handle, feature, out), "interface.getInteger")
+    _check(_egcall(Val(:getIntegerOInterfaceModuleFccp), grabber.handle, feature, out), "interface.getInteger")
 end
 
 @inline function _get_integer(::DeviceModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getIntegerODeviceModuleFccp(grabber.handle, feature, out), "device.getInteger")
+    _check(_egcall(Val(:getIntegerODeviceModuleFccp), grabber.handle, feature, out), "device.getInteger")
 end
 
 @inline function _get_integer(::StreamModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getIntegerOStreamModuleFccp(grabber.handle, feature, out), "stream.getInteger")
+    _check(_egcall(Val(:getIntegerOStreamModuleFccp), grabber.handle, feature, out), "stream.getInteger")
 end
 
 @inline function _get_integer(::RemoteModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getIntegerORemoteModuleFccp(grabber.handle, feature, out), "remote.getInteger")
+    _check(_egcall(Val(:getIntegerORemoteModuleFccp), grabber.handle, feature, out), "remote.getInteger")
 end
 
 @inline function _get_float(::SystemModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getFloatOSystemModuleFccp(grabber.handle, feature, out), "system.getFloat")
+    _check(_egcall(Val(:getFloatOSystemModuleFccp), grabber.handle, feature, out), "system.getFloat")
 end
 
 @inline function _get_float(::InterfaceModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getFloatOInterfaceModuleFccp(grabber.handle, feature, out), "interface.getFloat")
+    _check(_egcall(Val(:getFloatOInterfaceModuleFccp), grabber.handle, feature, out), "interface.getFloat")
 end
 
 @inline function _get_float(::DeviceModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getFloatODeviceModuleFccp(grabber.handle, feature, out), "device.getFloat")
+    _check(_egcall(Val(:getFloatODeviceModuleFccp), grabber.handle, feature, out), "device.getFloat")
 end
 
 @inline function _get_float(::StreamModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getFloatOStreamModuleFccp(grabber.handle, feature, out), "stream.getFloat")
+    _check(_egcall(Val(:getFloatOStreamModuleFccp), grabber.handle, feature, out), "stream.getFloat")
 end
 
 @inline function _get_float(::RemoteModule, grabber, feature, out)
-    _check(LibEGrabber.euEGCOD_getFloatORemoteModuleFccp(grabber.handle, feature, out), "remote.getFloat")
+    _check(_egcall(Val(:getFloatORemoteModuleFccp), grabber.handle, feature, out), "remote.getFloat")
 end
 
 @inline function _set_string(::SystemModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setStringOSystemModuleFccpccp(grabber.handle, feature, value), "system.set")
+    _check(_egcall(Val(:setStringOSystemModuleFccpccp), grabber.handle, feature, value), "system.set")
 end
 
 @inline function _set_string(::InterfaceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setStringOInterfaceModuleFccpccp(grabber.handle, feature, value), "interface.set")
+    _check(_egcall(Val(:setStringOInterfaceModuleFccpccp), grabber.handle, feature, value), "interface.set")
 end
 
 @inline function _set_string(::DeviceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setStringODeviceModuleFccpccp(grabber.handle, feature, value), "device.set")
+    _check(_egcall(Val(:setStringODeviceModuleFccpccp), grabber.handle, feature, value), "device.set")
 end
 
 @inline function _set_string(::StreamModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setStringOStreamModuleFccpccp(grabber.handle, feature, value), "stream.set")
+    _check(_egcall(Val(:setStringOStreamModuleFccpccp), grabber.handle, feature, value), "stream.set")
 end
 
 @inline function _set_string(::RemoteModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setStringORemoteModuleFccpccp(grabber.handle, feature, value), "remote.set")
+    _check(_egcall(Val(:setStringORemoteModuleFccpccp), grabber.handle, feature, value), "remote.set")
 end
 
 @inline function _set_integer(::SystemModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setIntegerOSystemModuleFccpi64(grabber.handle, feature, Int64(value)), "system.setInteger")
+    _check(_egcall(Val(:setIntegerOSystemModuleFccpi64), grabber.handle, feature, Int64(value)), "system.setInteger")
 end
 
 @inline function _set_integer(::InterfaceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setIntegerOInterfaceModuleFccpi64(grabber.handle, feature, Int64(value)), "interface.setInteger")
+    _check(_egcall(Val(:setIntegerOInterfaceModuleFccpi64), grabber.handle, feature, Int64(value)), "interface.setInteger")
 end
 
 @inline function _set_integer(::DeviceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setIntegerODeviceModuleFccpi64(grabber.handle, feature, Int64(value)), "device.setInteger")
+    _check(_egcall(Val(:setIntegerODeviceModuleFccpi64), grabber.handle, feature, Int64(value)), "device.setInteger")
 end
 
 @inline function _set_integer(::StreamModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setIntegerOStreamModuleFccpi64(grabber.handle, feature, Int64(value)), "stream.setInteger")
+    _check(_egcall(Val(:setIntegerOStreamModuleFccpi64), grabber.handle, feature, Int64(value)), "stream.setInteger")
 end
 
 @inline function _set_integer(::RemoteModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setIntegerORemoteModuleFccpi64(grabber.handle, feature, Int64(value)), "remote.setInteger")
+    _check(_egcall(Val(:setIntegerORemoteModuleFccpi64), grabber.handle, feature, Int64(value)), "remote.setInteger")
 end
 
 @inline function _set_float(::SystemModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setFloatOSystemModuleFccpd(grabber.handle, feature, Cdouble(value)), "system.setFloat")
+    _check(_egcall(Val(:setFloatOSystemModuleFccpd), grabber.handle, feature, Cdouble(value)), "system.setFloat")
 end
 
 @inline function _set_float(::InterfaceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setFloatOInterfaceModuleFccpd(grabber.handle, feature, Cdouble(value)), "interface.setFloat")
+    _check(_egcall(Val(:setFloatOInterfaceModuleFccpd), grabber.handle, feature, Cdouble(value)), "interface.setFloat")
 end
 
 @inline function _set_float(::DeviceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setFloatODeviceModuleFccpd(grabber.handle, feature, Cdouble(value)), "device.setFloat")
+    _check(_egcall(Val(:setFloatODeviceModuleFccpd), grabber.handle, feature, Cdouble(value)), "device.setFloat")
 end
 
 @inline function _set_float(::StreamModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setFloatOStreamModuleFccpd(grabber.handle, feature, Cdouble(value)), "stream.setFloat")
+    _check(_egcall(Val(:setFloatOStreamModuleFccpd), grabber.handle, feature, Cdouble(value)), "stream.setFloat")
 end
 
 @inline function _set_float(::RemoteModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setFloatORemoteModuleFccpd(grabber.handle, feature, Cdouble(value)), "remote.setFloat")
+    _check(_egcall(Val(:setFloatORemoteModuleFccpd), grabber.handle, feature, Cdouble(value)), "remote.setFloat")
 end
 
 @inline function _get_string_list(::SystemModule, grabber, feature, vec)
-    _check(LibEGrabber.euEGCOD_getStringListOSystemModuleFccp(grabber.handle, feature, vec), "system.getStringList")
+    _check(_egcall(Val(:getStringListOSystemModuleFccp), grabber.handle, feature, vec), "system.getStringList")
 end
 
 @inline function _get_string_list(::InterfaceModule, grabber, feature, vec)
-    _check(LibEGrabber.euEGCOD_getStringListOInterfaceModuleFccp(grabber.handle, feature, vec), "interface.getStringList")
+    _check(_egcall(Val(:getStringListOInterfaceModuleFccp), grabber.handle, feature, vec), "interface.getStringList")
 end
 
 @inline function _get_string_list(::DeviceModule, grabber, feature, vec)
-    _check(LibEGrabber.euEGCOD_getStringListODeviceModuleFccp(grabber.handle, feature, vec), "device.getStringList")
+    _check(_egcall(Val(:getStringListODeviceModuleFccp), grabber.handle, feature, vec), "device.getStringList")
 end
 
 @inline function _get_string_list(::StreamModule, grabber, feature, vec)
-    _check(LibEGrabber.euEGCOD_getStringListOStreamModuleFccp(grabber.handle, feature, vec), "stream.getStringList")
+    _check(_egcall(Val(:getStringListOStreamModuleFccp), grabber.handle, feature, vec), "stream.getStringList")
 end
 
 @inline function _get_string_list(::RemoteModule, grabber, feature, vec)
-    _check(LibEGrabber.euEGCOD_getStringListORemoteModuleFccp(grabber.handle, feature, vec), "remote.getStringList")
+    _check(_egcall(Val(:getStringListORemoteModuleFccp), grabber.handle, feature, vec), "remote.getStringList")
 end
 
 @inline function _get_register(::SystemModule, grabber, feature, data)
-    _check(LibEGrabber.euEGCOD_getRegisterOSystemModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "system.getRegister")
+    _check(_egcall(Val(:getRegisterOSystemModuleFccpvps), grabber.handle, feature, pointer(data), Csize_t(length(data))), "system.getRegister")
 end
 
 @inline function _get_register(::InterfaceModule, grabber, feature, data)
-    _check(LibEGrabber.euEGCOD_getRegisterOInterfaceModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "interface.getRegister")
+    _check(_egcall(Val(:getRegisterOInterfaceModuleFccpvps), grabber.handle, feature, pointer(data), Csize_t(length(data))), "interface.getRegister")
 end
 
 @inline function _get_register(::DeviceModule, grabber, feature, data)
-    _check(LibEGrabber.euEGCOD_getRegisterODeviceModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "device.getRegister")
+    _check(_egcall(Val(:getRegisterODeviceModuleFccpvps), grabber.handle, feature, pointer(data), Csize_t(length(data))), "device.getRegister")
 end
 
 @inline function _get_register(::StreamModule, grabber, feature, data)
-    _check(LibEGrabber.euEGCOD_getRegisterOStreamModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "stream.getRegister")
+    _check(_egcall(Val(:getRegisterOStreamModuleFccpvps), grabber.handle, feature, pointer(data), Csize_t(length(data))), "stream.getRegister")
 end
 
 @inline function _get_register(::RemoteModule, grabber, feature, data)
-    _check(LibEGrabber.euEGCOD_getRegisterORemoteModuleFccpvps(grabber.handle, feature, pointer(data), Csize_t(length(data))), "remote.getRegister")
+    _check(_egcall(Val(:getRegisterORemoteModuleFccpvps), grabber.handle, feature, pointer(data), Csize_t(length(data))), "remote.getRegister")
 end
 
 @inline function _set_register(::SystemModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setRegisterOSystemModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "system.setRegister")
+    _check(_egcall(Val(:setRegisterOSystemModuleFccpvps), grabber.handle, feature, pointer(value), Csize_t(length(value))), "system.setRegister")
 end
 
 @inline function _set_register(::InterfaceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setRegisterOInterfaceModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "interface.setRegister")
+    _check(_egcall(Val(:setRegisterOInterfaceModuleFccpvps), grabber.handle, feature, pointer(value), Csize_t(length(value))), "interface.setRegister")
 end
 
 @inline function _set_register(::DeviceModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setRegisterODeviceModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "device.setRegister")
+    _check(_egcall(Val(:setRegisterODeviceModuleFccpvps), grabber.handle, feature, pointer(value), Csize_t(length(value))), "device.setRegister")
 end
 
 @inline function _set_register(::StreamModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setRegisterOStreamModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "stream.setRegister")
+    _check(_egcall(Val(:setRegisterOStreamModuleFccpvps), grabber.handle, feature, pointer(value), Csize_t(length(value))), "stream.setRegister")
 end
 
 @inline function _set_register(::RemoteModule, grabber, feature, value)
-    _check(LibEGrabber.euEGCOD_setRegisterORemoteModuleFccpvps(grabber.handle, feature, pointer(value), Csize_t(length(value))), "remote.setRegister")
+    _check(_egcall(Val(:setRegisterORemoteModuleFccpvps), grabber.handle, feature, pointer(value), Csize_t(length(value))), "remote.setRegister")
 end
 
 @inline function _execute_feature(::SystemModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_executeOSystemModuleFccp(grabber.handle, feature), "system.execute")
+    _check(_egcall(Val(:executeOSystemModuleFccp), grabber.handle, feature), "system.execute")
 end
 
 @inline function _execute_feature(::InterfaceModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_executeOInterfaceModuleFccp(grabber.handle, feature), "interface.execute")
+    _check(_egcall(Val(:executeOInterfaceModuleFccp), grabber.handle, feature), "interface.execute")
 end
 
 @inline function _execute_feature(::DeviceModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_executeODeviceModuleFccp(grabber.handle, feature), "device.execute")
+    _check(_egcall(Val(:executeODeviceModuleFccp), grabber.handle, feature), "device.execute")
 end
 
 @inline function _execute_feature(::StreamModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_executeOStreamModuleFccp(grabber.handle, feature), "stream.execute")
+    _check(_egcall(Val(:executeOStreamModuleFccp), grabber.handle, feature), "stream.execute")
 end
 
 @inline function _execute_feature(::RemoteModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_executeORemoteModuleFccp(grabber.handle, feature), "remote.execute")
+    _check(_egcall(Val(:executeORemoteModuleFccp), grabber.handle, feature), "remote.execute")
 end
 
 @inline function _attach_event(::SystemModule, grabber, event_id, buffer, size)
-    _check(LibEGrabber.euEGCOD_attachEventOSystemModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "system.attachEvent")
+    _check(_egcall(Val(:attachEventOSystemModuleFu64vps), grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "system.attachEvent")
 end
 
 @inline function _attach_event(::InterfaceModule, grabber, event_id, buffer, size)
-    _check(LibEGrabber.euEGCOD_attachEventOInterfaceModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "interface.attachEvent")
+    _check(_egcall(Val(:attachEventOInterfaceModuleFu64vps), grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "interface.attachEvent")
 end
 
 @inline function _attach_event(::DeviceModule, grabber, event_id, buffer, size)
-    _check(LibEGrabber.euEGCOD_attachEventODeviceModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "device.attachEvent")
+    _check(_egcall(Val(:attachEventODeviceModuleFu64vps), grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "device.attachEvent")
 end
 
 @inline function _attach_event(::StreamModule, grabber, event_id, buffer, size)
-    _check(LibEGrabber.euEGCOD_attachEventOStreamModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "stream.attachEvent")
+    _check(_egcall(Val(:attachEventOStreamModuleFu64vps), grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "stream.attachEvent")
 end
 
 @inline function _attach_event(::RemoteModule, grabber, event_id, buffer, size)
-    _check(LibEGrabber.euEGCOD_attachEventORemoteModuleFu64vps(grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "remote.attachEvent")
+    _check(_egcall(Val(:attachEventORemoteModuleFu64vps), grabber.handle, UInt64(event_id), buffer, Csize_t(size)), "remote.attachEvent")
 end
 
 @inline function _invalidate_feature(::SystemModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_invalidateOSystemModuleFccp(grabber.handle, feature), "system.invalidate")
+    _check(_egcall(Val(:invalidateOSystemModuleFccp), grabber.handle, feature), "system.invalidate")
 end
 
 @inline function _invalidate_feature(::InterfaceModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_invalidateOInterfaceModuleFccp(grabber.handle, feature), "interface.invalidate")
+    _check(_egcall(Val(:invalidateOInterfaceModuleFccp), grabber.handle, feature), "interface.invalidate")
 end
 
 @inline function _invalidate_feature(::DeviceModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_invalidateODeviceModuleFccp(grabber.handle, feature), "device.invalidate")
+    _check(_egcall(Val(:invalidateODeviceModuleFccp), grabber.handle, feature), "device.invalidate")
 end
 
 @inline function _invalidate_feature(::StreamModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_invalidateOStreamModuleFccp(grabber.handle, feature), "stream.invalidate")
+    _check(_egcall(Val(:invalidateOStreamModuleFccp), grabber.handle, feature), "stream.invalidate")
 end
 
 @inline function _invalidate_feature(::RemoteModule, grabber, feature)
-    _check(LibEGrabber.euEGCOD_invalidateORemoteModuleFccp(grabber.handle, feature), "remote.invalidate")
+    _check(_egcall(Val(:invalidateORemoteModuleFccp), grabber.handle, feature), "remote.invalidate")
 end
 
 @inline function _get_info_command_datatype(::SystemModule, grabber, cmd, info)
-    _check(LibEGrabber.euEGCOD_getInfoA_CINFOOSystemModuleFi32(grabber.handle, Cint(cmd), info), "system.getInfo")
+    _check(_egcall(Val(:getInfoA_CINFOOSystemModuleFi32), grabber.handle, Cint(cmd), info), "system.getInfo")
 end
 
 @inline function _get_info_command_datatype(::InterfaceModule, grabber, cmd, info)
-    _check(LibEGrabber.euEGCOD_getInfoA_CINFOOInterfaceModuleFi32(grabber.handle, Cint(cmd), info), "interface.getInfo")
+    _check(_egcall(Val(:getInfoA_CINFOOInterfaceModuleFi32), grabber.handle, Cint(cmd), info), "interface.getInfo")
 end
 
 @inline function _get_info_command_datatype(::DeviceModule, grabber, cmd, info)
-    _check(LibEGrabber.euEGCOD_getInfoA_CINFOODeviceModuleFi32(grabber.handle, Cint(cmd), info), "device.getInfo")
+    _check(_egcall(Val(:getInfoA_CINFOODeviceModuleFi32), grabber.handle, Cint(cmd), info), "device.getInfo")
 end
 
 @inline function _get_info_command_datatype(::StreamModule, grabber, cmd, info)
-    _check(LibEGrabber.euEGCOD_getInfoA_CINFOOStreamModuleFi32(grabber.handle, Cint(cmd), info), "stream.getInfo")
+    _check(_egcall(Val(:getInfoA_CINFOOStreamModuleFi32), grabber.handle, Cint(cmd), info), "stream.getInfo")
 end
 
 @inline function _get_info_string(::SystemModule, grabber, cmd, str)
-    _check(LibEGrabber.euEGCOD_getInfoASsOSystemModuleFi32(grabber.handle, Cint(cmd), str), "system.getInfoString")
+    _check(_egcall(Val(:getInfoASsOSystemModuleFi32), grabber.handle, Cint(cmd), str), "system.getInfoString")
 end
 
 @inline function _get_info_string(::InterfaceModule, grabber, cmd, str)
-    _check(LibEGrabber.euEGCOD_getInfoASsOInterfaceModuleFi32(grabber.handle, Cint(cmd), str), "interface.getInfoString")
+    _check(_egcall(Val(:getInfoASsOInterfaceModuleFi32), grabber.handle, Cint(cmd), str), "interface.getInfoString")
 end
 
 @inline function _get_info_string(::DeviceModule, grabber, cmd, str)
-    _check(LibEGrabber.euEGCOD_getInfoASsODeviceModuleFi32(grabber.handle, Cint(cmd), str), "device.getInfoString")
+    _check(_egcall(Val(:getInfoASsODeviceModuleFi32), grabber.handle, Cint(cmd), str), "device.getInfoString")
 end
 
 @inline function _get_info_string(::StreamModule, grabber, cmd, str)
-    _check(LibEGrabber.euEGCOD_getInfoASsOStreamModuleFi32(grabber.handle, Cint(cmd), str), "stream.getInfoString")
+    _check(_egcall(Val(:getInfoASsOStreamModuleFi32), grabber.handle, Cint(cmd), str), "stream.getInfoString")
 end
 
 @inline function _get_info_string_list(::SystemModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOSystemModuleFi32(grabber.handle, Cint(cmd), vec), "system.getInfoStringList")
+    _check(_egcall(Val(:getInfoASv_std_stringOSystemModuleFi32), grabber.handle, Cint(cmd), vec), "system.getInfoStringList")
 end
 
 @inline function _get_info_string_list(::InterfaceModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOInterfaceModuleFi32(grabber.handle, Cint(cmd), vec), "interface.getInfoStringList")
+    _check(_egcall(Val(:getInfoASv_std_stringOInterfaceModuleFi32), grabber.handle, Cint(cmd), vec), "interface.getInfoStringList")
 end
 
 @inline function _get_info_string_list(::DeviceModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringODeviceModuleFi32(grabber.handle, Cint(cmd), vec), "device.getInfoStringList")
+    _check(_egcall(Val(:getInfoASv_std_stringODeviceModuleFi32), grabber.handle, Cint(cmd), vec), "device.getInfoStringList")
 end
 
 @inline function _get_info_string_list(::StreamModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASv_std_stringOStreamModuleFi32(grabber.handle, Cint(cmd), vec), "stream.getInfoStringList")
+    _check(_egcall(Val(:getInfoASv_std_stringOStreamModuleFi32), grabber.handle, Cint(cmd), vec), "stream.getInfoStringList")
 end
 
 @inline function _get_info_buffer(::SystemModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASvcOSystemModuleFi32(grabber.handle, Cint(cmd), vec), "system.getInfoBuffer")
+    _check(_egcall(Val(:getInfoASvcOSystemModuleFi32), grabber.handle, Cint(cmd), vec), "system.getInfoBuffer")
 end
 
 @inline function _get_info_buffer(::InterfaceModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASvcOInterfaceModuleFi32(grabber.handle, Cint(cmd), vec), "interface.getInfoBuffer")
+    _check(_egcall(Val(:getInfoASvcOInterfaceModuleFi32), grabber.handle, Cint(cmd), vec), "interface.getInfoBuffer")
 end
 
 @inline function _get_info_buffer(::DeviceModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASvcODeviceModuleFi32(grabber.handle, Cint(cmd), vec), "device.getInfoBuffer")
+    _check(_egcall(Val(:getInfoASvcODeviceModuleFi32), grabber.handle, Cint(cmd), vec), "device.getInfoBuffer")
 end
 
 @inline function _get_info_buffer(::StreamModule, grabber, cmd, vec)
-    _check(LibEGrabber.euEGCOD_getInfoASvcOStreamModuleFi32(grabber.handle, Cint(cmd), vec), "stream.getInfoBuffer")
+    _check(_egcall(Val(:getInfoASvcOStreamModuleFi32), grabber.handle, Cint(cmd), vec), "stream.getInfoBuffer")
 end
 
 @inline function _get_info_bool(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAb8OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoBool")
+    _check(_egcall(Val(:getInfoAb8OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoBool")
 end
 
 @inline function _get_info_bool(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAb8OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoBool")
+    _check(_egcall(Val(:getInfoAb8OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoBool")
 end
 
 @inline function _get_info_bool(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAb8ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoBool")
+    _check(_egcall(Val(:getInfoAb8ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoBool")
 end
 
 @inline function _get_info_bool(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAb8OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoBool")
+    _check(_egcall(Val(:getInfoAb8OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoBool")
 end
 
 @inline function _get_info_sizet(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAsOSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoSize")
+    _check(_egcall(Val(:getInfoAsOSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoSize")
 end
 
 @inline function _get_info_sizet(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAsOInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoSize")
+    _check(_egcall(Val(:getInfoAsOInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoSize")
 end
 
 @inline function _get_info_sizet(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAsODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoSize")
+    _check(_egcall(Val(:getInfoAsODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoSize")
 end
 
 @inline function _get_info_sizet(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAsOStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoSize")
+    _check(_egcall(Val(:getInfoAsOStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoSize")
 end
 
 @inline function _get_info_int16(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi16OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt16")
+    _check(_egcall(Val(:getInfoAi16OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoInt16")
 end
 
 @inline function _get_info_int16(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi16OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt16")
+    _check(_egcall(Val(:getInfoAi16OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoInt16")
 end
 
 @inline function _get_info_int16(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi16ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt16")
+    _check(_egcall(Val(:getInfoAi16ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoInt16")
 end
 
 @inline function _get_info_int16(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi16OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt16")
+    _check(_egcall(Val(:getInfoAi16OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoInt16")
 end
 
 @inline function _get_info_int8(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi8OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt8")
+    _check(_egcall(Val(:getInfoAi8OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoInt8")
 end
 
 @inline function _get_info_int8(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi8OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt8")
+    _check(_egcall(Val(:getInfoAi8OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoInt8")
 end
 
 @inline function _get_info_int8(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi8ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt8")
+    _check(_egcall(Val(:getInfoAi8ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoInt8")
 end
 
 @inline function _get_info_int8(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi8OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt8")
+    _check(_egcall(Val(:getInfoAi8OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoInt8")
 end
 
 @inline function _get_info_int32(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi32OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt32")
+    _check(_egcall(Val(:getInfoAi32OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoInt32")
 end
 
 @inline function _get_info_int32(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi32OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt32")
+    _check(_egcall(Val(:getInfoAi32OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoInt32")
 end
 
 @inline function _get_info_int32(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi32ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt32")
+    _check(_egcall(Val(:getInfoAi32ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoInt32")
 end
 
 @inline function _get_info_int32(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi32OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt32")
+    _check(_egcall(Val(:getInfoAi32OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoInt32")
 end
 
 @inline function _get_info_int64(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi64OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoInt64")
+    _check(_egcall(Val(:getInfoAi64OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoInt64")
 end
 
 @inline function _get_info_int64(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi64OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoInt64")
+    _check(_egcall(Val(:getInfoAi64OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoInt64")
 end
 
 @inline function _get_info_int64(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi64ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoInt64")
+    _check(_egcall(Val(:getInfoAi64ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoInt64")
 end
 
 @inline function _get_info_int64(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAi64OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoInt64")
+    _check(_egcall(Val(:getInfoAi64OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoInt64")
 end
 
 @inline function _get_info_uint16(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu16OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt16")
+    _check(_egcall(Val(:getInfoAu16OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoUInt16")
 end
 
 @inline function _get_info_uint16(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu16OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt16")
+    _check(_egcall(Val(:getInfoAu16OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoUInt16")
 end
 
 @inline function _get_info_uint16(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu16ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt16")
+    _check(_egcall(Val(:getInfoAu16ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoUInt16")
 end
 
 @inline function _get_info_uint16(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu16OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt16")
+    _check(_egcall(Val(:getInfoAu16OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoUInt16")
 end
 
 @inline function _get_info_uint32(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu32OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt32")
+    _check(_egcall(Val(:getInfoAu32OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoUInt32")
 end
 
 @inline function _get_info_uint32(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu32OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt32")
+    _check(_egcall(Val(:getInfoAu32OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoUInt32")
 end
 
 @inline function _get_info_uint32(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu32ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt32")
+    _check(_egcall(Val(:getInfoAu32ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoUInt32")
 end
 
 @inline function _get_info_uint32(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu32OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt32")
+    _check(_egcall(Val(:getInfoAu32OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoUInt32")
 end
 
 @inline function _get_info_uint8(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu8OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt8")
+    _check(_egcall(Val(:getInfoAu8OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoUInt8")
 end
 
 @inline function _get_info_uint8(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu8OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt8")
+    _check(_egcall(Val(:getInfoAu8OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoUInt8")
 end
 
 @inline function _get_info_uint8(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu8ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt8")
+    _check(_egcall(Val(:getInfoAu8ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoUInt8")
 end
 
 @inline function _get_info_uint8(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu8OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt8")
+    _check(_egcall(Val(:getInfoAu8OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoUInt8")
 end
 
 @inline function _get_info_uint64(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu64OSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoUInt64")
+    _check(_egcall(Val(:getInfoAu64OSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoUInt64")
 end
 
 @inline function _get_info_uint64(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu64OInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoUInt64")
+    _check(_egcall(Val(:getInfoAu64OInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoUInt64")
 end
 
 @inline function _get_info_uint64(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu64ODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoUInt64")
+    _check(_egcall(Val(:getInfoAu64ODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoUInt64")
 end
 
 @inline function _get_info_uint64(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAu64OStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoUInt64")
+    _check(_egcall(Val(:getInfoAu64OStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoUInt64")
 end
 
 @inline function _get_info_float64(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAdOSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoFloat64")
+    _check(_egcall(Val(:getInfoAdOSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoFloat64")
 end
 
 @inline function _get_info_float64(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAdOInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoFloat64")
+    _check(_egcall(Val(:getInfoAdOInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoFloat64")
 end
 
 @inline function _get_info_float64(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAdODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoFloat64")
+    _check(_egcall(Val(:getInfoAdODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoFloat64")
 end
 
 @inline function _get_info_float64(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAdOStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoFloat64")
+    _check(_egcall(Val(:getInfoAdOStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoFloat64")
 end
 
 @inline function _get_info_ptr(::SystemModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAvptrOSystemModuleFi32(grabber.handle, Cint(cmd), out), "system.getInfoPtr")
+    _check(_egcall(Val(:getInfoAvptrOSystemModuleFi32), grabber.handle, Cint(cmd), out), "system.getInfoPtr")
 end
 
 @inline function _get_info_ptr(::InterfaceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAvptrOInterfaceModuleFi32(grabber.handle, Cint(cmd), out), "interface.getInfoPtr")
+    _check(_egcall(Val(:getInfoAvptrOInterfaceModuleFi32), grabber.handle, Cint(cmd), out), "interface.getInfoPtr")
 end
 
 @inline function _get_info_ptr(::DeviceModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAvptrODeviceModuleFi32(grabber.handle, Cint(cmd), out), "device.getInfoPtr")
+    _check(_egcall(Val(:getInfoAvptrODeviceModuleFi32), grabber.handle, Cint(cmd), out), "device.getInfoPtr")
 end
 
 @inline function _get_info_ptr(::StreamModule, grabber, cmd, out)
-    _check(LibEGrabber.euEGCOD_getInfoAvptrOStreamModuleFi32(grabber.handle, Cint(cmd), out), "stream.getInfoPtr")
+    _check(_egcall(Val(:getInfoAvptrOStreamModuleFi32), grabber.handle, Cint(cmd), out), "stream.getInfoPtr")
 end
 
 @inline function _gc_read_port(::SystemModule, grabber, address, size, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortOSystemModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "system.gcReadPort")
+    _check(_egcall(Val(:gcReadPortOSystemModuleFu64s), grabber.handle, UInt64(address), Csize_t(size), vec), "system.gcReadPort")
 end
 
 @inline function _gc_read_port(::InterfaceModule, grabber, address, size, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortOInterfaceModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "interface.gcReadPort")
+    _check(_egcall(Val(:gcReadPortOInterfaceModuleFu64s), grabber.handle, UInt64(address), Csize_t(size), vec), "interface.gcReadPort")
 end
 
 @inline function _gc_read_port(::DeviceModule, grabber, address, size, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortODeviceModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "device.gcReadPort")
+    _check(_egcall(Val(:gcReadPortODeviceModuleFu64s), grabber.handle, UInt64(address), Csize_t(size), vec), "device.gcReadPort")
 end
 
 @inline function _gc_read_port(::StreamModule, grabber, address, size, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortOStreamModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "stream.gcReadPort")
+    _check(_egcall(Val(:gcReadPortOStreamModuleFu64s), grabber.handle, UInt64(address), Csize_t(size), vec), "stream.gcReadPort")
 end
 
 @inline function _gc_read_port(::RemoteModule, grabber, address, size, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortORemoteModuleFu64s(grabber.handle, UInt64(address), Csize_t(size), vec), "remote.gcReadPort")
+    _check(_egcall(Val(:gcReadPortORemoteModuleFu64s), grabber.handle, UInt64(address), Csize_t(size), vec), "remote.gcReadPort")
 end
 
 @inline function _gc_write_port(::SystemModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcWritePortOSystemModuleFu64Svc(grabber.handle, UInt64(address), vec), "system.gcWritePort")
+    _check(_egcall(Val(:gcWritePortOSystemModuleFu64Svc), grabber.handle, UInt64(address), vec), "system.gcWritePort")
 end
 
 @inline function _gc_write_port(::InterfaceModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcWritePortOInterfaceModuleFu64Svc(grabber.handle, UInt64(address), vec), "interface.gcWritePort")
+    _check(_egcall(Val(:gcWritePortOInterfaceModuleFu64Svc), grabber.handle, UInt64(address), vec), "interface.gcWritePort")
 end
 
 @inline function _gc_write_port(::DeviceModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcWritePortODeviceModuleFu64Svc(grabber.handle, UInt64(address), vec), "device.gcWritePort")
+    _check(_egcall(Val(:gcWritePortODeviceModuleFu64Svc), grabber.handle, UInt64(address), vec), "device.gcWritePort")
 end
 
 @inline function _gc_write_port(::StreamModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcWritePortOStreamModuleFu64Svc(grabber.handle, UInt64(address), vec), "stream.gcWritePort")
+    _check(_egcall(Val(:gcWritePortOStreamModuleFu64Svc), grabber.handle, UInt64(address), vec), "stream.gcWritePort")
 end
 
 @inline function _gc_write_port(::RemoteModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcWritePortORemoteModuleFu64Svc(grabber.handle, UInt64(address), vec), "remote.gcWritePort")
+    _check(_egcall(Val(:gcWritePortORemoteModuleFu64Svc), grabber.handle, UInt64(address), vec), "remote.gcWritePort")
 end
 
 @inline function _gc_read_port_value_bool(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueBool")
+    _check(_egcall(Val(:gcReadPortValueAb8OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueBool")
 end
 
 @inline function _gc_read_port_value_bool(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueBool")
+    _check(_egcall(Val(:gcReadPortValueAb8OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueBool")
 end
 
 @inline function _gc_read_port_value_bool(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueBool")
+    _check(_egcall(Val(:gcReadPortValueAb8ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueBool")
 end
 
 @inline function _gc_read_port_value_bool(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueBool")
+    _check(_egcall(Val(:gcReadPortValueAb8OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueBool")
 end
 
 @inline function _gc_read_port_value_bool(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAb8ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueBool")
+    _check(_egcall(Val(:gcReadPortValueAb8ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueBool")
 end
 
 @inline function _gc_read_port_value_int64(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt64")
+    _check(_egcall(Val(:gcReadPortValueAi64OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueInt64")
 end
 
 @inline function _gc_read_port_value_int64(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt64")
+    _check(_egcall(Val(:gcReadPortValueAi64OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt64")
 end
 
 @inline function _gc_read_port_value_int64(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt64")
+    _check(_egcall(Val(:gcReadPortValueAi64ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueInt64")
 end
 
 @inline function _gc_read_port_value_int64(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt64")
+    _check(_egcall(Val(:gcReadPortValueAi64OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt64")
 end
 
 @inline function _gc_read_port_value_int64(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi64ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt64")
+    _check(_egcall(Val(:gcReadPortValueAi64ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt64")
 end
 
 @inline function _gc_read_port_value_int32(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt32")
+    _check(_egcall(Val(:gcReadPortValueAi32OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueInt32")
 end
 
 @inline function _gc_read_port_value_int32(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt32")
+    _check(_egcall(Val(:gcReadPortValueAi32OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt32")
 end
 
 @inline function _gc_read_port_value_int32(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt32")
+    _check(_egcall(Val(:gcReadPortValueAi32ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueInt32")
 end
 
 @inline function _gc_read_port_value_int32(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt32")
+    _check(_egcall(Val(:gcReadPortValueAi32OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt32")
 end
 
 @inline function _gc_read_port_value_int32(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi32ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt32")
+    _check(_egcall(Val(:gcReadPortValueAi32ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt32")
 end
 
 @inline function _gc_read_port_value_int16(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt16")
+    _check(_egcall(Val(:gcReadPortValueAi16OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueInt16")
 end
 
 @inline function _gc_read_port_value_int16(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt16")
+    _check(_egcall(Val(:gcReadPortValueAi16OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt16")
 end
 
 @inline function _gc_read_port_value_int16(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt16")
+    _check(_egcall(Val(:gcReadPortValueAi16ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueInt16")
 end
 
 @inline function _gc_read_port_value_int16(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt16")
+    _check(_egcall(Val(:gcReadPortValueAi16OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt16")
 end
 
 @inline function _gc_read_port_value_int16(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi16ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt16")
+    _check(_egcall(Val(:gcReadPortValueAi16ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt16")
 end
 
 @inline function _gc_read_port_value_int8(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueInt8")
+    _check(_egcall(Val(:gcReadPortValueAi8OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueInt8")
 end
 
 @inline function _gc_read_port_value_int8(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt8")
+    _check(_egcall(Val(:gcReadPortValueAi8OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueInt8")
 end
 
 @inline function _gc_read_port_value_int8(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueInt8")
+    _check(_egcall(Val(:gcReadPortValueAi8ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueInt8")
 end
 
 @inline function _gc_read_port_value_int8(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt8")
+    _check(_egcall(Val(:gcReadPortValueAi8OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueInt8")
 end
 
 @inline function _gc_read_port_value_int8(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAi8ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt8")
+    _check(_egcall(Val(:gcReadPortValueAi8ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueInt8")
 end
 
 @inline function _gc_read_port_value_uint64(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt64")
+    _check(_egcall(Val(:gcReadPortValueAu64OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt64")
 end
 
 @inline function _gc_read_port_value_uint64(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt64")
+    _check(_egcall(Val(:gcReadPortValueAu64OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt64")
 end
 
 @inline function _gc_read_port_value_uint64(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt64")
+    _check(_egcall(Val(:gcReadPortValueAu64ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt64")
 end
 
 @inline function _gc_read_port_value_uint64(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt64")
+    _check(_egcall(Val(:gcReadPortValueAu64OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt64")
 end
 
 @inline function _gc_read_port_value_uint64(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu64ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt64")
+    _check(_egcall(Val(:gcReadPortValueAu64ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt64")
 end
 
 @inline function _gc_read_port_value_uint32(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt32")
+    _check(_egcall(Val(:gcReadPortValueAu32OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt32")
 end
 
 @inline function _gc_read_port_value_uint32(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt32")
+    _check(_egcall(Val(:gcReadPortValueAu32OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt32")
 end
 
 @inline function _gc_read_port_value_uint32(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt32")
+    _check(_egcall(Val(:gcReadPortValueAu32ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt32")
 end
 
 @inline function _gc_read_port_value_uint32(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt32")
+    _check(_egcall(Val(:gcReadPortValueAu32OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt32")
 end
 
 @inline function _gc_read_port_value_uint32(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu32ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt32")
+    _check(_egcall(Val(:gcReadPortValueAu32ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt32")
 end
 
 @inline function _gc_read_port_value_uint16(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt16")
+    _check(_egcall(Val(:gcReadPortValueAu16OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt16")
 end
 
 @inline function _gc_read_port_value_uint16(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt16")
+    _check(_egcall(Val(:gcReadPortValueAu16OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt16")
 end
 
 @inline function _gc_read_port_value_uint16(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt16")
+    _check(_egcall(Val(:gcReadPortValueAu16ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt16")
 end
 
 @inline function _gc_read_port_value_uint16(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt16")
+    _check(_egcall(Val(:gcReadPortValueAu16OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt16")
 end
 
 @inline function _gc_read_port_value_uint16(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu16ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt16")
+    _check(_egcall(Val(:gcReadPortValueAu16ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt16")
 end
 
 @inline function _gc_read_port_value_uint8(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt8")
+    _check(_egcall(Val(:gcReadPortValueAu8OSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueUInt8")
 end
 
 @inline function _gc_read_port_value_uint8(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt8")
+    _check(_egcall(Val(:gcReadPortValueAu8OInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueUInt8")
 end
 
 @inline function _gc_read_port_value_uint8(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8ODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt8")
+    _check(_egcall(Val(:gcReadPortValueAu8ODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueUInt8")
 end
 
 @inline function _gc_read_port_value_uint8(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8OStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt8")
+    _check(_egcall(Val(:gcReadPortValueAu8OStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueUInt8")
 end
 
 @inline function _gc_read_port_value_uint8(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAu8ORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt8")
+    _check(_egcall(Val(:gcReadPortValueAu8ORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueUInt8")
 end
 
 @inline function _gc_read_port_value_float64(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAdOSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat64")
+    _check(_egcall(Val(:gcReadPortValueAdOSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat64")
 end
 
 @inline function _gc_read_port_value_float64(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAdOInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat64")
+    _check(_egcall(Val(:gcReadPortValueAdOInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat64")
 end
 
 @inline function _gc_read_port_value_float64(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAdODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat64")
+    _check(_egcall(Val(:gcReadPortValueAdODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat64")
 end
 
 @inline function _gc_read_port_value_float64(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAdOStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat64")
+    _check(_egcall(Val(:gcReadPortValueAdOStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat64")
 end
 
 @inline function _gc_read_port_value_float64(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAdORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat64")
+    _check(_egcall(Val(:gcReadPortValueAdORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat64")
 end
 
 @inline function _gc_read_port_value_float32(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAfOSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat32")
+    _check(_egcall(Val(:gcReadPortValueAfOSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValueFloat32")
 end
 
 @inline function _gc_read_port_value_float32(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAfOInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat32")
+    _check(_egcall(Val(:gcReadPortValueAfOInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValueFloat32")
 end
 
 @inline function _gc_read_port_value_float32(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAfODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat32")
+    _check(_egcall(Val(:gcReadPortValueAfODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValueFloat32")
 end
 
 @inline function _gc_read_port_value_float32(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAfOStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat32")
+    _check(_egcall(Val(:gcReadPortValueAfOStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValueFloat32")
 end
 
 @inline function _gc_read_port_value_float32(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAfORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat32")
+    _check(_egcall(Val(:gcReadPortValueAfORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValueFloat32")
 end
 
 @inline function _gc_read_port_string(::SystemModule, grabber, address, str)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASsOSystemModuleFu64(grabber.handle, UInt64(address), str), "system.gcReadPortValueString")
+    _check(_egcall(Val(:gcReadPortValueASsOSystemModuleFu64), grabber.handle, UInt64(address), str), "system.gcReadPortValueString")
 end
 
 @inline function _gc_read_port_string(::InterfaceModule, grabber, address, str)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASsOInterfaceModuleFu64(grabber.handle, UInt64(address), str), "interface.gcReadPortValueString")
+    _check(_egcall(Val(:gcReadPortValueASsOInterfaceModuleFu64), grabber.handle, UInt64(address), str), "interface.gcReadPortValueString")
 end
 
 @inline function _gc_read_port_string(::DeviceModule, grabber, address, str)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASsODeviceModuleFu64(grabber.handle, UInt64(address), str), "device.gcReadPortValueString")
+    _check(_egcall(Val(:gcReadPortValueASsODeviceModuleFu64), grabber.handle, UInt64(address), str), "device.gcReadPortValueString")
 end
 
 @inline function _gc_read_port_string(::StreamModule, grabber, address, str)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASsOStreamModuleFu64(grabber.handle, UInt64(address), str), "stream.gcReadPortValueString")
+    _check(_egcall(Val(:gcReadPortValueASsOStreamModuleFu64), grabber.handle, UInt64(address), str), "stream.gcReadPortValueString")
 end
 
 @inline function _gc_read_port_string(::RemoteModule, grabber, address, str)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASsORemoteModuleFu64(grabber.handle, UInt64(address), str), "remote.gcReadPortValueString")
+    _check(_egcall(Val(:gcReadPortValueASsORemoteModuleFu64), grabber.handle, UInt64(address), str), "remote.gcReadPortValueString")
 end
 
 @inline function _gc_read_port_string_list(::SystemModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOSystemModuleFu64(grabber.handle, UInt64(address), vec), "system.gcReadPortValueStringList")
+    _check(_egcall(Val(:gcReadPortValueASv_std_stringOSystemModuleFu64), grabber.handle, UInt64(address), vec), "system.gcReadPortValueStringList")
 end
 
 @inline function _gc_read_port_string_list(::InterfaceModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOInterfaceModuleFu64(grabber.handle, UInt64(address), vec), "interface.gcReadPortValueStringList")
+    _check(_egcall(Val(:gcReadPortValueASv_std_stringOInterfaceModuleFu64), grabber.handle, UInt64(address), vec), "interface.gcReadPortValueStringList")
 end
 
 @inline function _gc_read_port_string_list(::DeviceModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringODeviceModuleFu64(grabber.handle, UInt64(address), vec), "device.gcReadPortValueStringList")
+    _check(_egcall(Val(:gcReadPortValueASv_std_stringODeviceModuleFu64), grabber.handle, UInt64(address), vec), "device.gcReadPortValueStringList")
 end
 
 @inline function _gc_read_port_string_list(::StreamModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringOStreamModuleFu64(grabber.handle, UInt64(address), vec), "stream.gcReadPortValueStringList")
+    _check(_egcall(Val(:gcReadPortValueASv_std_stringOStreamModuleFu64), grabber.handle, UInt64(address), vec), "stream.gcReadPortValueStringList")
 end
 
 @inline function _gc_read_port_string_list(::RemoteModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASv_std_stringORemoteModuleFu64(grabber.handle, UInt64(address), vec), "remote.gcReadPortValueStringList")
+    _check(_egcall(Val(:gcReadPortValueASv_std_stringORemoteModuleFu64), grabber.handle, UInt64(address), vec), "remote.gcReadPortValueStringList")
 end
 
 @inline function _gc_read_port_buffer(::SystemModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOSystemModuleFu64(grabber.handle, UInt64(address), vec), "system.gcReadPortValueBuffer")
+    _check(_egcall(Val(:gcReadPortValueASvcOSystemModuleFu64), grabber.handle, UInt64(address), vec), "system.gcReadPortValueBuffer")
 end
 
 @inline function _gc_read_port_buffer(::InterfaceModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOInterfaceModuleFu64(grabber.handle, UInt64(address), vec), "interface.gcReadPortValueBuffer")
+    _check(_egcall(Val(:gcReadPortValueASvcOInterfaceModuleFu64), grabber.handle, UInt64(address), vec), "interface.gcReadPortValueBuffer")
 end
 
 @inline function _gc_read_port_buffer(::DeviceModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcODeviceModuleFu64(grabber.handle, UInt64(address), vec), "device.gcReadPortValueBuffer")
+    _check(_egcall(Val(:gcReadPortValueASvcODeviceModuleFu64), grabber.handle, UInt64(address), vec), "device.gcReadPortValueBuffer")
 end
 
 @inline function _gc_read_port_buffer(::StreamModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcOStreamModuleFu64(grabber.handle, UInt64(address), vec), "stream.gcReadPortValueBuffer")
+    _check(_egcall(Val(:gcReadPortValueASvcOStreamModuleFu64), grabber.handle, UInt64(address), vec), "stream.gcReadPortValueBuffer")
 end
 
 @inline function _gc_read_port_buffer(::RemoteModule, grabber, address, vec)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueASvcORemoteModuleFu64(grabber.handle, UInt64(address), vec), "remote.gcReadPortValueBuffer")
+    _check(_egcall(Val(:gcReadPortValueASvcORemoteModuleFu64), grabber.handle, UInt64(address), vec), "remote.gcReadPortValueBuffer")
 end
 
 @inline function _gc_read_port_ptr(::SystemModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOSystemModuleFu64(grabber.handle, UInt64(address), out), "system.gcReadPortValuePtr")
+    _check(_egcall(Val(:gcReadPortValueAcptrOSystemModuleFu64), grabber.handle, UInt64(address), out), "system.gcReadPortValuePtr")
 end
 
 @inline function _gc_read_port_ptr(::InterfaceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOInterfaceModuleFu64(grabber.handle, UInt64(address), out), "interface.gcReadPortValuePtr")
+    _check(_egcall(Val(:gcReadPortValueAcptrOInterfaceModuleFu64), grabber.handle, UInt64(address), out), "interface.gcReadPortValuePtr")
 end
 
 @inline function _gc_read_port_ptr(::DeviceModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrODeviceModuleFu64(grabber.handle, UInt64(address), out), "device.gcReadPortValuePtr")
+    _check(_egcall(Val(:gcReadPortValueAcptrODeviceModuleFu64), grabber.handle, UInt64(address), out), "device.gcReadPortValuePtr")
 end
 
 @inline function _gc_read_port_ptr(::StreamModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrOStreamModuleFu64(grabber.handle, UInt64(address), out), "stream.gcReadPortValuePtr")
+    _check(_egcall(Val(:gcReadPortValueAcptrOStreamModuleFu64), grabber.handle, UInt64(address), out), "stream.gcReadPortValuePtr")
 end
 
 @inline function _gc_read_port_ptr(::RemoteModule, grabber, address, out)
-    _check(LibEGrabber.euEGCOD_gcReadPortValueAcptrORemoteModuleFu64(grabber.handle, UInt64(address), out), "remote.gcReadPortValuePtr")
+    _check(_egcall(Val(:gcReadPortValueAcptrORemoteModuleFu64), grabber.handle, UInt64(address), out), "remote.gcReadPortValuePtr")
 end
 
 @inline function _gc_write_port_value_int8(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OSystemModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "system.gcWritePortValueInt8")
+    _check(_egcall(Val(:gcWritePortValueWi8OSystemModuleFu64i8), grabber.handle, UInt64(address), Int8(value)), "system.gcWritePortValueInt8")
 end
 
 @inline function _gc_write_port_value_int8(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OInterfaceModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "interface.gcWritePortValueInt8")
+    _check(_egcall(Val(:gcWritePortValueWi8OInterfaceModuleFu64i8), grabber.handle, UInt64(address), Int8(value)), "interface.gcWritePortValueInt8")
 end
 
 @inline function _gc_write_port_value_int8(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8ODeviceModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "device.gcWritePortValueInt8")
+    _check(_egcall(Val(:gcWritePortValueWi8ODeviceModuleFu64i8), grabber.handle, UInt64(address), Int8(value)), "device.gcWritePortValueInt8")
 end
 
 @inline function _gc_write_port_value_int8(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8OStreamModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "stream.gcWritePortValueInt8")
+    _check(_egcall(Val(:gcWritePortValueWi8OStreamModuleFu64i8), grabber.handle, UInt64(address), Int8(value)), "stream.gcWritePortValueInt8")
 end
 
 @inline function _gc_write_port_value_int8(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi8ORemoteModuleFu64i8(grabber.handle, UInt64(address), Int8(value)), "remote.gcWritePortValueInt8")
+    _check(_egcall(Val(:gcWritePortValueWi8ORemoteModuleFu64i8), grabber.handle, UInt64(address), Int8(value)), "remote.gcWritePortValueInt8")
 end
 
 @inline function _gc_write_port_value_int16(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OSystemModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "system.gcWritePortValueInt16")
+    _check(_egcall(Val(:gcWritePortValueWi16OSystemModuleFu64i16), grabber.handle, UInt64(address), Int16(value)), "system.gcWritePortValueInt16")
 end
 
 @inline function _gc_write_port_value_int16(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OInterfaceModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "interface.gcWritePortValueInt16")
+    _check(_egcall(Val(:gcWritePortValueWi16OInterfaceModuleFu64i16), grabber.handle, UInt64(address), Int16(value)), "interface.gcWritePortValueInt16")
 end
 
 @inline function _gc_write_port_value_int16(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16ODeviceModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "device.gcWritePortValueInt16")
+    _check(_egcall(Val(:gcWritePortValueWi16ODeviceModuleFu64i16), grabber.handle, UInt64(address), Int16(value)), "device.gcWritePortValueInt16")
 end
 
 @inline function _gc_write_port_value_int16(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16OStreamModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "stream.gcWritePortValueInt16")
+    _check(_egcall(Val(:gcWritePortValueWi16OStreamModuleFu64i16), grabber.handle, UInt64(address), Int16(value)), "stream.gcWritePortValueInt16")
 end
 
 @inline function _gc_write_port_value_int16(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi16ORemoteModuleFu64i16(grabber.handle, UInt64(address), Int16(value)), "remote.gcWritePortValueInt16")
+    _check(_egcall(Val(:gcWritePortValueWi16ORemoteModuleFu64i16), grabber.handle, UInt64(address), Int16(value)), "remote.gcWritePortValueInt16")
 end
 
 @inline function _gc_write_port_value_int64(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OSystemModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "system.gcWritePortValueInt64")
+    _check(_egcall(Val(:gcWritePortValueWi64OSystemModuleFu64i64), grabber.handle, UInt64(address), Int64(value)), "system.gcWritePortValueInt64")
 end
 
 @inline function _gc_write_port_value_int64(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OInterfaceModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "interface.gcWritePortValueInt64")
+    _check(_egcall(Val(:gcWritePortValueWi64OInterfaceModuleFu64i64), grabber.handle, UInt64(address), Int64(value)), "interface.gcWritePortValueInt64")
 end
 
 @inline function _gc_write_port_value_int64(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64ODeviceModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "device.gcWritePortValueInt64")
+    _check(_egcall(Val(:gcWritePortValueWi64ODeviceModuleFu64i64), grabber.handle, UInt64(address), Int64(value)), "device.gcWritePortValueInt64")
 end
 
 @inline function _gc_write_port_value_int64(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64OStreamModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "stream.gcWritePortValueInt64")
+    _check(_egcall(Val(:gcWritePortValueWi64OStreamModuleFu64i64), grabber.handle, UInt64(address), Int64(value)), "stream.gcWritePortValueInt64")
 end
 
 @inline function _gc_write_port_value_int64(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWi64ORemoteModuleFu64i64(grabber.handle, UInt64(address), Int64(value)), "remote.gcWritePortValueInt64")
+    _check(_egcall(Val(:gcWritePortValueWi64ORemoteModuleFu64i64), grabber.handle, UInt64(address), Int64(value)), "remote.gcWritePortValueInt64")
 end
 
 @inline function _gc_write_port_value_float64(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWdOSystemModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "system.gcWritePortValueFloat64")
+    _check(_egcall(Val(:gcWritePortValueWdOSystemModuleFu64d), grabber.handle, UInt64(address), Cdouble(value)), "system.gcWritePortValueFloat64")
 end
 
 @inline function _gc_write_port_value_float64(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWdOInterfaceModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "interface.gcWritePortValueFloat64")
+    _check(_egcall(Val(:gcWritePortValueWdOInterfaceModuleFu64d), grabber.handle, UInt64(address), Cdouble(value)), "interface.gcWritePortValueFloat64")
 end
 
 @inline function _gc_write_port_value_float64(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWdODeviceModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "device.gcWritePortValueFloat64")
+    _check(_egcall(Val(:gcWritePortValueWdODeviceModuleFu64d), grabber.handle, UInt64(address), Cdouble(value)), "device.gcWritePortValueFloat64")
 end
 
 @inline function _gc_write_port_value_float64(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWdOStreamModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "stream.gcWritePortValueFloat64")
+    _check(_egcall(Val(:gcWritePortValueWdOStreamModuleFu64d), grabber.handle, UInt64(address), Cdouble(value)), "stream.gcWritePortValueFloat64")
 end
 
 @inline function _gc_write_port_value_float64(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWdORemoteModuleFu64d(grabber.handle, UInt64(address), Cdouble(value)), "remote.gcWritePortValueFloat64")
+    _check(_egcall(Val(:gcWritePortValueWdORemoteModuleFu64d), grabber.handle, UInt64(address), Cdouble(value)), "remote.gcWritePortValueFloat64")
 end
 
 @inline function _gc_write_port_value_uint8(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OSystemModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "system.gcWritePortValueUInt8")
+    _check(_egcall(Val(:gcWritePortValueWu8OSystemModuleFu64u8), grabber.handle, UInt64(address), UInt8(value)), "system.gcWritePortValueUInt8")
 end
 
 @inline function _gc_write_port_value_uint8(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OInterfaceModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "interface.gcWritePortValueUInt8")
+    _check(_egcall(Val(:gcWritePortValueWu8OInterfaceModuleFu64u8), grabber.handle, UInt64(address), UInt8(value)), "interface.gcWritePortValueUInt8")
 end
 
 @inline function _gc_write_port_value_uint8(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8ODeviceModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "device.gcWritePortValueUInt8")
+    _check(_egcall(Val(:gcWritePortValueWu8ODeviceModuleFu64u8), grabber.handle, UInt64(address), UInt8(value)), "device.gcWritePortValueUInt8")
 end
 
 @inline function _gc_write_port_value_uint8(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8OStreamModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "stream.gcWritePortValueUInt8")
+    _check(_egcall(Val(:gcWritePortValueWu8OStreamModuleFu64u8), grabber.handle, UInt64(address), UInt8(value)), "stream.gcWritePortValueUInt8")
 end
 
 @inline function _gc_write_port_value_uint8(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu8ORemoteModuleFu64u8(grabber.handle, UInt64(address), UInt8(value)), "remote.gcWritePortValueUInt8")
+    _check(_egcall(Val(:gcWritePortValueWu8ORemoteModuleFu64u8), grabber.handle, UInt64(address), UInt8(value)), "remote.gcWritePortValueUInt8")
 end
 
 @inline function _gc_write_port_value_uint16(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OSystemModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "system.gcWritePortValueUInt16")
+    _check(_egcall(Val(:gcWritePortValueWu16OSystemModuleFu64u16), grabber.handle, UInt64(address), UInt16(value)), "system.gcWritePortValueUInt16")
 end
 
 @inline function _gc_write_port_value_uint16(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OInterfaceModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "interface.gcWritePortValueUInt16")
+    _check(_egcall(Val(:gcWritePortValueWu16OInterfaceModuleFu64u16), grabber.handle, UInt64(address), UInt16(value)), "interface.gcWritePortValueUInt16")
 end
 
 @inline function _gc_write_port_value_uint16(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16ODeviceModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "device.gcWritePortValueUInt16")
+    _check(_egcall(Val(:gcWritePortValueWu16ODeviceModuleFu64u16), grabber.handle, UInt64(address), UInt16(value)), "device.gcWritePortValueUInt16")
 end
 
 @inline function _gc_write_port_value_uint16(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16OStreamModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "stream.gcWritePortValueUInt16")
+    _check(_egcall(Val(:gcWritePortValueWu16OStreamModuleFu64u16), grabber.handle, UInt64(address), UInt16(value)), "stream.gcWritePortValueUInt16")
 end
 
 @inline function _gc_write_port_value_uint16(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu16ORemoteModuleFu64u16(grabber.handle, UInt64(address), UInt16(value)), "remote.gcWritePortValueUInt16")
+    _check(_egcall(Val(:gcWritePortValueWu16ORemoteModuleFu64u16), grabber.handle, UInt64(address), UInt16(value)), "remote.gcWritePortValueUInt16")
 end
 
 @inline function _gc_write_port_value_uint32(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OSystemModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "system.gcWritePortValueUInt32")
+    _check(_egcall(Val(:gcWritePortValueWu32OSystemModuleFu64u32), grabber.handle, UInt64(address), UInt32(value)), "system.gcWritePortValueUInt32")
 end
 
 @inline function _gc_write_port_value_uint32(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OInterfaceModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "interface.gcWritePortValueUInt32")
+    _check(_egcall(Val(:gcWritePortValueWu32OInterfaceModuleFu64u32), grabber.handle, UInt64(address), UInt32(value)), "interface.gcWritePortValueUInt32")
 end
 
 @inline function _gc_write_port_value_uint32(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32ODeviceModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "device.gcWritePortValueUInt32")
+    _check(_egcall(Val(:gcWritePortValueWu32ODeviceModuleFu64u32), grabber.handle, UInt64(address), UInt32(value)), "device.gcWritePortValueUInt32")
 end
 
 @inline function _gc_write_port_value_uint32(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32OStreamModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "stream.gcWritePortValueUInt32")
+    _check(_egcall(Val(:gcWritePortValueWu32OStreamModuleFu64u32), grabber.handle, UInt64(address), UInt32(value)), "stream.gcWritePortValueUInt32")
 end
 
 @inline function _gc_write_port_value_uint32(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu32ORemoteModuleFu64u32(grabber.handle, UInt64(address), UInt32(value)), "remote.gcWritePortValueUInt32")
+    _check(_egcall(Val(:gcWritePortValueWu32ORemoteModuleFu64u32), grabber.handle, UInt64(address), UInt32(value)), "remote.gcWritePortValueUInt32")
 end
 
 @inline function _gc_write_port_value_uint64(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OSystemModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "system.gcWritePortValueUInt64")
+    _check(_egcall(Val(:gcWritePortValueWu64OSystemModuleFu64u64), grabber.handle, UInt64(address), UInt64(value)), "system.gcWritePortValueUInt64")
 end
 
 @inline function _gc_write_port_value_uint64(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OInterfaceModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "interface.gcWritePortValueUInt64")
+    _check(_egcall(Val(:gcWritePortValueWu64OInterfaceModuleFu64u64), grabber.handle, UInt64(address), UInt64(value)), "interface.gcWritePortValueUInt64")
 end
 
 @inline function _gc_write_port_value_uint64(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64ODeviceModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "device.gcWritePortValueUInt64")
+    _check(_egcall(Val(:gcWritePortValueWu64ODeviceModuleFu64u64), grabber.handle, UInt64(address), UInt64(value)), "device.gcWritePortValueUInt64")
 end
 
 @inline function _gc_write_port_value_uint64(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64OStreamModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "stream.gcWritePortValueUInt64")
+    _check(_egcall(Val(:gcWritePortValueWu64OStreamModuleFu64u64), grabber.handle, UInt64(address), UInt64(value)), "stream.gcWritePortValueUInt64")
 end
 
 @inline function _gc_write_port_value_uint64(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWu64ORemoteModuleFu64u64(grabber.handle, UInt64(address), UInt64(value)), "remote.gcWritePortValueUInt64")
+    _check(_egcall(Val(:gcWritePortValueWu64ORemoteModuleFu64u64), grabber.handle, UInt64(address), UInt64(value)), "remote.gcWritePortValueUInt64")
 end
 
 @inline function _gc_write_port_value_float32(::SystemModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWfOSystemModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "system.gcWritePortValueFloat32")
+    _check(_egcall(Val(:gcWritePortValueWfOSystemModuleFu64f), grabber.handle, UInt64(address), Cfloat(value)), "system.gcWritePortValueFloat32")
 end
 
 @inline function _gc_write_port_value_float32(::InterfaceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWfOInterfaceModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "interface.gcWritePortValueFloat32")
+    _check(_egcall(Val(:gcWritePortValueWfOInterfaceModuleFu64f), grabber.handle, UInt64(address), Cfloat(value)), "interface.gcWritePortValueFloat32")
 end
 
 @inline function _gc_write_port_value_float32(::DeviceModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWfODeviceModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "device.gcWritePortValueFloat32")
+    _check(_egcall(Val(:gcWritePortValueWfODeviceModuleFu64f), grabber.handle, UInt64(address), Cfloat(value)), "device.gcWritePortValueFloat32")
 end
 
 @inline function _gc_write_port_value_float32(::StreamModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWfOStreamModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "stream.gcWritePortValueFloat32")
+    _check(_egcall(Val(:gcWritePortValueWfOStreamModuleFu64f), grabber.handle, UInt64(address), Cfloat(value)), "stream.gcWritePortValueFloat32")
 end
 
 @inline function _gc_write_port_value_float32(::RemoteModule, grabber, address, value)
-    _check(LibEGrabber.euEGCOD_gcWritePortValueWfORemoteModuleFu64f(grabber.handle, UInt64(address), Cfloat(value)), "remote.gcWritePortValueFloat32")
+    _check(_egcall(Val(:gcWritePortValueWfORemoteModuleFu64f), grabber.handle, UInt64(address), Cfloat(value)), "remote.gcWritePortValueFloat32")
 end
 function _with_vector_char_from(data::AbstractVector{UInt8}, f::Function)
     return _with_vector_char() do vec
@@ -1678,11 +1723,11 @@ function EGrabberGenICam(grabber::AbstractGrabber, ix::Integer=1)
     dev = Ref{LibEGrabber.PORT_HANDLE}()
     rem = Ref{LibEGrabber.PORT_HANDLE}()
     ds = Ref{LibEGrabber.PORT_HANDLE}()
-    _check(LibEGrabber.euEGCOD_getSystemPortFi(grabber.handle, Cint(c_index), sys), "systemPort")
-    _check(LibEGrabber.euEGCOD_getInterfacePortFi(grabber.handle, Cint(c_index), ifh), "interfacePort")
-    _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(c_index), dev), "devicePort")
-    _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(c_index), rem), "remotePort")
-    _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(c_index), ds), "streamPort")
+    _check(_egcall(Val(:getSystemPortFi), grabber.handle, Cint(c_index), sys), "systemPort")
+    _check(_egcall(Val(:getInterfacePortFi), grabber.handle, Cint(c_index), ifh), "interfacePort")
+    _check(_egcall(Val(:getDevicePortFi), grabber.handle, Cint(c_index), dev), "devicePort")
+    _check(_egcall(Val(:getRemotePortFi), grabber.handle, Cint(c_index), rem), "remotePort")
+    _check(_egcall(Val(:getStreamPortFi), grabber.handle, Cint(c_index), ds), "streamPort")
     return EGrabberGenICam{typeof(grabber)}(
         grabber,
         sys[] == C_NULL ? nothing : SystemModule{typeof(grabber)}(grabber),
@@ -1693,28 +1738,31 @@ function EGrabberGenICam(grabber::AbstractGrabber, ix::Integer=1)
     )
 end
 
-mutable struct EGrabber <: AbstractGrabber
-    handle::LibEGrabber.Eur_EGrabber_CallbackOnDemand
+mutable struct EGrabber{Model<:AbstractCallbackModel,Handle} <: AbstractGrabber
+    handle::Handle
     gentl::EGenTL
-    system::Union{SystemModule{EGrabber},Nothing}
-    interface::Union{InterfaceModule{EGrabber},Nothing}
-    device::Union{DeviceModule{EGrabber},Nothing}
-    remote::Union{RemoteModule{EGrabber},Nothing}
-    stream::Union{StreamModule{EGrabber},Nothing}
+    system::Union{SystemModule{EGrabber{Model,Handle}},Nothing}
+    interface::Union{InterfaceModule{EGrabber{Model,Handle}},Nothing}
+    device::Union{DeviceModule{EGrabber{Model,Handle}},Nothing}
+    remote::Union{RemoteModule{EGrabber{Model,Handle}},Nothing}
+    stream::Union{StreamModule{EGrabber{Model,Handle}},Nothing}
     grabber_count::Int
     buffers::IdDict{Any,Any}
     buffer_lock::ReentrantLock
     callback_failures::Dict{Any,Any}
+    callback_lock::ReentrantLock
     contexts::Dict{Any,Any}
 end
 
 const Grabber = EGrabber
 
+callback_model(::EGrabber{Model}) where {Model} = Model
+
 function _finalize!(grabber::EGrabber)
     grabber.handle == C_NULL && return _ok_rc
     handle = grabber.handle
     grabber.handle = _null_pointer(typeof(handle))
-    rc = LibEGrabber.euEGCOD_shutdown(handle)
+    rc = _egcall(Val(:shutdown), handle)
     empty!(grabber.buffers)
     empty!(grabber.contexts)
     return rc
@@ -1726,21 +1774,22 @@ function Base.close(grabber::EGrabber)
 end
 
 function _setup_modules(grabber::EGrabber)
+    GrabberType = typeof(grabber)
     sys = Ref{LibEGrabber.PORT_HANDLE}()
     ifh = Ref{LibEGrabber.PORT_HANDLE}()
     dev = Ref{LibEGrabber.PORT_HANDLE}()
     rem = Ref{LibEGrabber.PORT_HANDLE}()
     ds = Ref{LibEGrabber.PORT_HANDLE}()
-    _check(LibEGrabber.euEGCOD_getSystemPortFi(grabber.handle, Cint(0), sys), "systemPort")
-    _check(LibEGrabber.euEGCOD_getInterfacePortFi(grabber.handle, Cint(0), ifh), "interfacePort")
-    _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(0), dev), "devicePort")
-    _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(0), rem), "remotePort")
-    _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(0), ds), "streamPort")
-    grabber.system = sys[] == C_NULL ? nothing : SystemModule{EGrabber}(grabber)
-    grabber.interface = ifh[] == C_NULL ? nothing : InterfaceModule{EGrabber}(grabber)
-    grabber.device = dev[] == C_NULL ? nothing : DeviceModule{EGrabber}(grabber)
-    grabber.remote = rem[] == C_NULL ? nothing : RemoteModule{EGrabber}(grabber)
-    grabber.stream = ds[] == C_NULL ? nothing : StreamModule{EGrabber}(grabber)
+    _check(_egcall(Val(:getSystemPortFi), grabber.handle, Cint(0), sys), "systemPort")
+    _check(_egcall(Val(:getInterfacePortFi), grabber.handle, Cint(0), ifh), "interfacePort")
+    _check(_egcall(Val(:getDevicePortFi), grabber.handle, Cint(0), dev), "devicePort")
+    _check(_egcall(Val(:getRemotePortFi), grabber.handle, Cint(0), rem), "remotePort")
+    _check(_egcall(Val(:getStreamPortFi), grabber.handle, Cint(0), ds), "streamPort")
+    grabber.system = sys[] == C_NULL ? nothing : SystemModule{GrabberType}(grabber)
+    grabber.interface = ifh[] == C_NULL ? nothing : InterfaceModule{GrabberType}(grabber)
+    grabber.device = dev[] == C_NULL ? nothing : DeviceModule{GrabberType}(grabber)
+    grabber.remote = rem[] == C_NULL ? nothing : RemoteModule{GrabberType}(grabber)
+    grabber.stream = ds[] == C_NULL ? nothing : StreamModule{GrabberType}(grabber)
     return grabber
 end
 
@@ -1785,8 +1834,8 @@ function Base.setproperty!(grabber::EGrabber, name::Symbol, value)
     setfield!(grabber, name, value)
 end
 
-function _create_grabber(data::EGenTL, interface::Union{Integer,Nothing}, device::Union{Integer,Nothing}, data_stream::Union{Integer,Nothing}, device_open_flags, remote_required::Bool)
-    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
+function _create_grabber(::Type{Model}, data::EGenTL, interface::Union{Integer,Nothing}, device::Union{Integer,Nothing}, data_stream::Union{Integer,Nothing}, device_open_flags, remote_required::Bool) where {Model<:AbstractCallbackModel}
+    out = Ref{_callback_handle_type(Model)}()
     ii = interface === nothing ? -1 : Int(interface) - 1
     di = device === nothing ? -1 : Int(device) - 1
     si = data_stream === nothing ? -1 : Int(data_stream) - 1
@@ -1794,7 +1843,7 @@ function _create_grabber(data::EGenTL, interface::Union{Integer,Nothing}, device
     di >= -1 || throw(ArgumentError("device must use Julia's 1-based indexing or be nothing."))
     si >= -1 || throw(ArgumentError("data_stream must use Julia's 1-based indexing or be nothing."))
     _check(
-        LibEGrabber.euEGCOD_createFEur_EGenTLiiiDAFb8(
+        _egcreate(Model, Val(:createFEur_EGenTLiiiDAFb8),
             data.handle,
             Cint(ii),
             Cint(di),
@@ -1808,10 +1857,10 @@ function _create_grabber(data::EGenTL, interface::Union{Integer,Nothing}, device
     return (out = out, gentl = data, grabber_count = 1)
 end
 
-function _create_grabber(data::EGrabberInfo, interface, device, data_stream, device_open_flags, remote_required::Bool)
-    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
+function _create_grabber(::Type{Model}, data::EGrabberInfo, interface, device, data_stream, device_open_flags, remote_required::Bool) where {Model<:AbstractCallbackModel}
+    out = Ref{_callback_handle_type(Model)}()
     _check(
-        LibEGrabber.euEGCOD_createFEurEGInfoDAFb8(
+        _egcreate(Model, Val(:createFEurEGInfoDAFb8),
             data.handle,
             Cint(Int(device_open_flags)),
             _to_bool8(remote_required),
@@ -1822,10 +1871,10 @@ function _create_grabber(data::EGrabberInfo, interface, device, data_stream, dev
     return (out = out, gentl = data.gentl, grabber_count = 1)
 end
 
-function _create_grabber(data::EGrabberCameraInfo, interface, device, data_stream, device_open_flags, remote_required::Bool)
-    out = Ref{LibEGrabber.Eur_EGrabber_CallbackOnDemand}()
+function _create_grabber(::Type{Model}, data::EGrabberCameraInfo, interface, device, data_stream, device_open_flags, remote_required::Bool) where {Model<:AbstractCallbackModel}
+    out = Ref{_callback_handle_type(Model)}()
     _check(
-        LibEGrabber.euEGCOD_createFEurEGCameraInfoDAF(
+        _egcreate(Model, Val(:createFEurEGCameraInfoDAF),
             data.handle,
             Cint(Int(device_open_flags)),
             out,
@@ -1837,14 +1886,16 @@ end
 
 function EGrabber(
     data;
+    callback_model::Type{<:AbstractCallbackModel}=CallbackOnDemand,
     interface::Union{Integer,Nothing}=1,
     device::Union{Integer,Nothing}=1,
     data_stream::Union{Integer,Nothing}=1,
     device_open_flags=LibEGrabber.DEVICE_ACCESS_CONTROL,
     remote_required::Bool=true,
 )
-    init = _create_grabber(data, interface, device, data_stream, device_open_flags, remote_required)
-    grabber = EGrabber(init.out[], init.gentl, nothing, nothing, nothing, nothing, nothing, init.grabber_count, IdDict{Any,Any}(), ReentrantLock(), Dict{Any,Any}(), Dict{Any,Any}())
+    init = _create_grabber(callback_model, data, interface, device, data_stream, device_open_flags, remote_required)
+    handle = init.out[]
+    grabber = EGrabber{callback_model,typeof(handle)}(handle, init.gentl, nothing, nothing, nothing, nothing, nothing, init.grabber_count, IdDict{Any,Any}(), ReentrantLock(), Dict{Any,Any}(), ReentrantLock(), Dict{Any,Any}())
     finalizer(_finalize!, grabber)
     return _setup_modules(grabber)
 end
@@ -2205,9 +2256,9 @@ end
 function announce_and_queue(grabber::EGrabber, memory::GenTLMemory; buffer_count::Integer=1)
     bir = BufferIndexRange()
     if buffer_count == 1
-        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_GenTLMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_GenTLMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
     else
-        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_GenTLMemorys(grabber.handle, memory.handle, Csize_t(buffer_count), Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_GenTLMemorys), grabber.handle, memory.handle, Csize_t(buffer_count), Ref(bir.handle)), "announceAndQueue")
     end
     return bir
 end
@@ -2216,7 +2267,7 @@ function announce_and_queue(grabber::EGrabber, memory::UserMemory)
     bir = BufferIndexRange()
     lock(grabber.buffer_lock)
     try
-        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_UserMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_UserMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
         grabber.buffers[bir] = memory
     finally
         unlock(grabber.buffer_lock)
@@ -2228,7 +2279,7 @@ function announce_and_queue(grabber::EGrabber, memory::UserMemoryArray; reverse:
     bir = BufferIndexRange()
     lock(grabber.buffer_lock)
     try
-        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_UserMemoryArrayb8(grabber.handle, memory.handle, _to_bool8(reverse), Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_UserMemoryArrayb8), grabber.handle, memory.handle, _to_bool8(reverse), Ref(bir.handle)), "announceAndQueue")
         grabber.buffers[bir] = memory.memory
     finally
         unlock(grabber.buffer_lock)
@@ -2238,7 +2289,7 @@ end
 
 function announce_and_queue(grabber::EGrabber, memory::BusMemory)
     bir = BufferIndexRange()
-    _check(LibEGrabber.euEGCOD_announceAndQueueFEur_BusMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+    _check(_egcall(Val(:announceAndQueueFEur_BusMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
     return bir
 end
 
@@ -2246,7 +2297,7 @@ function announce_and_queue(grabber::EGrabber, memory::NvidiaRdmaMemory)
     bir = BufferIndexRange()
     lock(grabber.buffer_lock)
     try
-        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_NvidiaRdmaMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_NvidiaRdmaMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
         grabber.buffers[bir] = memory
     finally
         unlock(grabber.buffer_lock)
@@ -2258,7 +2309,7 @@ function announce_and_queue(grabber::EGrabber, memory::DmaBufMemory)
     bir = BufferIndexRange()
     lock(grabber.buffer_lock)
     try
-        _check(LibEGrabber.euEGCOD_announceAndQueueFEur_DmaBufMemory(grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_DmaBufMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
         grabber.buffers[bir] = memory
     finally
         unlock(grabber.buffer_lock)
@@ -2267,26 +2318,26 @@ function announce_and_queue(grabber::EGrabber, memory::DmaBufMemory)
 end
 
 function flush_buffers(grabber::EGrabber; operation::LibEGrabber.ACQ_QUEUE_TYPE=LibEGrabber.ACQ_QUEUE_ALL_TO_INPUT)
-    _check(LibEGrabber.euEGCOD_flushBuffersFAQT(grabber.handle, operation), "flushBuffers")
+    _check(_egcall(Val(:flushBuffersFAQT), grabber.handle, operation), "flushBuffers")
     return nothing
 end
 
 function reset_buffer_queue(grabber::EGrabber, range::Union{BufferIndexRange,Nothing}=nothing)
     if range === nothing
-        _check(LibEGrabber.euEGCOD_resetBufferQueue(grabber.handle), "resetBufferQueue")
+        _check(_egcall(Val(:resetBufferQueue), grabber.handle), "resetBufferQueue")
     else
-        _check(LibEGrabber.euEGCOD_resetBufferQueueFEur_BufferIndexRange(grabber.handle, range.handle), "resetBufferQueue")
+        _check(_egcall(Val(:resetBufferQueueFEur_BufferIndexRange), grabber.handle, range.handle), "resetBufferQueue")
     end
     return nothing
 end
 
 function queue(grabber::EGrabber, range::BufferIndexRange)
-    _check(LibEGrabber.euEGCOD_queueFEur_BufferIndexRange(grabber.handle, range.handle), "queue")
+    _check(_egcall(Val(:queueFEur_BufferIndexRange), grabber.handle, range.handle), "queue")
     return nothing
 end
 
 function revoke(grabber::EGrabber, range::BufferIndexRange)
-    _check(LibEGrabber.euEGCOD_revokeFEur_BufferIndexRange(grabber.handle, range.handle), "revoke")
+    _check(_egcall(Val(:revokeFEur_BufferIndexRange), grabber.handle, range.handle), "revoke")
     lock(grabber.buffer_lock)
     try
         delete!(grabber.buffers, range)
@@ -2299,7 +2350,7 @@ end
 function realloc_buffers(grabber::EGrabber, buffer_count::Integer, buffer_size::Integer=0)
     bir = BufferIndexRange()
     _check(
-        LibEGrabber.euEGCOD_reallocBuffersFss(
+        _egcall(Val(:reallocBuffersFss),
             grabber.handle,
             Csize_t(buffer_count),
             Csize_t(buffer_size),
@@ -2311,31 +2362,31 @@ function realloc_buffers(grabber::EGrabber, buffer_count::Integer, buffer_size::
 end
 
 start!(grabber::EGrabber; frame_count::UInt64=LibEGrabber.GENTL_INFINITE, control_remote_device::Bool=true) =
-    _check(LibEGrabber.euEGCOD_startFu64b8(grabber.handle, frame_count, _to_bool8(control_remote_device)), "start")
+    _check(_egcall(Val(:startFu64b8), grabber.handle, frame_count, _to_bool8(control_remote_device)), "start")
 
-stop!(grabber::EGrabber) = _check(LibEGrabber.euEGCOD_stop(grabber.handle), "stop")
+stop!(grabber::EGrabber) = _check(_egcall(Val(:stop), grabber.handle), "stop")
 
 function get_width(grabber::EGrabber)
     out = Ref{Csize_t}()
-    _check(LibEGrabber.euEGCOD_getWidth(grabber.handle, out), "getWidth")
+    _check(_egcall(Val(:getWidth), grabber.handle, out), "getWidth")
     return Int(out[])
 end
 
 function get_height(grabber::EGrabber)
     out = Ref{Csize_t}()
-    _check(LibEGrabber.euEGCOD_getHeight(grabber.handle, out), "getHeight")
+    _check(_egcall(Val(:getHeight), grabber.handle, out), "getHeight")
     return Int(out[])
 end
 
 function get_payload_size(grabber::EGrabber)
     out = Ref{Csize_t}()
-    _check(LibEGrabber.euEGCOD_getPayloadSize(grabber.handle, out), "getPayloadSize")
+    _check(_egcall(Val(:getPayloadSize), grabber.handle, out), "getPayloadSize")
     return Int(out[])
 end
 
 function get_pixel_format(grabber::EGrabber)
     return _with_std_string() do str
-        _check(LibEGrabber.euEGCOD_getPixelFormat(grabber.handle, str), "getPixelFormat")
+        _check(_egcall(Val(:getPixelFormat), grabber.handle, str), "getPixelFormat")
         _std_string_to_julia(str)
     end
 end
@@ -2346,11 +2397,11 @@ function run_script(grabber::EGrabber, script::AbstractString)
     dev = Ref{LibEGrabber.PORT_HANDLE}()
     rem = Ref{LibEGrabber.PORT_HANDLE}()
     ds = Ref{LibEGrabber.PORT_HANDLE}()
-    _check(LibEGrabber.euEGCOD_getSystemPortFi(grabber.handle, Cint(0), sys), "systemPort")
-    _check(LibEGrabber.euEGCOD_getInterfacePortFi(grabber.handle, Cint(0), ifh), "interfacePort")
-    _check(LibEGrabber.euEGCOD_getDevicePortFi(grabber.handle, Cint(0), dev), "devicePort")
-    _check(LibEGrabber.euEGCOD_getRemotePortFi(grabber.handle, Cint(0), rem), "remotePort")
-    _check(LibEGrabber.euEGCOD_getStreamPortFi(grabber.handle, Cint(0), ds), "streamPort")
+    _check(_egcall(Val(:getSystemPortFi), grabber.handle, Cint(0), sys), "systemPort")
+    _check(_egcall(Val(:getInterfacePortFi), grabber.handle, Cint(0), ifh), "interfacePort")
+    _check(_egcall(Val(:getDevicePortFi), grabber.handle, Cint(0), dev), "devicePort")
+    _check(_egcall(Val(:getRemotePortFi), grabber.handle, Cint(0), rem), "remotePort")
+    _check(_egcall(Val(:getStreamPortFi), grabber.handle, Cint(0), ds), "streamPort")
     port = ds[] != C_NULL ? ds[] : (dev[] != C_NULL ? dev[] : (ifh[] != C_NULL ? ifh[] : sys[]))
     _check(LibEGrabber.euEGenTL_genapiRunScriptFPHccp(grabber.gentl.handle, port, script), "genapiRunScript")
     return nothing
@@ -2362,40 +2413,40 @@ function interrupt_script(grabber::EGrabber, script_id::AbstractString)
 end
 
 function memento(grabber::EGrabber, text::AbstractString; verbosity::Integer=MEMENTO_VERBOSITY_INFO, kind::Integer=0)
-    _check(LibEGrabber.euEGCOD_mementoFucucccp(grabber.handle, Cuchar(verbosity), Cuchar(kind), text), "memento")
+    _check(_egcall(Val(:mementoFucucccp), grabber.handle, Cuchar(verbosity), Cuchar(kind), text), "memento")
     return nothing
 end
 
 memento_wave_up(grabber::EGrabber, id::Integer; kind::Integer=0) =
-    _check(LibEGrabber.euEGCOD_mementoWaveUpFucuc(grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveUp")
+    _check(_egcall(Val(:mementoWaveUpFucuc), grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveUp")
 
 memento_wave_down(grabber::EGrabber, id::Integer; kind::Integer=0) =
-    _check(LibEGrabber.euEGCOD_mementoWaveDownFucuc(grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveDown")
+    _check(_egcall(Val(:mementoWaveDownFucuc), grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveDown")
 
 memento_wave_reset(grabber::EGrabber, id::Integer; kind::Integer=0) =
-    _check(LibEGrabber.euEGCOD_mementoWaveResetFucuc(grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveReset")
+    _check(_egcall(Val(:mementoWaveResetFucuc), grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveReset")
 
 memento_wave_value(grabber::EGrabber, id::Integer, value::Integer; kind::Integer=0) =
-    _check(LibEGrabber.euEGCOD_mementoWaveValueFucucu64(grabber.handle, Cuchar(kind), Cuchar(id), UInt64(value)), "mementoWaveValue")
+    _check(_egcall(Val(:mementoWaveValueFucucu64), grabber.handle, Cuchar(kind), Cuchar(id), UInt64(value)), "mementoWaveValue")
 
 memento_wave_no_value(grabber::EGrabber, id::Integer; kind::Integer=0) =
-    _check(LibEGrabber.euEGCOD_mementoWaveNoValueFucuc(grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveNoValue")
+    _check(_egcall(Val(:mementoWaveNoValueFucuc), grabber.handle, Cuchar(kind), Cuchar(id)), "mementoWaveNoValue")
 
 function should_reannounce_buffers(grabber::EGrabber)
     out = Ref{LibEGrabber.bool8_t}()
-    _check(LibEGrabber.euEGCOD_shouldReannounceBuffers(grabber.handle, out), "shouldReannounceBuffers")
+    _check(_egcall(Val(:shouldReannounceBuffers), grabber.handle, out), "shouldReannounceBuffers")
     return out[] != 0
 end
 
 function should_realloc_buffers(grabber::EGrabber)
     out = Ref{LibEGrabber.bool8_t}()
-    _check(LibEGrabber.euEGCOD_shouldReallocBuffers(grabber.handle, out), "shouldReallocBuffers")
+    _check(_egcall(Val(:shouldReallocBuffers), grabber.handle, out), "shouldReallocBuffers")
     return out[] != 0
 end
 
 function _grabber_buffer_info_datatype(grabber::EGrabber, buffer_index::Integer, cmd::Integer)
     info = Ref{LibEGrabber.Eur_InfoCommandInfo}()
-    _check(LibEGrabber.euEGCOD_getBufferInfoA_CINFOFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), info), "getBufferInfo")
+    _check(_egcall(Val(:getBufferInfoA_CINFOFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), info), "getBufferInfo")
     dt = _info_command_datatype(info[])
     LibEGrabber.euEurCINFO_destroy(info[])
     return dt
@@ -2407,58 +2458,58 @@ function get_buffer_info(grabber::EGrabber, buffer_index::Integer, cmd::Integer,
     end
     if info_datatype == LibEGrabber.INFO_DATATYPE_STRING
         return _with_std_string() do str
-            _check(LibEGrabber.euEGCOD_getBufferInfoASsFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), str), "getBufferInfoString")
+            _check(_egcall(Val(:getBufferInfoASsFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), str), "getBufferInfoString")
             _std_string_to_julia(str)
         end
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_STRINGLIST
         return _with_vector_std_string() do vec
-            _check(LibEGrabber.euEGCOD_getBufferInfoASv_std_stringFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), vec), "getBufferInfoStringList")
+            _check(_egcall(Val(:getBufferInfoASv_std_stringFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), vec), "getBufferInfoStringList")
             _vector_std_string_to_julia(vec)
         end
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_BUFFER
         return _with_vector_char() do vec
-            _check(LibEGrabber.euEGCOD_getBufferInfoASvcFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), vec), "getBufferInfoBuffer")
+            _check(_egcall(Val(:getBufferInfoASvcFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), vec), "getBufferInfoBuffer")
             _vector_char_to_julia(vec)
         end
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_BOOL8
         out = Ref{LibEGrabber.bool8_t}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAb8FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoBool")
+        _check(_egcall(Val(:getBufferInfoAb8FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoBool")
         return out[] != 0
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_SIZET
         out = Ref{Csize_t}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAsFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoSize")
+        _check(_egcall(Val(:getBufferInfoAsFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoSize")
         return Int(out[])
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT16
         out = Ref{Int16}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAi16FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt16")
+        _check(_egcall(Val(:getBufferInfoAi16FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt16")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT32
         out = Ref{Int32}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAi32FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt32")
+        _check(_egcall(Val(:getBufferInfoAi32FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt32")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_INT64
         out = Ref{Int64}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAi64FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt64")
+        _check(_egcall(Val(:getBufferInfoAi64FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoInt64")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT16
         out = Ref{UInt16}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAu16FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt16")
+        _check(_egcall(Val(:getBufferInfoAu16FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt16")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT32
         out = Ref{UInt32}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAu32FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt32")
+        _check(_egcall(Val(:getBufferInfoAu32FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt32")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_UINT64
         out = Ref{UInt64}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAu64FsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt64")
+        _check(_egcall(Val(:getBufferInfoAu64FsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoUInt64")
         return out[]
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_FLOAT64
         out = Ref{Cdouble}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAdFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoFloat64")
+        _check(_egcall(Val(:getBufferInfoAdFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoFloat64")
         return Float64(out[])
     elseif info_datatype == LibEGrabber.INFO_DATATYPE_PTR
         out = Ref{Ptr{Cvoid}}()
-        _check(LibEGrabber.euEGCOD_getBufferInfoAvptrFsBIC(grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoPtr")
+        _check(_egcall(Val(:getBufferInfoAvptrFsBIC), grabber.handle, Csize_t(buffer_index), Cint(cmd), out), "getBufferInfoPtr")
         return out[]
     end
     throw(ArgumentError("unsupported info datatype $(info_datatype)"))
@@ -2466,14 +2517,24 @@ end
 
 function get_buffer_data(grabber::EGrabber, buffer_index::Integer)
     out = Ref{LibEGrabber.Eur_NewBufferData}()
-    _check(LibEGrabber.euEGCOD_getBufferDataFs(grabber.handle, Csize_t(buffer_index), out), "getBufferData")
+    _check(_egcall(Val(:getBufferDataFs), grabber.handle, Csize_t(buffer_index), out), "getBufferData")
     return NewBufferData(out[])
 end
 
-"""NewBufferData container for zero-allocation pop!."""
-mutable struct NewBufferData
+abstract type AbstractNewBufferData end
+
+"""Owning NewBufferData container for the on-demand callback model."""
+mutable struct NewBufferData <: AbstractNewBufferData
     ref::Base.RefValue{LibEGrabber.Eur_NewBufferData}
 end
+
+"A completion event borrowed for the duration of an eGrabber callback."
+struct BorrowedNewBufferData <: AbstractNewBufferData
+    handle::LibEGrabber.Eur_NewBufferData
+end
+
+_newbuffer_handle(data::NewBufferData) = data.ref[]
+_newbuffer_handle(data::BorrowedNewBufferData) = data.handle
 
 function _finalize!(data::NewBufferData)
     data.ref[] == C_NULL && return _ok_rc
@@ -2501,9 +2562,9 @@ function NewBufferData(handle::LibEGrabber.Eur_NewBufferData)
     return obj
 end
 
-function _newbuffer_data_struct(nbd::NewBufferData)
+function _newbuffer_data_struct(nbd::AbstractNewBufferData)
     ptr = Ref{Ptr{LibEGrabber.Euresys_NewBufferData_s}}()
-    _check(LibEGrabber.euNewBufferDataANewBufferData(nbd.ref[], ptr), "NewBufferData.view")
+    _check(LibEGrabber.euNewBufferDataANewBufferData(_newbuffer_handle(nbd), ptr), "NewBufferData.view")
     return unsafe_load(ptr[])
 end
 
@@ -2515,13 +2576,16 @@ function Base.getproperty(nbd::NewBufferData, name::Symbol)
     return getproperty(data, name)
 end
 
+Base.getproperty(nbd::BorrowedNewBufferData, name::Symbol) =
+    name === :handle ? getfield(nbd, :handle) : getproperty(_newbuffer_data_struct(nbd), name)
+
 """Return typed application data associated with a completed-buffer event."""
-get_user_data(nbd::NewBufferData, ::Type{T}) where {T} =
+get_user_data(nbd::AbstractNewBufferData, ::Type{T}) where {T} =
     _load_user_data(nbd.userPointer, T)
 
 """Pop into a preallocated NewBufferData (zero allocations)."""
 function pop!(grabber::EGrabber, nbd::NewBufferData; timeout::UInt64=LibEGrabber.GENTL_INFINITE)
-    _check(LibEGrabber.euEGCOD_popFu64(grabber.handle, timeout, nbd.ref), "pop")
+    _check(_egcall(Val(:popFu64), grabber.handle, timeout, nbd.ref), "pop")
     return nbd
 end
 
@@ -2532,12 +2596,12 @@ function pop(grabber::EGrabber; timeout::UInt64=LibEGrabber.GENTL_INFINITE)
     return nbd
 end
 
-cancel_pop(grabber::EGrabber) = _check(LibEGrabber.euEGCOD_cancelPop(grabber.handle), "cancelPop")
+cancel_pop(grabber::EGrabber) = _check(_egcall(Val(:cancelPop), grabber.handle), "cancelPop")
 
 """Buffer wrapper around Eur_Buffer (use grab! for zero allocations)."""
-mutable struct Buffer
+mutable struct Buffer{GrabberType<:EGrabber}
     ref::Base.RefValue{LibEGrabber.Eur_Buffer}
-    grabber::EGrabber
+    grabber::GrabberType
     nbd::NewBufferData
     pushed::Bool
     owns_nbd::Bool
@@ -2608,7 +2672,11 @@ end
 Bind a reusable lease to an already-popped completion event without allocating.
 The previous lease must already have been returned with [`push!`](@ref).
 """
-function bind!(buffer::Buffer, grabber::EGrabber, event::NewBufferData)
+function bind!(
+    buffer::Buffer{GrabberType},
+    grabber::GrabberType,
+    event::AbstractNewBufferData,
+) where {GrabberType}
     !buffer.pushed && throw(
         InvalidStateException("the current buffer lease has not been pushed", :not_pushed),
     )
@@ -2619,7 +2687,7 @@ function bind!(buffer::Buffer, grabber::EGrabber, event::NewBufferData)
     end
     try
         _check(
-            LibEGrabber.euBuffer_createFEur_NewBufferData(event.ref[], buffer.ref),
+            LibEGrabber.euBuffer_createFEur_NewBufferData(_newbuffer_handle(event), buffer.ref),
             "Buffer.bind",
         )
     catch
@@ -3148,8 +3216,52 @@ function _dispatch_event(ctx::Ptr{Cvoid}, event::Symbol, handle)
     return nothing
 end
 
-function _newbuffer_event_cb(::LibEGrabber.Eur_EGrabberBase, handle::LibEGrabber.Eur_NewBufferData, ctx::Ptr{Cvoid})
-    _dispatch_event(ctx, :NewBufferData, handle)
+mutable struct NewBufferCallbackRegistration{GrabberType,CallbackType,ContextType}
+    grabber::GrabberType
+    callback::CallbackType
+    context::ContextType
+end
+
+function _record_callback_failure!(grabber::EGrabber, event::Symbol, error)
+    try
+        lock(grabber.callback_lock) do
+            grabber.callback_failures[event] = error
+        end
+    catch
+    end
+    return nothing
+end
+
+function _newbuffer_event_cb(
+    ::LibEGrabber.Eur_EGrabberBase,
+    handle::LibEGrabber.Eur_NewBufferData,
+    registration::NewBufferCallbackRegistration,
+)
+    event = BorrowedNewBufferData(handle)
+    try
+        registration.callback(registration.grabber, event, registration.context)
+    catch error
+        _record_callback_failure!(registration.grabber, :NewBufferData, error)
+    finally
+        try
+            LibEGrabber.euNewBufferData_destroy(handle)
+        catch error
+            _record_callback_failure!(registration.grabber, :NewBufferData, error)
+        end
+    end
+    return nothing
+end
+
+function _newbuffer_callback_pointer(::Registration) where {Registration<:NewBufferCallbackRegistration}
+    return @cfunction(
+        _newbuffer_event_cb,
+        Cvoid,
+        (
+            LibEGrabber.Eur_EGrabberBase,
+            LibEGrabber.Eur_NewBufferData,
+            Ref{Registration},
+        ),
+    )
 end
 
 function _iotoolbox_event_cb(::LibEGrabber.Eur_EGrabberBase, handle::LibEGrabber.Eur_IoToolboxData, ctx::Ptr{Cvoid})
@@ -3180,7 +3292,6 @@ function _remotedevice_event_cb(::LibEGrabber.Eur_EGrabberBase, handle::LibEGrab
     _dispatch_event(ctx, :RemoteDeviceData, handle)
 end
 
-const _NEWBUFFER_CB = @cfunction(_newbuffer_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_NewBufferData, Ptr{Cvoid}))
 const _IOTOOLBOX_CB = @cfunction(_iotoolbox_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_IoToolboxData, Ptr{Cvoid}))
 const _CIC_CB = @cfunction(_cic_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_CicData, Ptr{Cvoid}))
 const _DATASTREAM_CB = @cfunction(_datastream_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_DataStreamData, Ptr{Cvoid}))
@@ -3190,7 +3301,6 @@ const _CXPDEVICE_CB = @cfunction(_cxpdevice_event_cb, Cvoid, (LibEGrabber.Eur_EG
 const _REMOTEDEVICE_CB = @cfunction(_remotedevice_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_RemoteDeviceData, Ptr{Cvoid}))
 
 const _EVENT_CALLBACK_PTRS = Dict{Symbol, Ptr{Cvoid}}(
-    :NewBufferData => _NEWBUFFER_CB,
     :IoToolboxData => _IOTOOLBOX_CB,
     :CicData => _CIC_CB,
     :DataStreamData => _DATASTREAM_CB,
@@ -3200,8 +3310,42 @@ const _EVENT_CALLBACK_PTRS = Dict{Symbol, Ptr{Cvoid}}(
     :RemoteDeviceData => _REMOTEDEVICE_CB,
 )
 
-function register_callback(grabber::EGrabber, event, callback::Union{Nothing,Function}=nothing; context=nothing)
+function register_callback(grabber::EGrabber, event, callback=nothing; context=nothing)
     sym = _event_symbol(event)
+    if sym === :NewBufferData
+        if callback === nothing
+            _check(
+                _egcall(
+                    Val(:setNewBufferEventCallbackF_NBECallbackvp),
+                    grabber.handle,
+                    C_NULL,
+                    C_NULL,
+                ),
+                "setNewBufferEventCallback",
+            )
+            delete!(grabber.contexts, sym)
+            return nothing
+        end
+        registration = NewBufferCallbackRegistration(grabber, callback, context)
+        callback_pointer = _newbuffer_callback_pointer(registration)
+        grabber.contexts[sym] = (registration, callback_pointer)
+        delete!(grabber.callback_failures, sym)
+        try
+            _check(
+                _egcall(
+                    Val(:setNewBufferEventCallbackF_NBECallbackvp),
+                    grabber.handle,
+                    callback_pointer,
+                    pointer_from_objref(registration),
+                ),
+                "setNewBufferEventCallback",
+            )
+        catch
+            delete!(grabber.contexts, sym)
+            rethrow()
+        end
+        return nothing
+    end
     ctx_ptr = callback === nothing ? C_NULL : pointer_from_objref(grabber)
     cb_ptr = callback === nothing ? C_NULL : _EVENT_CALLBACK_PTRS[sym]
     if callback === nothing
@@ -3209,22 +3353,20 @@ function register_callback(grabber::EGrabber, event, callback::Union{Nothing,Fun
     else
         grabber.contexts[sym] = (callback, context)
     end
-    if sym === :NewBufferData
-        _check(LibEGrabber.euEGCOD_setNewBufferEventCallbackF_NBECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setNewBufferEventCallback")
-    elseif sym === :IoToolboxData
-        _check(LibEGrabber.euEGCOD_setIoToolboxEventCallbackF_ITECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setIoToolboxEventCallback")
+    if sym === :IoToolboxData
+        _check(_egcall(Val(:setIoToolboxEventCallbackF_ITECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setIoToolboxEventCallback")
     elseif sym === :CicData
-        _check(LibEGrabber.euEGCOD_setCicEventCallbackF_CECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setCicEventCallback")
+        _check(_egcall(Val(:setCicEventCallbackF_CECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setCicEventCallback")
     elseif sym === :DataStreamData
-        _check(LibEGrabber.euEGCOD_setDataStreamEventCallbackF_DSECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setDataStreamEventCallback")
+        _check(_egcall(Val(:setDataStreamEventCallbackF_DSECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setDataStreamEventCallback")
     elseif sym === :CxpInterfaceData
-        _check(LibEGrabber.euEGCOD_setCxpInterfaceEventCallbackF_CIECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setCxpInterfaceEventCallback")
+        _check(_egcall(Val(:setCxpInterfaceEventCallbackF_CIECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setCxpInterfaceEventCallback")
     elseif sym === :DeviceErrorData
-        _check(LibEGrabber.euEGCOD_setDeviceErrorEventCallbackF_DEECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setDeviceErrorEventCallback")
+        _check(_egcall(Val(:setDeviceErrorEventCallbackF_DEECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setDeviceErrorEventCallback")
     elseif sym === :CxpDeviceData
-        _check(LibEGrabber.euEGCOD_setCxpDeviceEventCallbackF_CDECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setCxpDeviceEventCallback")
+        _check(_egcall(Val(:setCxpDeviceEventCallbackF_CDECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setCxpDeviceEventCallback")
     elseif sym === :RemoteDeviceData
-        _check(LibEGrabber.euEGCOD_setRemoteDeviceEventCallbackF_RDECallbackvp(grabber.handle, cb_ptr, ctx_ptr), "setRemoteDeviceEventCallback")
+        _check(_egcall(Val(:setRemoteDeviceEventCallbackF_RDECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setRemoteDeviceEventCallback")
     else
         throw(ArgumentError("unknown event $(sym)"))
     end
@@ -3234,23 +3376,23 @@ end
 function enable_event(grabber::EGrabber, event::Union{Symbol,AbstractString,DataType}=:All)
     sym = _event_symbol(event)
     if sym === :All
-        _check(LibEGrabber.euEGCOD_enableEventWAll(grabber.handle), "enableEventAll")
+        _check(_egcall(Val(:enableEventWAll), grabber.handle), "enableEventAll")
     elseif sym === :NewBufferData
-        _check(LibEGrabber.euEGCOD_enableEventWNewBufferData(grabber.handle), "enableEventNewBufferData")
+        _check(_egcall(Val(:enableEventWNewBufferData), grabber.handle), "enableEventNewBufferData")
     elseif sym === :IoToolboxData
-        _check(LibEGrabber.euEGCOD_enableEventWIoToolboxData(grabber.handle), "enableEventIoToolboxData")
+        _check(_egcall(Val(:enableEventWIoToolboxData), grabber.handle), "enableEventIoToolboxData")
     elseif sym === :CicData
-        _check(LibEGrabber.euEGCOD_enableEventWCicData(grabber.handle), "enableEventCicData")
+        _check(_egcall(Val(:enableEventWCicData), grabber.handle), "enableEventCicData")
     elseif sym === :DataStreamData
-        _check(LibEGrabber.euEGCOD_enableEventWDataStreamData(grabber.handle), "enableEventDataStreamData")
+        _check(_egcall(Val(:enableEventWDataStreamData), grabber.handle), "enableEventDataStreamData")
     elseif sym === :CxpInterfaceData
-        _check(LibEGrabber.euEGCOD_enableEventWCxpInterfaceData(grabber.handle), "enableEventCxpInterfaceData")
+        _check(_egcall(Val(:enableEventWCxpInterfaceData), grabber.handle), "enableEventCxpInterfaceData")
     elseif sym === :DeviceErrorData
-        _check(LibEGrabber.euEGCOD_enableEventWDeviceErrorData(grabber.handle), "enableEventDeviceErrorData")
+        _check(_egcall(Val(:enableEventWDeviceErrorData), grabber.handle), "enableEventDeviceErrorData")
     elseif sym === :CxpDeviceData
-        _check(LibEGrabber.euEGCOD_enableEventWCxpDeviceData(grabber.handle), "enableEventCxpDeviceData")
+        _check(_egcall(Val(:enableEventWCxpDeviceData), grabber.handle), "enableEventCxpDeviceData")
     elseif sym === :RemoteDeviceData
-        _check(LibEGrabber.euEGCOD_enableEventWRemoteDeviceData(grabber.handle), "enableEventRemoteDeviceData")
+        _check(_egcall(Val(:enableEventWRemoteDeviceData), grabber.handle), "enableEventRemoteDeviceData")
     else
         throw(ArgumentError("unknown event $(sym)"))
     end
@@ -3260,23 +3402,23 @@ end
 function disable_event(grabber::EGrabber, event::Union{Symbol,AbstractString,DataType}=:All)
     sym = _event_symbol(event)
     if sym === :All
-        _check(LibEGrabber.euEGCOD_disableEventWAll(grabber.handle), "disableEventAll")
+        _check(_egcall(Val(:disableEventWAll), grabber.handle), "disableEventAll")
     elseif sym === :NewBufferData
-        _check(LibEGrabber.euEGCOD_disableEventWNewBufferData(grabber.handle), "disableEventNewBufferData")
+        _check(_egcall(Val(:disableEventWNewBufferData), grabber.handle), "disableEventNewBufferData")
     elseif sym === :IoToolboxData
-        _check(LibEGrabber.euEGCOD_disableEventWIoToolboxData(grabber.handle), "disableEventIoToolboxData")
+        _check(_egcall(Val(:disableEventWIoToolboxData), grabber.handle), "disableEventIoToolboxData")
     elseif sym === :CicData
-        _check(LibEGrabber.euEGCOD_disableEventWCicData(grabber.handle), "disableEventCicData")
+        _check(_egcall(Val(:disableEventWCicData), grabber.handle), "disableEventCicData")
     elseif sym === :DataStreamData
-        _check(LibEGrabber.euEGCOD_disableEventWDataStreamData(grabber.handle), "disableEventDataStreamData")
+        _check(_egcall(Val(:disableEventWDataStreamData), grabber.handle), "disableEventDataStreamData")
     elseif sym === :CxpInterfaceData
-        _check(LibEGrabber.euEGCOD_disableEventWCxpInterfaceData(grabber.handle), "disableEventCxpInterfaceData")
+        _check(_egcall(Val(:disableEventWCxpInterfaceData), grabber.handle), "disableEventCxpInterfaceData")
     elseif sym === :DeviceErrorData
-        _check(LibEGrabber.euEGCOD_disableEventWDeviceErrorData(grabber.handle), "disableEventDeviceErrorData")
+        _check(_egcall(Val(:disableEventWDeviceErrorData), grabber.handle), "disableEventDeviceErrorData")
     elseif sym === :CxpDeviceData
-        _check(LibEGrabber.euEGCOD_disableEventWCxpDeviceData(grabber.handle), "disableEventCxpDeviceData")
+        _check(_egcall(Val(:disableEventWCxpDeviceData), grabber.handle), "disableEventCxpDeviceData")
     elseif sym === :RemoteDeviceData
-        _check(LibEGrabber.euEGCOD_disableEventWRemoteDeviceData(grabber.handle), "disableEventRemoteDeviceData")
+        _check(_egcall(Val(:disableEventWRemoteDeviceData), grabber.handle), "disableEventRemoteDeviceData")
     else
         throw(ArgumentError("unknown event $(sym)"))
     end
@@ -3286,23 +3428,23 @@ end
 function flush_event(grabber::EGrabber, event::Union{Symbol,AbstractString,DataType}=:All)
     sym = _event_symbol(event)
     if sym === :All
-        _check(LibEGrabber.euEGCOD_flushEventWAll(grabber.handle), "flushEventAll")
+        _check(_egcall(Val(:flushEventWAll), grabber.handle), "flushEventAll")
     elseif sym === :NewBufferData
-        _check(LibEGrabber.euEGCOD_flushEventWNewBufferData(grabber.handle), "flushEventNewBufferData")
+        _check(_egcall(Val(:flushEventWNewBufferData), grabber.handle), "flushEventNewBufferData")
     elseif sym === :IoToolboxData
-        _check(LibEGrabber.euEGCOD_flushEventWIoToolboxData(grabber.handle), "flushEventIoToolboxData")
+        _check(_egcall(Val(:flushEventWIoToolboxData), grabber.handle), "flushEventIoToolboxData")
     elseif sym === :CicData
-        _check(LibEGrabber.euEGCOD_flushEventWCicData(grabber.handle), "flushEventCicData")
+        _check(_egcall(Val(:flushEventWCicData), grabber.handle), "flushEventCicData")
     elseif sym === :DataStreamData
-        _check(LibEGrabber.euEGCOD_flushEventWDataStreamData(grabber.handle), "flushEventDataStreamData")
+        _check(_egcall(Val(:flushEventWDataStreamData), grabber.handle), "flushEventDataStreamData")
     elseif sym === :CxpInterfaceData
-        _check(LibEGrabber.euEGCOD_flushEventWCxpInterfaceData(grabber.handle), "flushEventCxpInterfaceData")
+        _check(_egcall(Val(:flushEventWCxpInterfaceData), grabber.handle), "flushEventCxpInterfaceData")
     elseif sym === :DeviceErrorData
-        _check(LibEGrabber.euEGCOD_flushEventWDeviceErrorData(grabber.handle), "flushEventDeviceErrorData")
+        _check(_egcall(Val(:flushEventWDeviceErrorData), grabber.handle), "flushEventDeviceErrorData")
     elseif sym === :CxpDeviceData
-        _check(LibEGrabber.euEGCOD_flushEventWCxpDeviceData(grabber.handle), "flushEventCxpDeviceData")
+        _check(_egcall(Val(:flushEventWCxpDeviceData), grabber.handle), "flushEventCxpDeviceData")
     elseif sym === :RemoteDeviceData
-        _check(LibEGrabber.euEGCOD_flushEventWRemoteDeviceData(grabber.handle), "flushEventRemoteDeviceData")
+        _check(_egcall(Val(:flushEventWRemoteDeviceData), grabber.handle), "flushEventRemoteDeviceData")
     else
         throw(ArgumentError("unknown event $(sym)"))
     end
@@ -3321,13 +3463,13 @@ function process_event(grabber::EGrabber; events::Union{Symbol,AbstractString,Da
     list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
         pending = Ref{Csize_t}()
-        _check(LibEGrabber.euEGCOD_processEventWAnyFu64(grabber.handle, timeout, pending), "processEventAny")
+        _check(_egcall(Val(:processEventWAnyFu64), grabber.handle, timeout, pending), "processEventAny")
         _raise_callback_failure(grabber)
         return Int(pending[])
     end
     filter = _events_to_filter(list)
     pending = Ref{Csize_t}()
-    _check(LibEGrabber.euEGCOD_processEventFilterFsu64(grabber.handle, filter, timeout, pending), "processEventFilter")
+    _check(_egcall(Val(:processEventFilterFsu64), grabber.handle, filter, timeout, pending), "processEventFilter")
     _raise_callback_failure(grabber)
     return Int(pending[])
 end
@@ -3335,11 +3477,11 @@ end
 function cancel_event(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any)
     list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
-        _check(LibEGrabber.euEGCOD_cancelEventWAny(grabber.handle), "cancelEventAny")
+        _check(_egcall(Val(:cancelEventWAny), grabber.handle), "cancelEventAny")
         return nothing
     end
     filter = _events_to_filter(list)
-    _check(LibEGrabber.euEGCOD_cancelEventFilterFs(grabber.handle, filter), "cancelEventFilter")
+    _check(_egcall(Val(:cancelEventFilterFs), grabber.handle, filter), "cancelEventFilter")
     return nothing
 end
 
@@ -3347,12 +3489,12 @@ function get_pending_event_count(grabber::EGrabber; events::Union{Symbol,Abstrac
     list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
         count = Ref{Csize_t}()
-        _check(LibEGrabber.euEGCOD_getPendingEventCountWAny(grabber.handle, count), "pendingEventCountAny")
+        _check(_egcall(Val(:getPendingEventCountWAny), grabber.handle, count), "pendingEventCountAny")
         return Int(count[])
     end
     filter = _events_to_filter(list)
     count = Ref{Csize_t}()
-    _check(LibEGrabber.euEGCOD_getPendingEventCountFilterFs(grabber.handle, filter, count), "pendingEventCountFilter")
+    _check(_egcall(Val(:getPendingEventCountFilterFs), grabber.handle, filter, count), "pendingEventCountFilter")
     return Int(count[])
 end
 
@@ -3366,6 +3508,18 @@ function _raise_callback_failure(grabber::EGrabber)
     return nothing
 end
 
+"Rethrow and clear an exception captured by an SDK-owned event callback."
+function check_callback_error(grabber::EGrabber, event=NewBufferData)
+    sym = _event_symbol(event)
+    error = lock(grabber.callback_lock) do
+        failure = get(grabber.callback_failures, sym, nothing)
+        failure === nothing || delete!(grabber.callback_failures, sym)
+        return failure
+    end
+    error === nothing && return nothing
+    throw(error)
+end
+
 function pop_one_of(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any, timeout::UInt64=LibEGrabber.GENTL_INFINITE)
     list = _event_list(events)
     if any(ev -> _event_symbol(ev) == :Any, list)
@@ -3377,7 +3531,7 @@ function pop_one_of(grabber::EGrabber; events::Union{Symbol,AbstractString,DataT
     try
         position = Ref{Cint}()
         pending = Ref{Csize_t}()
-        _check(LibEGrabber.euEGCOD_popEventFilterFsu64EurOOAi_p(grabber.handle, filter, timeout, oneof[], position, pending), "popEventFilter")
+        _check(_egcall(Val(:popEventFilterFsu64EurOOAi_p), grabber.handle, filter, timeout, oneof[], position, pending), "popEventFilter")
         pos = Int(position[])
         event = _EVENT_ORDER[pos]
         if event === :NewBufferData

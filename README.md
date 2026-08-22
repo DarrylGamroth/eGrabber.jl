@@ -68,6 +68,28 @@ first-call compilation, copied strings, logging, callbacks, and exception paths
 are excluded. Zero allocation prevents this path from initiating Julia GC, but
 other allocating Julia tasks can still initiate a process-wide collection.
 
+## SDK-owned callback thread
+
+Select eGrabber's single-thread callback model when the SDK should deliver
+enabled events sequentially from its own thread:
+
+```julia
+grabber = Grabber(camera; callback_model=CallbackSingleThread)
+register_callback(grabber, NewBufferData, on_buffer; context=state)
+enable_event(grabber, NewBufferData)
+start!(grabber)
+```
+
+The callback enters Julia through a concrete `@cfunction` trampoline. The
+registration roots the callable and its concrete context until it is removed.
+Exceptions never unwind through C; call `check_callback_error(grabber)` from a
+control thread to rethrow a captured exception. Stop acquisition, disable the
+event, and remove the callback before releasing announced buffers.
+
+The connected-camera suite verifies callback delivery from the SDK-owned
+thread and zero Julia heap allocation in the warmed buffer bind, inspect, and
+return body.
+
 ## Testing
 
 The default suite contains deterministic unit tests and package-quality checks.

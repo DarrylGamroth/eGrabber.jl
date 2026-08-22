@@ -35,12 +35,18 @@ Key reasons:
 ### 3) Use EGenTL + EGrabber C API for enumeration and streaming
 - Create `Eur_EGenTL` via `Eur_EGenTL_create__from__const_char_p` or use `Eur_getEuresysCtiPath` to get the default CTI.
 - Enumerate interfaces, devices, and streams using the `Eur_EGrabberDiscovery_*` functions.
-- Instantiate a grabber via `Eur_EGrabber_CallbackOnDemand_*` APIs for a simpler callback model initially.
+- Support both `CallbackOnDemand` and `CallbackSingleThread` through the same
+  high-level grabber API. Select the callback model when constructing the
+  grabber.
 - Configure GenICam features through `get/set` functions on modules (System/Interface/Device/Stream/Remote).
 - Start acquisition and retrieve buffers using the buffer APIs exposed in the C ABI.
 
 ### 4) Address callback and threading model
-- Use `CallbackOnDemand` to avoid multi-threaded callbacks early.
+- Use `CallbackOnDemand` when the application owns event polling. Use
+  `CallbackSingleThread` when the SDK should deliver all enabled events
+  sequentially on one SDK-owned thread. Julia enters through a typed
+  `@cfunction` trampoline, and callback exceptions are retained for the control
+  thread rather than unwinding through C.
 - If callbacks are needed, use `@cfunction` and ensure Julia GC safety when passing function pointers to C.
 
 ### 5) GenTL Producer selection

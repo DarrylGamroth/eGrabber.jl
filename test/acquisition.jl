@@ -7,6 +7,108 @@ function completion_step!(view, event, buffer, grabber)
     return result
 end
 
+mutable struct CallbackAcquisitionProbe{BufferType<:Buffer}
+    completed::Threads.Atomic{Int}
+    buffer::BufferType
+    info::BufferInfoView
+    pointer::Ptr{Cvoid}
+    size::Int
+    allocations::Int
+end
+
+function callback_acquisition_body!(grabber, event, probe::CallbackAcquisitionProbe)
+    bind!(probe.buffer, grabber, event)
+    buffer_info!(probe.info, probe.buffer; copy_pixel_format=false)
+    probe.pointer = buffer_ptr(probe.info)
+    probe.size = buffer_size(probe.info)
+    push!(probe.buffer)
+    return nothing
+end
+
+function callback_acquisition_step!(grabber, event, probe::CallbackAcquisitionProbe)
+    if probe.completed[] == 3
+        probe.allocations = @allocated callback_acquisition_body!(grabber, event, probe)
+    else
+        callback_acquisition_body!(grabber, event, probe)
+    end
+    Threads.atomic_add!(probe.completed, 1)
+    return nothing
+end
+
+@testset "SDK-thread frame acquisition" begin
+    EGrabber.EGenTL() do gentl
+        EGrabber.EGrabberDiscovery(gentl) do discovery
+            EGrabber.discover!(discovery)
+            isempty(discovery.egrabbers) && error("No local eGrabber data stream detected")
+
+            info = discovery.egrabbers[1]
+            grabber = buffers = probe = nothing
+            registered = enabled = started = false
+            try
+                grabber = EGrabber.Grabber(
+                    info;
+                    callback_model=EGrabber.CallbackSingleThread,
+                )
+                @test EGrabber.callback_model(grabber) === EGrabber.CallbackSingleThread
+                buffers = realloc_buffers(grabber, 4)
+                probe = CallbackAcquisitionProbe(
+                    Threads.Atomic{Int}(0),
+                    Buffer(grabber; acquire=false),
+                    BufferInfoView(),
+                    C_NULL,
+                    0,
+                    -1,
+                )
+                register_callback(
+                    grabber,
+                    NewBufferData,
+                    callback_acquisition_step!;
+                    context=probe,
+                )
+                registered = true
+                enable_event(grabber, NewBufferData)
+                enabled = true
+                start!(grabber; frame_count=UInt64(8))
+                started = true
+
+                deadline = time() + 10
+                while probe.completed[] < 8 && time() < deadline
+                    check_callback_error(grabber, NewBufferData)
+                    sleep(0.001)
+                end
+                check_callback_error(grabber, NewBufferData)
+                @test probe.completed[] == 8
+                @test probe.pointer != C_NULL
+                @test probe.size > 0
+                @test probe.allocations == 0
+            finally
+                if started
+                    try
+                        stop!(grabber)
+                    catch
+                    end
+                end
+                if enabled
+                    try
+                        disable_event(grabber, NewBufferData)
+                    catch
+                    end
+                end
+                if registered
+                    try
+                        register_callback(grabber, NewBufferData, nothing)
+                    catch
+                    end
+                end
+                probe === nothing || close(probe.buffer)
+                buffers === nothing || close(buffers)
+                grabber === nothing || close(grabber)
+                close(info)
+            end
+        end
+    end
+end
+
 function completion_allocated_bytes(view, event, buffer, grabber)
     completion_step!(view, event, buffer, grabber)
     return @allocated completion_step!(view, event, buffer, grabber)
