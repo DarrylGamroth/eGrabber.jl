@@ -1959,13 +1959,17 @@ function GenTLMemory(; buffer_size::Integer=0, user_pointer::Ptr{Cvoid}=C_NULL)
     return obj
 end
 
-mutable struct UserMemory <: AbstractEGrabberMemory
+mutable struct _UserDataBox{T}
+    value::T
+end
+
+mutable struct UserMemory{B,O,U} <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_UserMemory
-    buffer::Any
-    owner::Any
+    buffer::B
+    owner::O
     size::Int
     user_pointer::Ptr{Cvoid}
-    user_data::Any
+    user_data::U
 end
 
 function _finalize!(memory::UserMemory)
@@ -1986,11 +1990,12 @@ closed, and must keep the backing allocation valid for that entire lifetime.
 This permits an `UnsafeArray` view over memory owned by another native buffer
 pool without transferring ownership to Julia.
 
-Set `user_data` to an isbits value or a `Ref` containing an isbits value to
-associate typed application data with completed-buffer events. The value is
-rooted for the lifetime of the `UserMemory` and can be recovered with
-`get_user_data`. `user_pointer` remains available for low-level interoperation;
-it cannot be combined with `user_data`.
+Set `user_data` to any Julia value, including a mutable application object, to
+associate it with completed-buffer events. The object is rooted for the
+lifetime of the `UserMemory` and can be recovered with `get_user_data`. No
+pointer or `Ref` conversion is required in user code. `user_pointer` remains
+available for low-level interoperation; it cannot be combined with
+`user_data`.
 """
 function UserMemory(
     buffer::DenseVector{UInt8};
@@ -2024,27 +2029,35 @@ function _prepare_user_data(::Nothing)
 end
 
 function _prepare_user_data(value::T) where {T}
-    isbitstype(T) || throw(ArgumentError("user_data must be an isbits value or a Ref containing one."))
-    sizeof(T) > 0 || throw(ArgumentError("user_data must have nonzero size."))
-    return _prepare_user_data(Ref{T}(value))
-end
-
-function _prepare_user_data(value::Base.RefValue{T}) where {T}
-    isbitstype(T) || throw(ArgumentError("user_data must be a Ref containing an isbits value."))
-    sizeof(T) > 0 || throw(ArgumentError("user_data must have nonzero size."))
-    return Base.unsafe_convert(Ptr{Cvoid}, value), value
+    box = _UserDataBox{T}(value)
+    return pointer_from_objref(box), box
 end
 
 function _load_user_data(pointer::Ptr{Cvoid}, ::Type{T}) where {T}
     pointer == C_NULL && throw(ArgumentError("no user data is associated with this buffer."))
-    isbitstype(T) || throw(ArgumentError("user data must be read as an isbits type."))
-    sizeof(T) > 0 || throw(ArgumentError("user data must have nonzero size."))
-    return unsafe_load(Ptr{T}(pointer))
+    isconcretetype(T) || throw(ArgumentError("user data must be requested using its concrete type."))
+    box = unsafe_pointer_to_objref(pointer)
+    box isa _UserDataBox{T} || throw(ArgumentError(
+        "the buffer's user data does not have type $T",
+    ))
+    return box.value
 end
 
-"""Return typed application data associated with `memory`."""
-get_user_data(memory::UserMemory, ::Type{T}) where {T} =
-    _load_user_data(memory.user_pointer, T)
+"""Return application data associated with `memory`."""
+function get_user_data(memory::UserMemory{B,O,_UserDataBox{T}}) where {B,O,T}
+    return memory.user_data.value
+end
+
+function get_user_data(memory::UserMemory{B,O,Nothing}) where {B,O}
+    throw(ArgumentError("no user data is associated with this buffer."))
+end
+
+"""Return application data associated with `memory`, checking its concrete type."""
+function get_user_data(memory::UserMemory, ::Type{T}) where {T}
+    value = get_user_data(memory)
+    value isa T || throw(ArgumentError("the buffer's user data does not have type $T"))
+    return value::T
+end
 
 mutable struct BusMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_BusMemory
@@ -2158,9 +2171,9 @@ function DmaBufMemory(
     return obj
 end
 
-mutable struct UserMemoryArray <: AbstractEGrabberMemory
+mutable struct UserMemoryArray{M<:UserMemory} <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_UserMemoryArray
-    memory::UserMemory
+    memory::M
     buffer_size::Int
 end
 

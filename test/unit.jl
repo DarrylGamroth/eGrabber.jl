@@ -119,20 +119,40 @@ end
     @test hasmethod(EGrabber.UserMemory, Tuple{DenseVector{UInt8}})
     @test_throws ArgumentError EGrabber.UserMemory(UInt8[])
 
-    value_pointer, value_owner = EGrabber._prepare_user_data(Csize_t(17))
-    @test value_owner isa Base.RefValue{Csize_t}
-    @test value_owner[] == 17
-    memory = EGrabber.UserMemory(C_NULL, UInt8[], nothing, 0, value_pointer, value_owner)
-    @test EGrabber.get_user_data(memory, Csize_t) == 17
+    mutable struct BufferIdentity
+        index::Int
+    end
+    identity = BufferIdentity(17)
+    data_pointer, data_owner = EGrabber._prepare_user_data(identity)
+    memory = EGrabber.UserMemory(
+        Ptr{EGrabber.LibEGrabber.Eur_UserMemory_s}(C_NULL),
+        UInt8[],
+        identity,
+        0,
+        data_pointer,
+        data_owner,
+    )
+    @test all(isconcretetype, fieldtypes(typeof(memory)))
+    GC.gc()
+    @test @inferred(EGrabber.get_user_data(memory)) === identity
+    @test @inferred(EGrabber.get_user_data(memory, BufferIdentity)) === identity
+    @test @inferred(EGrabber._load_user_data(data_pointer, BufferIdentity)) === identity
+    identity.index = 23
+    @test EGrabber.get_user_data(memory).index == 23
+    @test_throws ArgumentError EGrabber.get_user_data(memory, Vector{UInt8})
+    @test_throws ArgumentError EGrabber._load_user_data(data_pointer, AbstractVector)
+    @test_throws ArgumentError EGrabber._load_user_data(C_NULL, BufferIdentity)
 
-    user_ref = Ref{UInt32}(23)
-    ref_pointer, ref_owner = EGrabber._prepare_user_data(user_ref)
-    @test ref_owner === user_ref
-    @test EGrabber._load_user_data(ref_pointer, UInt32) == 23
-    user_ref[] = 29
-    @test EGrabber._load_user_data(ref_pointer, UInt32) == 29
-    @test_throws ArgumentError EGrabber._prepare_user_data(Ref("not native data"))
-    @test_throws ArgumentError EGrabber._load_user_data(C_NULL, UInt32)
+    no_data = EGrabber.UserMemory(
+        Ptr{EGrabber.LibEGrabber.Eur_UserMemory_s}(C_NULL),
+        UInt8[],
+        nothing,
+        0,
+        C_NULL,
+        nothing,
+    )
+    @test all(isconcretetype, fieldtypes(typeof(no_data)))
+    @test_throws ArgumentError EGrabber.get_user_data(no_data)
 
     @test EGrabber.DmaBufMemory <: EGrabber.AbstractEGrabberMemory
     @test hasmethod(EGrabber.DmaBufMemory, Tuple{Int,Int})
