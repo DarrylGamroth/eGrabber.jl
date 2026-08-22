@@ -131,6 +131,35 @@ end
     end
 end
 
+@testset "Buffer information accessors" begin
+    native = Ref(EGrabber.LibEGrabber.cBufferInfo_s(ntuple(_ -> UInt8(0), 64)))
+    GC.@preserve native begin
+        pointer = Base.unsafe_convert(Ptr{EGrabber.LibEGrabber.cBufferInfo_s}, native)
+        unsafe_store!(pointer.base, Ptr{Cvoid}(UInt(0x1000)))
+        unsafe_store!(pointer.size, Csize_t(8192))
+        unsafe_store!(pointer.linePitch, Csize_t(256))
+        unsafe_store!(pointer.width, Csize_t(128))
+        unsafe_store!(pointer.deliveredHeight, Csize_t(32))
+        unsafe_store!(pointer.bitsPerPixel, UInt32(16))
+    end
+    view = EGrabber.BufferInfoView(
+        native,
+        Ref{EGrabber.LibEGrabber.Eur_BufferInfo}(C_NULL),
+        "Mono16",
+    )
+    info = EGrabber.BufferInfo(native[], "Mono16")
+
+    for value in (view, info)
+        @test EGrabber.buffer_ptr(value) == Ptr{Cvoid}(UInt(0x1000))
+        @test EGrabber.buffer_size(value) == 8192
+        @test EGrabber.buffer_line_pitch(value) == 256
+        @test EGrabber.buffer_width(value) == 128
+        @test EGrabber.buffer_delivered_height(value) == 32
+        @test EGrabber.buffer_bits_per_pixel(value) == 16
+        @test EGrabber.buffer_pixel_format(value) == "Mono16"
+    end
+end
+
 @testset "Idempotent close without an SDK" begin
     gentl = EGrabber.EGenTL(convert(EGrabber.LibEGrabber.Eur_EGenTL, C_NULL))
     discovery = EGrabber.EGrabberDiscovery(

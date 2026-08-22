@@ -43,6 +43,10 @@ end
                     buffer_info!(view, buffer)
                     @test buffer_ptr(view) != C_NULL
                     @test buffer_size(view) > 0
+                    @test EGrabber.buffer_line_pitch(view) > 0
+                    @test EGrabber.buffer_width(view) > 0
+                    @test EGrabber.buffer_delivered_height(view) > 0
+                    @test EGrabber.buffer_bits_per_pixel(view) > 0
                     @test buffer_pixel_format(view) == expected_format
                     @test view.ref[].pixelFormat == C_NULL
 

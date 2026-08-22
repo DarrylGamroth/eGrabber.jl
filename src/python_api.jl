@@ -6,7 +6,9 @@ export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, DmaBufMemory, UserM
 export AbstractEGrabberMemory, memory_kind
 export IoToolboxData, CicData, DataStreamData, CxpInterfaceData, DeviceErrorData, CxpDeviceData, RemoteDeviceData
 export pop!, pop, cancel_pop, bind!, grab!, push!, realloc_buffers, start!, stop!
-export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_pixel_format, get_pixels, save_to_disk, convert
+export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_line_pitch
+export buffer_width, buffer_delivered_height, buffer_bits_per_pixel, buffer_pixel_format
+export get_pixels, save_to_disk, convert
 export announce_and_queue, flush_buffers, reset_buffer_queue, queue, revoke
 export get_width, get_height, get_payload_size, get_pixel_format
 export get_info, gc_read_port, gc_write_port, gc_read_port_value, gc_write_port_value, gc_read_port_string
@@ -2789,6 +2791,14 @@ buffer_ptr(view::BufferInfoView) = view.ref[].base
 
 buffer_size(view::BufferInfoView) = view.ref[].size
 
+buffer_line_pitch(view::BufferInfoView) = view.ref[].linePitch
+
+buffer_width(view::BufferInfoView) = view.ref[].width
+
+buffer_delivered_height(view::BufferInfoView) = view.ref[].deliveredHeight
+
+buffer_bits_per_pixel(view::BufferInfoView) = view.ref[].bitsPerPixel
+
 struct BufferInfo
     data::LibEGrabber.cBufferInfo_s
     pixel_format::String
@@ -2802,6 +2812,10 @@ end
 
 buffer_ptr(info::BufferInfo) = info.data.base
 buffer_size(info::BufferInfo) = info.data.size
+buffer_line_pitch(info::BufferInfo) = info.data.linePitch
+buffer_width(info::BufferInfo) = info.data.width
+buffer_delivered_height(info::BufferInfo) = info.data.deliveredHeight
+buffer_bits_per_pixel(info::BufferInfo) = info.data.bitsPerPixel
 
 function buffer_pixel_format(info::BufferInfo)
     return info.pixel_format
