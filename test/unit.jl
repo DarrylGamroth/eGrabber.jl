@@ -18,6 +18,7 @@ end
     @test hasmethod(EGrabber.execute!, Tuple{EGrabber.AbstractModule,String})
     @test hasmethod(close, Tuple{EGrabber.IoToolboxData})
     @test hasmethod(close, Tuple{EGrabber.RemoteDeviceData})
+    @test isbitstype(EGrabber.BorrowedDataStreamData)
     @test hasmethod(EGrabber.Query.features, Tuple{})
     @test hasmethod(EGrabber.Action.declare_integer, Tuple{})
     @test EGrabber._EVENT_ORDER == [
@@ -33,6 +34,23 @@ end
     @test EGrabber._event_symbol("NewBufferData") == :NewBufferData
     @test EGrabber._event_symbol(EGrabber.NewBufferData) == :NewBufferData
     @test_throws ArgumentError EGrabber._event_symbol(1)
+end
+
+@testset "Borrowed data-stream events" begin
+    native = EGrabber.LibEGrabber.Euresys_DataStreamData_s(ntuple(_ -> UInt8(0), 24))
+    storage = Ref(native)
+    pointer = Base.unsafe_convert(Ptr{EGrabber.LibEGrabber.Euresys_DataStreamData_s}, storage)
+    unsafe_store!(pointer.timestamp, UInt64(1234))
+    unsafe_store!(pointer.numid, UInt32(EGrabber.EVENT_DATA_NUMID_DATASTREAM_START_OF_CAMERA_READOUT))
+    unsafe_store!(pointer.context1, UInt32(11))
+    unsafe_store!(pointer.context2, UInt32(12))
+    unsafe_store!(pointer.context3, UInt32(13))
+    event = EGrabber.BorrowedDataStreamData(storage[])
+    @test event.timestamp == 1234
+    @test event.numid == EGrabber.EVENT_DATA_NUMID_DATASTREAM_START_OF_CAMERA_READOUT
+    @test event.context1 == 11
+    @test event.context2 == 12
+    @test event.context3 == 13
 end
 
 @testset "Callback models" begin

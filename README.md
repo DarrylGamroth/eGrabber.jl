@@ -90,6 +90,26 @@ The connected-camera suite verifies callback delivery from the SDK-owned
 thread and zero Julia heap allocation in the warmed buffer bind, inspect, and
 return body.
 
+## Application-owned on-demand loop
+
+Use `CallbackOnDemand` when a caller such as `PipeWireAO.RTCDataLoop` owns the
+polling duty cycle:
+
+```julia
+grabber = Grabber(camera; callback_model=CallbackOnDemand)
+register_callback(grabber, NewBufferData, on_buffer; context=state)
+enable_event(grabber, NewBufferData)
+
+worked = try_process_event(grabber)
+```
+
+`try_process_event` checks and processes at most one pending event without
+waiting. Its warmed successful path, including a reusable NewBuffer callback,
+is allocation-free. `DataStreamData` callbacks receive a
+`BorrowedDataStreamData` value so transport events such as
+`StartOfCameraReadout` do not create owning wrappers or finalizers in that
+duty cycle.
+
 ## Testing
 
 The default suite contains deterministic unit tests and package-quality checks.

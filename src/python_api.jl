@@ -6,7 +6,8 @@ export SystemModule, InterfaceModule, DeviceModule, StreamModule, RemoteModule
 export BufferIndexRange, NewBufferData, Buffer, BufferInfo, BufferInfoView, ConvertedBuffer
 export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, DmaBufMemory, UserMemoryArray
 export AbstractEGrabberMemory, memory_kind
-export IoToolboxData, CicData, DataStreamData, CxpInterfaceData, DeviceErrorData, CxpDeviceData, RemoteDeviceData
+export IoToolboxData, CicData, DataStreamData, BorrowedDataStreamData
+export CxpInterfaceData, DeviceErrorData, CxpDeviceData, RemoteDeviceData
 export pop!, pop, cancel_pop, bind!, grab!, push!, realloc_buffers, start!, stop!
 export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_line_pitch
 export buffer_width, buffer_delivered_height, buffer_bits_per_pixel, buffer_pixel_format
@@ -22,7 +23,8 @@ export interfaces, source, xml, info, declared
 export declare_integer, declare_float, declare_string, undeclare
 export run_script, interrupt_script, memento, memento_wave_up, memento_wave_down, memento_wave_reset, memento_wave_value, memento_wave_no_value
 export should_reannounce_buffers, should_realloc_buffers
-export register_callback, enable_event, disable_event, flush_event, process_event, cancel_event, get_pending_event_count, pop_one_of
+export register_callback, enable_event, disable_event, flush_event, process_event
+export try_process_event, cancel_event, get_pending_event_count, pop_one_of
 export check_callback_error
 
 import Base: convert, get, pop!, push!
@@ -2969,6 +2971,11 @@ mutable struct DataStreamData
     data::LibEGrabber.Euresys_DataStreamData_s
 end
 
+"Data-stream event value borrowed for the duration of an eGrabber callback."
+struct BorrowedDataStreamData
+    data::LibEGrabber.Euresys_DataStreamData_s
+end
+
 mutable struct CxpInterfaceData
     handle::LibEGrabber.Eur_CxpInterfaceData
     data::LibEGrabber.Euresys_CxpInterfaceData_s
@@ -3033,6 +3040,11 @@ end
 
 function Base.getproperty(event::DataStreamData, name::Symbol)
     name === :handle && return getfield(event, :handle)
+    name === :data && return getfield(event, :data)
+    return getproperty(event.data, name)
+end
+
+function Base.getproperty(event::BorrowedDataStreamData, name::Symbol)
     name === :data && return getfield(event, :data)
     return getproperty(event.data, name)
 end
@@ -3222,12 +3234,27 @@ mutable struct NewBufferCallbackRegistration{GrabberType,CallbackType,ContextTyp
     context::ContextType
 end
 
+mutable struct DataStreamCallbackRegistration{GrabberType,CallbackType,ContextType}
+    grabber::GrabberType
+    callback::CallbackType
+    context::ContextType
+end
+
 function _record_callback_failure!(grabber::EGrabber, event::Symbol, error)
     try
         lock(grabber.callback_lock) do
             grabber.callback_failures[event] = error
         end
     catch
+    end
+    return nothing
+end
+
+function _record_callback_exception!(grabber::EGrabber, event::Symbol, error)
+    if callback_model(grabber) === CallbackOnDemand
+        grabber.callback_failures[Threads.threadid()] = error
+    else
+        _record_callback_failure!(grabber, event, error)
     end
     return nothing
 end
@@ -3241,15 +3268,52 @@ function _newbuffer_event_cb(
     try
         registration.callback(registration.grabber, event, registration.context)
     catch error
-        _record_callback_failure!(registration.grabber, :NewBufferData, error)
+        _record_callback_exception!(registration.grabber, :NewBufferData, error)
     finally
         try
             LibEGrabber.euNewBufferData_destroy(handle)
         catch error
-            _record_callback_failure!(registration.grabber, :NewBufferData, error)
+            _record_callback_exception!(registration.grabber, :NewBufferData, error)
         end
     end
     return nothing
+end
+
+function _datastream_event_cb(
+    ::LibEGrabber.Eur_EGrabberBase,
+    handle::LibEGrabber.Eur_DataStreamData,
+    registration::DataStreamCallbackRegistration,
+)
+    try
+        pointer = Ref{Ptr{LibEGrabber.Euresys_DataStreamData_s}}()
+        _check(
+            LibEGrabber.euDataStreamDataADataStreamData(handle, pointer),
+            "DataStreamData",
+        )
+        event = BorrowedDataStreamData(unsafe_load(pointer[]))
+        registration.callback(registration.grabber, event, registration.context)
+    catch error
+        _record_callback_exception!(registration.grabber, :DataStreamData, error)
+    finally
+        try
+            LibEGrabber.euDataStreamData_destroy(handle)
+        catch error
+            _record_callback_exception!(registration.grabber, :DataStreamData, error)
+        end
+    end
+    return nothing
+end
+
+function _datastream_callback_pointer(::Registration) where {Registration<:DataStreamCallbackRegistration}
+    return @cfunction(
+        _datastream_event_cb,
+        Cvoid,
+        (
+            LibEGrabber.Eur_EGrabberBase,
+            LibEGrabber.Eur_DataStreamData,
+            Ref{Registration},
+        ),
+    )
 end
 
 function _newbuffer_callback_pointer(::Registration) where {Registration<:NewBufferCallbackRegistration}
@@ -3272,10 +3336,6 @@ function _cic_event_cb(::LibEGrabber.Eur_EGrabberBase, handle::LibEGrabber.Eur_C
     _dispatch_event(ctx, :CicData, handle)
 end
 
-function _datastream_event_cb(::LibEGrabber.Eur_EGrabberBase, handle::LibEGrabber.Eur_DataStreamData, ctx::Ptr{Cvoid})
-    _dispatch_event(ctx, :DataStreamData, handle)
-end
-
 function _cxpinterface_event_cb(::LibEGrabber.Eur_EGrabberBase, handle::LibEGrabber.Eur_CxpInterfaceData, ctx::Ptr{Cvoid})
     _dispatch_event(ctx, :CxpInterfaceData, handle)
 end
@@ -3294,7 +3354,6 @@ end
 
 const _IOTOOLBOX_CB = @cfunction(_iotoolbox_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_IoToolboxData, Ptr{Cvoid}))
 const _CIC_CB = @cfunction(_cic_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_CicData, Ptr{Cvoid}))
-const _DATASTREAM_CB = @cfunction(_datastream_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_DataStreamData, Ptr{Cvoid}))
 const _CXPINTERFACE_CB = @cfunction(_cxpinterface_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_CxpInterfaceData, Ptr{Cvoid}))
 const _DEVICEERROR_CB = @cfunction(_deviceerror_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_DeviceErrorData, Ptr{Cvoid}))
 const _CXPDEVICE_CB = @cfunction(_cxpdevice_event_cb, Cvoid, (LibEGrabber.Eur_EGrabberBase, LibEGrabber.Eur_CxpDeviceData, Ptr{Cvoid}))
@@ -3303,7 +3362,6 @@ const _REMOTEDEVICE_CB = @cfunction(_remotedevice_event_cb, Cvoid, (LibEGrabber.
 const _EVENT_CALLBACK_PTRS = Dict{Symbol, Ptr{Cvoid}}(
     :IoToolboxData => _IOTOOLBOX_CB,
     :CicData => _CIC_CB,
-    :DataStreamData => _DATASTREAM_CB,
     :CxpInterfaceData => _CXPINTERFACE_CB,
     :DeviceErrorData => _DEVICEERROR_CB,
     :CxpDeviceData => _CXPDEVICE_CB,
@@ -3346,6 +3404,40 @@ function register_callback(grabber::EGrabber, event, callback=nothing; context=n
         end
         return nothing
     end
+    if sym === :DataStreamData
+        if callback === nothing
+            _check(
+                _egcall(
+                    Val(:setDataStreamEventCallbackF_DSECallbackvp),
+                    grabber.handle,
+                    C_NULL,
+                    C_NULL,
+                ),
+                "setDataStreamEventCallback",
+            )
+            delete!(grabber.contexts, sym)
+            return nothing
+        end
+        registration = DataStreamCallbackRegistration(grabber, callback, context)
+        callback_pointer = _datastream_callback_pointer(registration)
+        grabber.contexts[sym] = (registration, callback_pointer)
+        delete!(grabber.callback_failures, sym)
+        try
+            _check(
+                _egcall(
+                    Val(:setDataStreamEventCallbackF_DSECallbackvp),
+                    grabber.handle,
+                    callback_pointer,
+                    pointer_from_objref(registration),
+                ),
+                "setDataStreamEventCallback",
+            )
+        catch
+            delete!(grabber.contexts, sym)
+            rethrow()
+        end
+        return nothing
+    end
     ctx_ptr = callback === nothing ? C_NULL : pointer_from_objref(grabber)
     cb_ptr = callback === nothing ? C_NULL : _EVENT_CALLBACK_PTRS[sym]
     if callback === nothing
@@ -3357,8 +3449,6 @@ function register_callback(grabber::EGrabber, event, callback=nothing; context=n
         _check(_egcall(Val(:setIoToolboxEventCallbackF_ITECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setIoToolboxEventCallback")
     elseif sym === :CicData
         _check(_egcall(Val(:setCicEventCallbackF_CECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setCicEventCallback")
-    elseif sym === :DataStreamData
-        _check(_egcall(Val(:setDataStreamEventCallbackF_DSECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setDataStreamEventCallback")
     elseif sym === :CxpInterfaceData
         _check(_egcall(Val(:setCxpInterfaceEventCallbackF_CIECallbackvp), grabber.handle, cb_ptr, ctx_ptr), "setCxpInterfaceEventCallback")
     elseif sym === :DeviceErrorData
@@ -3472,6 +3562,31 @@ function process_event(grabber::EGrabber; events::Union{Symbol,AbstractString,Da
     _check(_egcall(Val(:processEventFilterFsu64), grabber.handle, filter, timeout, pending), "processEventFilter")
     _raise_callback_failure(grabber)
     return Int(pending[])
+end
+
+"""
+    try_process_event(grabber)
+
+Process one pending callback without waiting and return whether work was done.
+Return `false` immediately when no event is pending.
+This method avoids the temporary event-list allocation used by the general
+`process_event` selector path and is intended for a bounded on-demand polling
+loop. Registered callback bodies still determine whether the complete duty
+cycle allocates.
+"""
+function try_process_event(grabber::EGrabber{CallbackOnDemand})
+    pending = Ref{Csize_t}()
+    _check(
+        _egcall(Val(:getPendingEventCountWAny), grabber.handle, pending),
+        "pendingEventCountAny",
+    )
+    pending[] == 0 && return false
+    _check(
+        _egcall(Val(:processEventWAnyFu64), grabber.handle, UInt64(0), pending),
+        "processEventAny",
+    )
+    _raise_callback_failure(grabber)
+    return true
 end
 
 function cancel_event(grabber::EGrabber; events::Union{Symbol,AbstractString,DataType,Vector{Any}}=:Any)

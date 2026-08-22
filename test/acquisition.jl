@@ -35,6 +35,20 @@ function callback_acquisition_step!(grabber, event, probe::CallbackAcquisitionPr
     return nothing
 end
 
+mutable struct OnDemandAcquisitionProbe{BufferType<:Buffer}
+    completed::Int
+    buffer::BufferType
+    info::BufferInfoView
+end
+
+function on_demand_acquisition_step!(grabber, event, probe::OnDemandAcquisitionProbe)
+    bind!(probe.buffer, grabber, event)
+    buffer_info!(probe.info, probe.buffer; copy_pixel_format=false)
+    push!(probe.buffer)
+    probe.completed += 1
+    return nothing
+end
+
 @testset "SDK-thread frame acquisition" begin
     EGrabber.EGenTL() do gentl
         EGrabber.EGrabberDiscovery(gentl) do discovery
@@ -81,6 +95,78 @@ end
                 @test probe.pointer != C_NULL
                 @test probe.size > 0
                 @test probe.allocations == 0
+            finally
+                if started
+                    try
+                        stop!(grabber)
+                    catch
+                    end
+                end
+                if enabled
+                    try
+                        disable_event(grabber, NewBufferData)
+                    catch
+                    end
+                end
+                if registered
+                    try
+                        register_callback(grabber, NewBufferData, nothing)
+                    catch
+                    end
+                end
+                probe === nothing || close(probe.buffer)
+                buffers === nothing || close(buffers)
+                grabber === nothing || close(grabber)
+                close(info)
+            end
+        end
+    end
+end
+
+@testset "On-demand frame acquisition" begin
+    EGrabber.EGenTL() do gentl
+        EGrabber.EGrabberDiscovery(gentl) do discovery
+            EGrabber.discover!(discovery)
+            isempty(discovery.egrabbers) && error("No local eGrabber data stream detected")
+
+            info = discovery.egrabbers[1]
+            grabber = buffers = probe = nothing
+            registered = enabled = started = false
+            try
+                grabber = EGrabber.Grabber(
+                    info;
+                    callback_model=EGrabber.CallbackOnDemand,
+                )
+                buffers = realloc_buffers(grabber, 4)
+                probe = OnDemandAcquisitionProbe(
+                    0,
+                    Buffer(grabber; acquire=false),
+                    BufferInfoView(),
+                )
+                register_callback(
+                    grabber,
+                    NewBufferData,
+                    on_demand_acquisition_step!;
+                    context=probe,
+                )
+                registered = true
+                enable_event(grabber, NewBufferData)
+                enabled = true
+                start!(grabber; frame_count=UInt64(8))
+                started = true
+
+                while probe.completed < 3
+                    try_process_event(grabber)
+                end
+                while get_pending_event_count(grabber) == 0
+                    GC.safepoint()
+                end
+                @test @allocated(try_process_event(grabber)) == 0
+                while probe.completed < 8
+                    try_process_event(grabber)
+                end
+                @test probe.completed == 8
+                @test buffer_ptr(probe.info) != C_NULL
             finally
                 if started
                     try
