@@ -219,6 +219,8 @@ end
                 expected_format = get_pixel_format(grabber)
 
                 buffers = realloc_buffers(grabber, 3)
+                @test length(buffers) == 3
+                @test buffer_index_at(buffers, 0) in buffers
                 start!(grabber; frame_count=UInt64(6))
                 started = true
                 event = NewBufferData()

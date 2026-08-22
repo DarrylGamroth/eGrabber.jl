@@ -1936,6 +1936,13 @@ function BufferIndexRange()
     return obj
 end
 
+function _adopt_buffer_index_range(out::Base.RefValue{LibEGrabber.Eur_BufferIndexRange})
+    out[] == C_NULL && error("eGrabber returned a null buffer-index range")
+    range = BufferIndexRange(out[])
+    finalizer(_finalize!, range)
+    return range
+end
+
 function buffer_index_at(range::BufferIndexRange, offset::Integer)
     out = Ref{Csize_t}()
     _check(LibEGrabber.euBufferIndexRange_indexAtFs(range.handle, Csize_t(offset), out), "BufferIndexRange.indexAt")
@@ -2257,67 +2264,71 @@ function UserMemoryArray(memory::UserMemory, buffer_size::Integer)
 end
 
 function announce_and_queue(grabber::EGrabber, memory::GenTLMemory; buffer_count::Integer=1)
-    bir = BufferIndexRange()
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     if buffer_count == 1
-        _check(_egcall(Val(:announceAndQueueFEur_GenTLMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_GenTLMemory), grabber.handle, memory.handle, out), "announceAndQueue")
     else
-        _check(_egcall(Val(:announceAndQueueFEur_GenTLMemorys), grabber.handle, memory.handle, Csize_t(buffer_count), Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_GenTLMemorys), grabber.handle, memory.handle, Csize_t(buffer_count), out), "announceAndQueue")
     end
-    return bir
+    return _adopt_buffer_index_range(out)
 end
 
 function announce_and_queue(grabber::EGrabber, memory::UserMemory)
-    bir = BufferIndexRange()
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     lock(grabber.buffer_lock)
     try
-        _check(_egcall(Val(:announceAndQueueFEur_UserMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_UserMemory), grabber.handle, memory.handle, out), "announceAndQueue")
+        bir = _adopt_buffer_index_range(out)
         grabber.buffers[bir] = memory
+        return bir
     finally
         unlock(grabber.buffer_lock)
     end
-    return bir
 end
 
 function announce_and_queue(grabber::EGrabber, memory::UserMemoryArray; reverse::Bool=false)
-    bir = BufferIndexRange()
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     lock(grabber.buffer_lock)
     try
-        _check(_egcall(Val(:announceAndQueueFEur_UserMemoryArrayb8), grabber.handle, memory.handle, _to_bool8(reverse), Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_UserMemoryArrayb8), grabber.handle, memory.handle, _to_bool8(reverse), out), "announceAndQueue")
+        bir = _adopt_buffer_index_range(out)
         grabber.buffers[bir] = memory.memory
+        return bir
     finally
         unlock(grabber.buffer_lock)
     end
-    return bir
 end
 
 function announce_and_queue(grabber::EGrabber, memory::BusMemory)
-    bir = BufferIndexRange()
-    _check(_egcall(Val(:announceAndQueueFEur_BusMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
-    return bir
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
+    _check(_egcall(Val(:announceAndQueueFEur_BusMemory), grabber.handle, memory.handle, out), "announceAndQueue")
+    return _adopt_buffer_index_range(out)
 end
 
 function announce_and_queue(grabber::EGrabber, memory::NvidiaRdmaMemory)
-    bir = BufferIndexRange()
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     lock(grabber.buffer_lock)
     try
-        _check(_egcall(Val(:announceAndQueueFEur_NvidiaRdmaMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_NvidiaRdmaMemory), grabber.handle, memory.handle, out), "announceAndQueue")
+        bir = _adopt_buffer_index_range(out)
         grabber.buffers[bir] = memory
+        return bir
     finally
         unlock(grabber.buffer_lock)
     end
-    return bir
 end
 
 function announce_and_queue(grabber::EGrabber, memory::DmaBufMemory)
-    bir = BufferIndexRange()
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     lock(grabber.buffer_lock)
     try
-        _check(_egcall(Val(:announceAndQueueFEur_DmaBufMemory), grabber.handle, memory.handle, Ref(bir.handle)), "announceAndQueue")
+        _check(_egcall(Val(:announceAndQueueFEur_DmaBufMemory), grabber.handle, memory.handle, out), "announceAndQueue")
+        bir = _adopt_buffer_index_range(out)
         grabber.buffers[bir] = memory
+        return bir
     finally
         unlock(grabber.buffer_lock)
     end
-    return bir
 end
 
 function flush_buffers(grabber::EGrabber; operation::LibEGrabber.ACQ_QUEUE_TYPE=LibEGrabber.ACQ_QUEUE_ALL_TO_INPUT)
@@ -2351,17 +2362,17 @@ function revoke(grabber::EGrabber, range::BufferIndexRange)
 end
 
 function realloc_buffers(grabber::EGrabber, buffer_count::Integer, buffer_size::Integer=0)
-    bir = BufferIndexRange()
+    out = Ref{LibEGrabber.Eur_BufferIndexRange}()
     _check(
         _egcall(Val(:reallocBuffersFss),
             grabber.handle,
             Csize_t(buffer_count),
             Csize_t(buffer_size),
-            Ref(bir.handle),
+            out,
         ),
         "reallocBuffers",
     )
-    return bir
+    return _adopt_buffer_index_range(out)
 end
 
 start!(grabber::EGrabber; frame_count::UInt64=LibEGrabber.GENTL_INFINITE, control_remote_device::Bool=true) =
