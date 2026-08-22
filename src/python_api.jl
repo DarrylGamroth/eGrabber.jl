@@ -4,6 +4,7 @@ export AbstractCallbackModel, CallbackOnDemand, CallbackSingleThread
 export callback_model
 export SystemModule, InterfaceModule, DeviceModule, StreamModule, RemoteModule
 export BufferIndexRange, NewBufferData, Buffer, BufferInfo, BufferInfoView, ConvertedBuffer
+export buffer_index_at, get_buffer_info
 export GenTLMemory, UserMemory, BusMemory, NvidiaRdmaMemory, DmaBufMemory, UserMemoryArray
 export AbstractEGrabberMemory, memory_kind
 export IoToolboxData, CicData, DataStreamData, BorrowedDataStreamData

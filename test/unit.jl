@@ -13,6 +13,8 @@ end
     @test EGrabber.Grabber === EGrabber.EGrabber
     @test EGrabber.push! === Base.push!
     @test EGrabber.pop! === Base.pop!
+    @test :buffer_index_at in names(EGrabber)
+    @test :get_buffer_info in names(EGrabber)
     @test hasmethod(EGrabber.Buffer, Tuple{Function,EGrabber.EGrabber})
     @test hasmethod(EGrabber.set!, Tuple{EGrabber.AbstractModule,String,Int})
     @test hasmethod(EGrabber.execute!, Tuple{EGrabber.AbstractModule,String})
