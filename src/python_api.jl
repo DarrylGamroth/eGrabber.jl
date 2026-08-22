@@ -8,7 +8,7 @@ export IoToolboxData, CicData, DataStreamData, CxpInterfaceData, DeviceErrorData
 export pop!, pop, cancel_pop, bind!, grab!, push!, realloc_buffers, start!, stop!
 export buffer_info, buffer_info!, buffer_ptr, buffer_size, buffer_line_pitch
 export buffer_width, buffer_delivered_height, buffer_bits_per_pixel, buffer_pixel_format
-export get_pixels, save_to_disk, convert
+export get_pixels, get_user_data, save_to_disk, convert
 export announce_and_queue, flush_buffers, reset_buffer_queue, queue, revoke
 export get_width, get_height, get_payload_size, get_pixel_format
 export get_info, gc_read_port, gc_write_port, gc_read_port_value, gc_write_port_value, gc_read_port_string
@@ -1965,6 +1965,7 @@ mutable struct UserMemory <: AbstractEGrabberMemory
     owner::Any
     size::Int
     user_pointer::Ptr{Cvoid}
+    user_data::Any
 end
 
 function _finalize!(memory::UserMemory)
@@ -1977,34 +1978,73 @@ end
 Base.close(memory::UserMemory) = (_check(_finalize!(memory), "UserMemory.destroy"); nothing)
 
 """
-    UserMemory(buffer; user_pointer=C_NULL, owner=buffer)
+    UserMemory(buffer; user_data=nothing, user_pointer=C_NULL, owner=buffer)
 
 Announce contiguous host memory to eGrabber. `buffer` is a non-owning memory
 view from the SDK's perspective. `owner` is retained until this object is
 closed, and must keep the backing allocation valid for that entire lifetime.
 This permits an `UnsafeArray` view over memory owned by another native buffer
 pool without transferring ownership to Julia.
+
+Set `user_data` to an isbits value or a `Ref` containing an isbits value to
+associate typed application data with completed-buffer events. The value is
+rooted for the lifetime of the `UserMemory` and can be recovered with
+`get_user_data`. `user_pointer` remains available for low-level interoperation;
+it cannot be combined with `user_data`.
 """
 function UserMemory(
     buffer::DenseVector{UInt8};
+    user_data=nothing,
     user_pointer::Ptr{Cvoid}=C_NULL,
     owner=buffer,
 )
     size = length(buffer) * Base.elsize(buffer)
     size > 0 || throw(ArgumentError("buffer must not be empty."))
+    if user_data !== nothing && user_pointer != C_NULL
+        throw(ArgumentError("user_data and user_pointer cannot both be set."))
+    end
+    data_pointer, data_owner = _prepare_user_data(user_data)
+    effective_pointer = user_data === nothing ? user_pointer : data_pointer
     out = Ref{LibEGrabber.Eur_UserMemory}()
     ptr = pointer(buffer)
-    GC.@preserve buffer owner begin
-        if user_pointer == C_NULL
+    GC.@preserve buffer owner data_owner begin
+        if effective_pointer == C_NULL
             _check(LibEGrabber.euUserMemory_createFvps(ptr, Csize_t(size), out), "UserMemory.create")
         else
-            _check(LibEGrabber.euUserMemory_createFvpsvp(ptr, Csize_t(size), user_pointer, out), "UserMemory.create")
+            _check(LibEGrabber.euUserMemory_createFvpsvp(ptr, Csize_t(size), effective_pointer, out), "UserMemory.create")
         end
     end
-    obj = UserMemory(out[], buffer, owner, size, user_pointer)
+    obj = UserMemory(out[], buffer, owner, size, effective_pointer, data_owner)
     finalizer(_finalize!, obj)
     return obj
 end
+
+function _prepare_user_data(::Nothing)
+    return C_NULL, nothing
+end
+
+function _prepare_user_data(value::T) where {T}
+    isbitstype(T) || throw(ArgumentError("user_data must be an isbits value or a Ref containing one."))
+    sizeof(T) > 0 || throw(ArgumentError("user_data must have nonzero size."))
+    return _prepare_user_data(Ref{T}(value))
+end
+
+function _prepare_user_data(value::Base.RefValue{T}) where {T}
+    isbitstype(T) || throw(ArgumentError("user_data must be a Ref containing an isbits value."))
+    sizeof(T) > 0 || throw(ArgumentError("user_data must have nonzero size."))
+    return Base.unsafe_convert(Ptr{Cvoid}, value), value
+end
+
+function _load_user_data(pointer::Ptr{Cvoid}, ::Type{T}) where {T}
+    pointer == C_NULL && throw(ArgumentError("no user data is associated with this buffer."))
+    isbitstype(T) || throw(ArgumentError("user data must be read as an isbits type."))
+    sizeof(T) > 0 || throw(ArgumentError("user data must have nonzero size."))
+    return unsafe_load(Ptr{T}(pointer))
+end
+
+"""Return typed application data associated with `memory`."""
+get_user_data(memory::UserMemory, ::Type{T}) where {T} =
+    _load_user_data(memory.user_pointer, T)
 
 mutable struct BusMemory <: AbstractEGrabberMemory
     handle::LibEGrabber.Eur_BusMemory
@@ -2462,6 +2502,10 @@ function Base.getproperty(nbd::NewBufferData, name::Symbol)
     return getproperty(data, name)
 end
 
+"""Return typed application data associated with a completed-buffer event."""
+get_user_data(nbd::NewBufferData, ::Type{T}) where {T} =
+    _load_user_data(nbd.userPointer, T)
+
 """Pop into a preallocated NewBufferData (zero allocations)."""
 function pop!(grabber::EGrabber, nbd::NewBufferData; timeout::UInt64=LibEGrabber.GENTL_INFINITE)
     _check(LibEGrabber.euEGCOD_popFu64(grabber.handle, timeout, nbd.ref), "pop")
@@ -2676,6 +2720,10 @@ function get_user_pointer(buffer::Buffer)
     _check(LibEGrabber.euBuffer_getUserPointer(buffer.ref[], out), "buffer.getUserPointer")
     return out[]
 end
+
+"""Return typed application data associated with `buffer`."""
+get_user_data(buffer::Buffer, ::Type{T}) where {T} =
+    _load_user_data(get_user_pointer(buffer), T)
 
 function get_pixels(buffer::Buffer; cmd::LibEGrabber.BUFFER_INFO_CMD=LibEGrabber.BUFFER_INFO_DATA_SIZE, size::Union{Nothing,Integer}=nothing)
     bytes = size === nothing ? get_info(buffer, cmd, LibEGrabber.INFO_DATATYPE_SIZET) : size

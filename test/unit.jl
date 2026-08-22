@@ -118,6 +118,22 @@ end
     @test EGrabber.UserMemory <: EGrabber.AbstractEGrabberMemory
     @test hasmethod(EGrabber.UserMemory, Tuple{DenseVector{UInt8}})
     @test_throws ArgumentError EGrabber.UserMemory(UInt8[])
+
+    value_pointer, value_owner = EGrabber._prepare_user_data(Csize_t(17))
+    @test value_owner isa Base.RefValue{Csize_t}
+    @test value_owner[] == 17
+    memory = EGrabber.UserMemory(C_NULL, UInt8[], nothing, 0, value_pointer, value_owner)
+    @test EGrabber.get_user_data(memory, Csize_t) == 17
+
+    user_ref = Ref{UInt32}(23)
+    ref_pointer, ref_owner = EGrabber._prepare_user_data(user_ref)
+    @test ref_owner === user_ref
+    @test EGrabber._load_user_data(ref_pointer, UInt32) == 23
+    user_ref[] = 29
+    @test EGrabber._load_user_data(ref_pointer, UInt32) == 29
+    @test_throws ArgumentError EGrabber._prepare_user_data(Ref("not native data"))
+    @test_throws ArgumentError EGrabber._load_user_data(C_NULL, UInt32)
+
     @test EGrabber.DmaBufMemory <: EGrabber.AbstractEGrabberMemory
     @test hasmethod(EGrabber.DmaBufMemory, Tuple{Int,Int})
     @test_throws ArgumentError EGrabber.NvidiaRdmaMemory(C_NULL, 4096)
